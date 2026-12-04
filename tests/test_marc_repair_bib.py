@@ -6935,7 +6935,25 @@ class TestSirsiDuplicateIdentifiers:
         assert data.count(b"ks-sirsi-carrier") == 4       # carriers keep their 001 (and 002 copy)
         assert b"ks-sirsi-carrier-a" not in data
         log_text = next(tmp_path.glob("run_*.log")).read_text()
-        assert "item carrier (fields below 900 identical to position" in log_text
+        # a carrier-only identifier is counted under item_carrier_records, not listed as a duplicate
+        assert "=== INFORMATIONAL: item_carrier_records ===" in log_text
+        assert "ks-sirsi-carrier" in log_text.split("item_carrier_records ===", 1)[1]
+        assert "item carrier (fields below 900 identical to position" not in log_text
+
+    def test_carrier_only_groups_are_summarized_not_listed(self):
+        t = m.SirsiDuplicateTracker()
+        fp_a = m.record_fingerprint_below_900(self._rec("A", "1"))
+        fp_b = m.record_fingerprint_below_900(self._rec("B", "1"))
+        t.track(0, "c1", "00100", fp_a)
+        t.track(1, "c1", "00200", fp_a)
+        t.track(2, "c1", "00300", fp_a)
+        t.track(3, "d1", "00400", fp_b)
+        t.track(4, "d1", "00500", fp_a)           # true duplicate: renamed, stays a duplicate entry
+        t.track(5, "d1", "00600", fp_b)           # a carrier in a group that also has a rename
+        assert t.carrier_summary() == (1, 3, ["c1"])
+        entries = t.entries("t")
+        assert [e.record_id for e in entries] == ["d1"]
+        assert "item carrier" in entries[0].detail
 
     def test_suffixed_id_collisions_are_avoided_and_cascade(self):
         fp = {k: m.record_fingerprint_below_900(self._rec(k, "1")) for k in "ABCD"}

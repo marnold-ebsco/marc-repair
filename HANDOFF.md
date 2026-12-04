@@ -23,6 +23,17 @@ Log context after each line is <= 25 characters. On the Nashville State file it 
 Still removed on that file (no rule fits): seven 650/651 `$.`, one 655 `$\`, one 500 with two lost
 codes (u72325), one 245 `[Clarksville] :` (u545273; not a medium, so not guessed as `$h`).
 
+### DONE -- `item_carrier_records` (INFORMATIONAL) (2026-12-04)
+
+Sirsi only: an identifier whose extra records are all item carriers (fields below 900 identical to the
+first) is no longer a `duplicate_identifier` entry (it was listed per record under DUPLICATE RECORDS /
+POSSIBLE DATA LOSS although nothing changes). It is now one summary entry, count line `N identifier(s) on
+M record(s)` plus the first 25 identifiers (`SirsiDuplicateTracker.carrier_summary`, `CARRIER_CATEGORY` in
+qa.py; built in cli.py with `count_lines`/`separate_file_notes`). A group with any true duplicate, or a
+renamed id (synthetic member), stays a `duplicate_identifier` entry with its carrier lines. Same switch
+(`--check-duplicate-identifiers`). NSCC: `u175490`, `u565646` -> 2 identifiers on 5 records, and the
+DUPLICATE RECORDS section is gone. pytest 1059 passed, flake8 clean.
+
 ### DONE -- `recovered_untranscodable_subfield` (NEEDS REVIEW) (2026-12-04, pushed on `main`: `8ee6fc9`)
 
 A subfield whose last multi-byte (CJK) MARC-8 character is cut off at the field end keeps its

@@ -78,6 +78,7 @@ _FIXED_REQUIRES_ATTENTION = {
 #: FIXED.
 _INFORMATIONAL = {
     "added_002_from_001",
+    "item_carrier_records",
     "padded_indicators",
     "recoded_852_b_to_i",
     "removed_empty_852_subfield",
@@ -265,10 +266,16 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "duplicate_identifier": "The same identifier (usually 001, or 907 $a for Sierra records) is used by "
     "more than one distinct record in this file. (Duplicate 001's may be normal "
     "with records from Symphony.) One entry per identifier, listing each record "
-    "in it. With --source-system sirsi, a later record whose fields below 900 are "
-    "identical to the first's is an item carrier (not a true duplicate; its 001 is "
-    "unchanged); one whose fields differ is a true duplicate and gets '-a', '-b', ... "
-    "added to its 001 so the file can be loaded -- review, it may need merging.",
+    "in it. With --source-system sirsi, a later record whose fields below 900 "
+    "differ from the first's is a true duplicate and gets '-a', '-b', ... "
+    "added to its 001 so the file can be loaded -- review, it may need merging. "
+    "(Identifiers shared only with item carriers are counted under "
+    "item_carrier_records instead.)",
+    "item_carrier_records": "--source-system sirsi: Symphony repeats a record to carry item data (999) "
+    "too big for one record. These identifiers appear on more than one record, but every "
+    "later record's fields below 900 are identical to the first's, so each is an item "
+    "carrier, not a true duplicate. Nothing was changed: every 001 is unchanged. Counted "
+    "only; the first identifiers are listed.",
     "moved_duplicate_to_added_entry": "A second 100 (another person's name) was recoded as a 700, a second 245 "
     "or 240 was recoded as the added entry it really is (246/730/740, or a "
     "260/250/240/490 when it was a mistagged publication, edition, uniform title "
@@ -618,6 +625,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "transcode_marc8_failed": "POSSIBLE DATA LOSS",
     "added_001_from_sirsi_035": "NO DATA LOSS",
     "added_002_from_001": "NO DATA LOSS",
+    "item_carrier_records": "NO DATA LOSS",
     "removed_existing_002": "DATA LOSS",
     "added_default_008": "NO DATA LOSS",
     "added_default_245": "NO DATA LOSS",

@@ -761,6 +761,15 @@ BIB_ROWS = [
         "**Yes**", "-- (detect-only, no switch)",
     ),
     CategoryRow(
+        "`--source-system sirsi`: an identifier on more than one record where every later "
+        "record's fields below 900 are identical to the first's -- an item carrier (Symphony "
+        "repeats a record to carry item data too big for one record), not a true duplicate",
+        "Counted only, no change (every 001 unchanged)", "n/a (only if it occurs)",
+        "`item_carrier_records`", "INFORMATIONAL",
+        "One count line and the first 25 identifiers",
+        "`--no-check-duplicate-identifiers`",
+    ),
+    CategoryRow(
         "856 (Electronic Location and Access) missing $u (URI) -- same "
         "real-world FOLIO/transform validation as holdings' "
         "`holdings_856_missing_u`",

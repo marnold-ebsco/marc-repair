@@ -85,7 +85,7 @@ SWITCHES: tuple[Switch, ...] = (
        "record cannot be written and is diverted to the _error file"),
     _s("trim_oversized_record", "trim-oversized-record", True, "both", "trimmed_oversized_record"),
     _s("check_duplicate_identifiers", "check-duplicate-identifiers", True, "both",
-       "duplicate_identifier",
+       "duplicate_identifier item_carrier_records",
        help="flag records that share an identifier within the file"),
     # ---- bib only -------------------------------------------------------
     _s("normalize_sierra_bib_number", "normalize-sierra-bib-number", True, "bib",

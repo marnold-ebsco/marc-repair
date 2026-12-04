@@ -596,6 +596,13 @@ def record_fingerprint_below_900(parsed: ParsedRecord) -> tuple:
     return tuple(sorted(items))
 
 
+#: Category for the one summary entry of identifiers shared only with item carriers.
+CARRIER_CATEGORY = "item_carrier_records"
+
+#: At most this many identifiers are listed in that summary; the rest are "and N others".
+CARRIER_ID_LIST_LIMIT = 25
+
+
 class SirsiDuplicateTracker:
     """--source-system sirsi: Symphony often repeats a record to deliver more item data (999)
     than fit in one record. For each identifier the first record keeps it. Every later record
@@ -635,13 +642,26 @@ class SirsiDuplicateTracker:
         group.append(member)
         return member["id"] if member["kind"] == "suffixed" else None
 
+    def _carrier_only(self, group: list[dict]) -> bool:
+        """True when a group holds only the first record and item carriers (no rename)."""
+        return len(group) > 1 and all(m["kind"] in ("first", "carrier")
+                                      and not m.get("synthetic") for m in group)
+
+    def carrier_summary(self) -> tuple[int, int, list[str]]:
+        """(identifiers, records, identifiers in file order) for the groups that are only a first
+        record plus item carriers -- nothing was changed or lost, so they are counted, not listed
+        as duplicates (category CARRIER_CATEGORY)."""
+        groups = {i: g for i, g in self._groups.items() if self._carrier_only(g)}
+        return len(groups), sum(len(g) for g in groups.values()), list(groups)
+
     def entries(self, ts: str) -> list[LogEntry]:
         """One "duplicate_identifier" LogEntry per identifier used on more than one record,
         listing every record in the group (position, length, what was done) on its own
-        indented line. fixed=True when any record in the group had its 001 renamed."""
+        indented line. fixed=True when any record in the group had its 001 renamed. Groups
+        that are only item carriers are left out (see `carrier_summary`)."""
         entries = []
         for ident, group in self._groups.items():
-            if len(group) < 2:
+            if len(group) < 2 or self._carrier_only(group):
                 continue
             first = group[0]
             n_suffixed = sum(1 for m in group if m["kind"] == "suffixed")

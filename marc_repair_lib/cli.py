@@ -29,6 +29,8 @@ from .qa import (
     SOURCE_SYSTEMS,
     _SOURCE_SYSTEM_IDENTIFIER,
     find_dangling_880_links,
+    CARRIER_CATEGORY,
+    CARRIER_ID_LIST_LIMIT,
     SirsiDuplicateTracker,
     find_duplicate_identifiers,
     find_invalid_indicator_values,
@@ -3182,6 +3184,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("leader_byte_defaulted")
     if args.source_system == "sirsi":
         active_categories.add("added_001_from_sirsi_035")
+        if args.check_duplicate_identifiers:
+            active_categories.add(CARRIER_CATEGORY)
         if args.add_002_from_001:
             active_categories.update(("added_002_from_001", "removed_existing_002"))
     if args.remap_999_to_945:
@@ -3280,6 +3284,19 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             SIRSI_002_CATEGORY, True,
             datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), 0, "", "see summary",
         ))
+    if sirsi_dups is not None:
+        n_carrier_ids, n_carrier_recs, carrier_ids = sirsi_dups.carrier_summary()
+        if n_carrier_ids:
+            shown = ", ".join(carrier_ids[:CARRIER_ID_LIST_LIMIT])
+            rest = n_carrier_ids - CARRIER_ID_LIST_LIMIT
+            count_lines[CARRIER_CATEGORY] = (
+                f"{n_carrier_ids:,} identifier(s) on {n_carrier_recs:,} record(s)")
+            separate_file_notes[CARRIER_CATEGORY] = (
+                "\t" + shown + (f" and {rest:,} others" if rest > 0 else ""))
+            log_entries.append(LogEntry(
+                CARRIER_CATEGORY, False,
+                datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), 0, "", "see summary",
+            ))
     if n_default_008:
         separate_file_notes["added_default_008"] = (
             f"{n_default_008} records were missing the required 008. "
