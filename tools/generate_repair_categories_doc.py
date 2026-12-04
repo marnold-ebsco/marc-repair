@@ -701,7 +701,7 @@ BIB_ROWS = [
         '`--no-fix-language-code-case`',
     ),
     CategoryRow(
-        "041 language subfield with several space-separated codes (\"fre eng\")",
+        "041 language subfield with several space-separated codes (\"fre eng\") or typed subfield delimiters (\"eng $a chi $h eng\")",
         "Split into one repeated subfield per code",
         "Yes (`--no-split-041-language-codes`)", "`split_041_language_codes`",
         "INFORMATIONAL", "No -- INFORMATIONAL categories are never listed in full, "

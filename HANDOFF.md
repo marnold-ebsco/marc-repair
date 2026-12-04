@@ -23,6 +23,15 @@ Log context after each line is <= 25 characters. On the Nashville State file it 
 Still removed on that file (no rule fits): seven 650/651 `$.`, one 655 `$\`, one 500 with two lost
 codes (u72325), one 245 `[Clarksville] :` (u545273; not a medium, so not guessed as `$h`).
 
+### DONE -- 041 typed subfield delimiters split (2026-12-04, pushed on `main`: `502d025`)
+
+NSCC record 15543 (`u173356`) had a 041 `$a` holding `eng $a chi $a fin $a fre $a spa $a tha $h eng`
+(delimiters typed as text), which the language check reported as a dozen junk 3-character codes. The 008 was
+fine. `split_041_language_codes` (patching.py) now also splits on typed `$x` markers into real subfields, only
+when every marker is a language subfield and every piece is an approved code; otherwise the field is left for
+the invalid-code check. Same switch/category (INFORMATIONAL). It is the only such record in the NSCC file.
+Tests: `TestSplit041TypedDelimiters`. Suite 1060 passed, 5 skipped; flake8 clean. NOT yet run on the NSCC file.
+
 ### Start here (end of session 2026-12-04)
 
 Everything below marked DONE on 2026-12-04 is pushed on `main` (`561343e`, `8ee6fc9`, `05f8caf`, `d6ea112`).
