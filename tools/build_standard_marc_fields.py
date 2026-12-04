@@ -45,6 +45,13 @@ LOCAL_STANDARD = {
 SIRSI_STANDARD = {
     "002": "LOCAL CONTROL NUMBER (COPY OF 001, WITHOUT ITS LETTER)",
     "596": "LOCAL NOTE (LIBRARY OWNERSHIP)",
+    "914": "LOCAL FIELD (SIRSI)",
+    "926": "LOCAL FIELD (SIRSI)",
+    "938": "LOCAL FIELD (SIRSI)",
+    "948": "LOCAL FIELD (SIRSI)",
+    "949": "LOCAL FIELD (SIRSI)",
+    "970": "LOCAL FIELD (SIRSI)",
+    "999": "LOCAL FIELD (SIRSI)",
 }
 # standard only for --source-system wms (OCLC); written as a [wms] section
 WMS_STANDARD = {

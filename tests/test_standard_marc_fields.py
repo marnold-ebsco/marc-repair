@@ -72,12 +72,15 @@ def test_no_leftover_markers_in_titles():
         assert not re.search(r"\[[A-Z-]+\]|\((?:NR|R)\)", title), title
 
 
+NEW_SIRSI = {"914", "926", "938", "948", "949", "970", "999"}
+
+
 def test_sirsi_only_fields():
     from marc_repair_lib.patching import load_standard_marc_fields
     sirsi_tags = {t for t, _ in (
         line.split("|") for line in LIST.read_text(encoding="utf-8").split("[sirsi]")[1]
         .split("[obsolete]")[0].splitlines() if "|" in line)}
-    assert {t.strip() for t in sirsi_tags} == {"002", "596"}
+    assert {t.strip() for t in sirsi_tags} == {"002", "596", *NEW_SIRSI}
     assert "596" not in load_standard_marc_fields(str(LIST), None)[0]
     assert "596" not in load_standard_marc_fields(str(LIST), "other")[0]
     assert "596" in load_standard_marc_fields(str(LIST), "sirsi")[0]
