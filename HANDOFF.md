@@ -8,6 +8,72 @@ current state and open items.
 
 ## Current state
 
+### DONE -- `recovered_miscoded_subfield` (NEEDS REVIEW), `--recode-miscoded-subfields` (2026-12-04, pushed on `main`: `561343e`)
+
+Guessed recovery instead of removal, one switch for all rules, run BEFORE the removals
+(`recover_invalid_subfield_codes` before `strip_invalid_subfield_codes`; `recover_missing_a` before
+`strip_missing_required_a`; both in `patching.py`). First rule that fits wins: doubled `$$c`; a
+999/949 `$V...` right after its `$a` is joined onto that `$a` (999 is already 949 by then, via
+`--move-999-to-949`); an uppercase code whose data does not start with a lowercase letter or with
+initials (`.P.`) is lowercased; otherwise the code was lost and is guessed from tag and position
+(`_guess_lost_code`). Headings: 130/240 `$t` -> `$a`; 650/651/655 with one text subfield -> `$a`.
+Log context after each line is <= 25 characters. On the Nashville State file it recovered 70 of the
+76 `removed_invalid_subfield` hits (and the 130 `$t`, one 650). In `conservative.json` it is off.
+
+Still removed on that file (no rule fits): seven 650/651 `$.`, one 655 `$\`, one 500 with two lost
+codes (u72325), one 245 `[Clarksville] :` (u545273; not a medium, so not guessed as `$h`).
+
+### DONE -- `recovered_untranscodable_subfield` (NEEDS REVIEW) (2026-12-04, pushed on `main`: `8ee6fc9`)
+
+A subfield whose last multi-byte (CJK) MARC-8 character is cut off at the field end keeps its
+readable text, the character becomes U+FFFD, and the field is kept even if it was `$a`
+(`_Marc8Recovered`, `CUT_OFF_MARKER` in marc8.py; `_untranscodable_category` in cli.py routes by
+"; dropped " in the detail). Any other decode error still drops the subfield/field
+(`removed_untranscodable_subfield`, FIXED/REQUIRES ATTENTION). Same switch (`--transcode-marc8`).
+Real logs: WTS 4 hits in 2 records, Nashville State 1, all cut-off characters. Not yet run on real
+data (the user will do the real-data runs later). pytest 1058 passed, flake8 clean.
+
+**Decisions (user, 2026-12-04):** skip `incomplete_852` (an 852 with no `$b` among several is dropped
+by `split_holdings_multiple_852`; no real hits found; FOLIO takes one 852 per holdings record, hence
+the split). Forget the "problem 2" thread (context lost). Place lexicon for 650 `$Fall River.`
+(guess is `$x`, really `$z`), joining a 500's two lost-code subfields (u72325), and the two
+design-level recoveries (merged 040 dropped ISBN/call number -> 020/090; dropped duplicate
+100/240/245 subfields -> note) are parked: "come back to these".
+
+**Recover-instead-of-delete candidates (2026-12-04, user: parked except the first, which is in progress):**
+1. `field_removed_because_missing_a` -- DECIDED: LEAVE AS IS (user, 2026-12-04). Counted with the current
+   code: GTU (404,956 bibs, sierra) 7 fields, all unrecoverable junk/one-off damage (010s and 700 `$t`-only
+   are already handled by other rules); NSCC_bibs_20261202.mrc (48,221 bibs, **sirsi**, 26 s) 2 fields: a
+   655 `$2fast $0...` (no text, unrecoverable) and a 650 `$zIreland $zDublin.` (only-`$z` heading; a rule
+   promoting the first `$z`/`$x`/`$v` of a 650/651/655 to `$a` would fit, ~1 per 48k records, not built).
+   NSCC also showed 1 `recovered_untranscodable_subfield` (record 40063, 880 `$a`). NSCC needs
+   `--source-system sirsi` (sierra writes 0 records: no 907 `$a`).
+2. COUNTED, LEFT AS IS (2026-12-04): `removed_non_repeatable_duplicate` -- GTU 624 fields in 605 records
+   (609 exact duplicates, no loss; the 15 others: 11 junk 003s, 2 blank 008s, 1 older 005, 1 duplicate 240);
+   NSCC 60 in 26 (extra 003 `OCoLC` next to `SIRSI`; second 001/005/008 on a few records, the 001 an old
+   OCLC number that could go to a 035). Removed copies are junk or stale; no recovery worth building.
+   `removed_880_missing_6` -- GTU 0, NSCC 0, a_2026-11-13 (703,688 bibs) 3 fields in 2 records, all 880
+   `$g`/`$t` contents lists duplicating a kept 505; re-linking not worth it.
+   `merged_duplicate_040_dropped_data` -- GTU 3 records (a dropped 040 holding an ISBN, or a call number:
+   `.b13582938`, `.b13733989`, `.b14152538`), NSCC 0; could move to 020/090, too rare so far.
+   `moved_duplicate_dropped_subfield` -- GTU 3 records (2x a second 245 -> 740 dropping `$c`; 1x a second
+   100 -> 700 dropping a `$6`), NSCC 0; `$c` could go to a 500, not built.
+   **LIST CLOSED (user, 2026-12-04):** no work on any 852 (`removed_extra_852_b`,
+   `holdings_852_duplicate_nr_subfield`, `incomplete_852`); no recovery for `truncated_oversized_field` /
+   `trimmed_oversized_record` (they point to a real problem the library should look at); no place
+   lexicon (not cost-effective); no promotion of a 650/651/655's `$z` subfields to `$a`; no join of a
+   500's lost-code subfields (NSCC record 46284, `u72325`: a pasted website menu, one in 48,221, with raw
+   HTML, so recovering it adds nothing). NSCC = Nashville State CC (`working/NSCC_bibs_20261202.mrc`, the
+   newer file; `sample_files/nashvillestate_bibs_202693.mrc` is the Sept one). Remaining invalid-subfield
+   leftovers on it have no general fix (seven 650/651 `$.`, a 655 `$\`, a 245 `[Clarksville] :`, an 880
+   `$ESC(B(1573-1645)`).
+   (Old note, superseded:) PARKED, not counted: `removed_extra_852_b` / `holdings_852_duplicate_nr_subfield` (differing `$b` -> second holdings record
+   or note; identical duplicates lose nothing); `merged_duplicate_040_dropped_data`;
+   `moved_duplicate_dropped_subfield`; `truncated_oversized_field` / `trimmed_oversized_record`
+   (split or move text to a note; field-dependent, harder).
+3. Probably leave: `removed_bad_call_number` (punctuation-only 852 `$h`), `truncated_008`
+   (trailing bytes are not 008 data; original is in the log).
+
 ### Sweep DONE (uncommitted on `main`, 2026-11-25); FOLIO "required subfield" rule table still OPEN (later, separate task)
 
 **1. Sweep -- BUILT.** Switch `--remove-whitespace-only-subfields` (bib, on, in group
