@@ -23,7 +23,17 @@ Log context after each line is <= 25 characters. On the Nashville State file it 
 Still removed on that file (no rule fits): seven 650/651 `$.`, one 655 `$\`, one 500 with two lost
 codes (u72325), one 245 `[Clarksville] :` (u545273; not a medium, so not guessed as `$h`).
 
-### DONE -- `item_carrier_records` (INFORMATIONAL) (2026-12-04)
+### Start here (end of session 2026-12-04)
+
+Everything below marked DONE on 2026-12-04 is pushed on `main` (`561343e`, `8ee6fc9`, `05f8caf`, `d6ea112`).
+Suite: 1059 passed, 5 skipped; flake8 clean. The recover-instead-of-delete list is CLOSED (decisions in the
+`recovered_untranscodable_subfield` section). Work left, none started: (1) the holdings-only category
+review (OPEN section below), (2) the `--check-dangling-880-links` default, (3) the FOLIO required-subfield
+rule table, (4) the user's real-data runs on EC2 (incl. the Sirsi 002 question: 918/1,115 records change,
+the user expected 6). Local test files: `working/NSCC_bibs_20261202.mrc` (Nashville State, **sirsi**, 26 s;
+sierra writes 0 records), `working/GTU_bibs.mrc` (sierra, ~3.5 min). Run everything in WSL.
+
+### DONE -- `item_carrier_records` (INFORMATIONAL) (2026-12-04, `d6ea112`)
 
 Sirsi only: an identifier whose extra records are all item carriers (fields below 900 identical to the
 first) is no longer a `duplicate_identifier` entry (it was listed per record under DUPLICATE RECORDS /
