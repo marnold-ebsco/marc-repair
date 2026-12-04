@@ -321,6 +321,23 @@ BIB_ROWS = [
         "`--no-recode-6xx-b-to-a`",
     ),
     CategoryRow(
+        "A subfield with an invalid code (not a lowercase letter or digit), or "
+        "a 130/240/650/651/655 with no $a -- content the two removals below "
+        "would otherwise discard",
+        "Recovered by guess, first rule that fits: uppercase code lowercased "
+        "(`$B.L44` -> `$b.L44`); doubled `$$c` -> `$c`; a 999/949 `$V...` "
+        "joined onto the call number `$a`; a lost code guessed from the tag "
+        "and position (245 after `/` -> `$c`, 245 `[medium]` -> `$h`, 6XX -> "
+        "`$v` for Fiction/Poetry/Textbooks/Study guides/Readers else `$x`, "
+        "050/090 `.xx` -> `$b`, 260/264 -> `$c`/`$b`, 700/710/711 -> `$t`, a "
+        "first subfield with no `$a` -> `$a`); a 130/240 `$t`, or the one "
+        "text subfield of a 650/651/655, becomes `$a`. What no rule fits is "
+        "still removed by the two checks below",
+        "Yes (`--no-recode-miscoded-subfields`)",
+        "`recovered_miscoded_subfield`", "NEEDS REVIEW", "**Yes**",
+        "`--no-recode-miscoded-subfields`",
+    ),
+    CategoryRow(
         "019/020/022/024/028/035/074 (identifier fields) $a present but "
         "made up entirely of whitespace (e.g. a single space) -- FOLIO "
         "rejects the whole record over it, as with 010",

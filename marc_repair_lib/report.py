@@ -147,6 +147,7 @@ _FLAGGED_NOT_CHANGED = {
 #: everything else.
 _NEEDS_REVIEW = {
     "added_default_245",
+    "recovered_miscoded_subfield",
     "added_missing_852_location",
     "added_missing_852c",
     "invalid_bibliographic_level",
@@ -547,6 +548,13 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "recoded_title_only_7xx_to_730": "A 700/710/711 had a $t (title) but no name in $a -- recoded as a 730 "
     "(Added Entry--Uniform Title), with the $t moved to $a, rather than "
     "removed.",
+    "recovered_miscoded_subfield": "A subfield had an invalid or missing code, or a heading had no $a. Rather than "
+    "discard the content, the code was corrected by the first rule that fits: an "
+    "uppercase code is lowercased; a doubled $ is collapsed; a code lost in front of the "
+    "text is guessed from the tag and position; a 999 volume is appended to the call "
+    "number ($a); a 130/240 $t, or the one text subfield of a 650/651/655, becomes $a. "
+    "Each fix is a guess -- check them. What no rule fits is still removed (see "
+    "removed_invalid_subfield, field_removed_because_missing_a).",
     "recoded_6xx_b_to_a": "A 650/651/655 had no $a but started with a $b -- recoded so the $b is the "
     "$a (the heading term was just mis-coded) rather than removing the field.",
     "recoded_852_b_to_i": "852 had a second $b positioned after $h -- recoded to $i (it's the "
@@ -650,6 +658,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "moved_duplicate_to_added_entry": "NO DATA LOSS",
     "merged_duplicate_040": "NO DATA LOSS",
     "recoded_6xx_b_to_a": "NO DATA LOSS",
+    "recovered_miscoded_subfield": "NO DATA LOSS",
     "truncated_oversized_field": "DATA LOSS",
     "trimmed_oversized_record": "DATA LOSS",
     "collapsed_oversized_field_escapes": "POSSIBLE DATA LOSS",
@@ -703,6 +712,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "field_removed_because_missing_a",
     "removed_880_missing_6",
     "removed_invalid_subfield",
+    "recovered_miscoded_subfield",
     "removed_untranscodable_subfield",
     "truncated_oversized_field",
     "trimmed_oversized_record",

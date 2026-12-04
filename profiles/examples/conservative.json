@@ -4,6 +4,7 @@
   "options": {
     "recode_title_only_7xx": false,
     "recode_6xx_b_to_a": false,
+    "recode_miscoded_subfields": false,
     "strip_missing_required_a": false,
     "merge_duplicate_040": false,
     "move_duplicate_240_to_730": false,

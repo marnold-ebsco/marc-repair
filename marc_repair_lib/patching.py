@@ -3129,6 +3129,164 @@ def recode_6xx_b_to_a(parsed: ParsedRecord) -> list[str]:
     return details
 
 
+#: --recover-miscoded-subfields: every recovery below is a GUESS (category
+#: "recovered_miscoded_subfield", NEEDS REVIEW) that keeps content the
+#: removal checks would otherwise discard. The parenthetical in each log
+#: line is kept to <= 25 characters: what broke, then what was done.
+_CTX_UPPERCASE = "uppercase code -> lower"
+_CTX_DOUBLED = "doubled $ removed"
+_CTX_VOLUME = "volume joined to $a"
+_CTX_T_TO_A = "$t miscoded; now $a"
+_CTX_SOLE_TEXT = "sole text; now $a"
+
+_HEADING_6XX_TAGS = frozenset(
+    {"600", "610", "611", "630", "647", "648", "650", "651", "655"}
+)
+
+#: A 6XX subdivision this short list names is a form subdivision ($v);
+#: any other lost-code 6XX subdivision is guessed to be a general one ($x).
+_FORM_SUBDIVISIONS = frozenset(
+    {"fiction", "poetry", "textbooks", "study guides", "readers"}
+)
+
+#: Item-data field: 999, or 949 once --move-999-to-949 has renamed it.
+_ITEM_TAGS = frozenset({"999", "949"})
+
+#: ".P. Putnam" after a capital "G": initials, so the capital is text, not a code.
+_INITIALS_RE = re.compile(r"\.[A-Z]\.")
+
+#: Title-only fields whose $t is taken to be a miscoded $a.
+_TITLE_A_TAGS = frozenset({"130", "240"})
+
+#: Headings whose single text subfield is promoted to $a.
+_SOLE_TEXT_A_TAGS = frozenset({"650", "651", "655"})
+
+
+def _guess_lost_code(
+    tag: str, out: list[tuple[str, str]], later: list[tuple[str, str]], text: str
+) -> str | None:
+    """The code a subfield most likely lost, given its field's `tag`, the
+    subfields already kept (`out`), the ones after it (`later`) and the
+    recovered `text` (code character plus data), or None when there is no
+    sound guess."""
+    has_a = any(c == "a" for c, _ in out + later)
+    if not out and not has_a:
+        return "a"
+    prev = out[-1][1].rstrip() if out else ""
+    if tag == "245":
+        if prev.endswith("/"):
+            return "c"
+        if (re.match(r"\[[^\]]+\]\s*/?$", text)
+                and not any(c == "h" for c, _ in out + later)):
+            return "h"
+    elif tag in _HEADING_6XX_TAGS:
+        return "v" if text.lower().rstrip(". ") in _FORM_SUBDIVISIONS else "x"
+    elif tag in ("050", "090"):
+        if text.startswith("."):
+            return "b"
+    elif tag in ("260", "264"):
+        if re.match(r"\[?\d", text):
+            return "c"
+        if has_a and not any(c == "b" for c, _ in out + later):
+            return "b"
+    elif tag in ("700", "710", "711"):
+        if has_a and not any(c == "t" for c, _ in out + later):
+            return "t"
+    return None
+
+
+def recover_invalid_subfield_codes(parsed: ParsedRecord) -> list[str]:
+    """Recover a subfield whose code isn't a lowercase letter or digit
+    instead of letting `strip_invalid_subfield_codes` discard its content.
+    The first rule that fits wins:
+
+    1. A doubled delimiter (`$$c2.95`): the real code follows -- `$c`.
+    2. A 999 (or 949) `$V...` right after its `$a`: the volume of the call number
+       ("PE1112 .E364 2016 " + "V.2") -- joined onto that `$a`.
+    3. An uppercase letter whose data does not start with a lowercase
+       letter (`$B.L44 G4 2015`, `$XRace relations`): lowercased.
+    4. Anything else with real text (`$Drama.`, `$[videorecording] /`): the
+       code was lost and its first character was read as the code, so the
+       text is rejoined and a code guessed from the tag and position
+       (`_guess_lost_code`).
+
+    What no rule fits is left for `strip_invalid_subfield_codes`. Must run
+    after `fix_misplaced_subfield_codes` and before that removal. Returns
+    one detail string per subfield recovered (category
+    "recovered_miscoded_subfield" -- see `main`)."""
+    details = []
+    for f in parsed.fields:
+        if f.is_control() or all(c in VALID_SUBFIELD_CODE_CHARS for c, _ in f.subfields):
+            continue
+        out: list[tuple[str, str]] = []
+        for idx, (code, data) in enumerate(f.subfields):
+            if code in VALID_SUBFIELD_CODE_CHARS:
+                out.append((code, data))
+                continue
+            text = data.lstrip() if code.isspace() else code + data
+            new = None
+            before = [(code, data)]
+            if code == "$" and data[:1] in VALID_SUBFIELD_CODE_CHARS and data[:1]:
+                new, ctx = (data[0], data[1:]), _CTX_DOUBLED
+            elif f.tag in _ITEM_TAGS and code == "V" and out and out[-1][0] == "a":
+                before = [out.pop(), (code, data)]
+                new, ctx = ("a", f"{before[0][1].rstrip()} {text}"), _CTX_VOLUME
+            elif (len(code) == 1 and "A" <= code <= "Z" and data
+                    and not data[0].islower() and not _INITIALS_RE.match(data)):
+                new, ctx = (code.lower(), data), _CTX_UPPERCASE
+            elif text and not _is_punctuation_only(text):
+                guess = _guess_lost_code(f.tag, out, f.subfields[idx + 1:], text)
+                if guess:
+                    new, ctx = (guess, text), f"code lost; guessed ${guess}"
+            if new is None:
+                out.append((code, data))
+                continue
+            out.append(new)
+            details.append(
+                f"={f.tag}  {f.indicators}{_subfield_preview(before)} -> "
+                f"{_subfield_preview([new])}\t({ctx})"
+            )
+        f.subfields = out
+    return details
+
+
+def recover_missing_a(parsed: ParsedRecord, required_a_tags: set[str]) -> list[str]:
+    """Recover a heading that has no real $a instead of letting
+    `strip_missing_required_a` remove it:
+
+    - 130/240 with exactly one $t: the $t is a miscoded $a.
+    - 650/651/655 with exactly one text subfield (any letter code, e.g.
+      `650 0 $zUnited States.`): that subfield is promoted to $a. Two or
+      more text subfields, or only control subfields ($2, $0 ...), are left
+      for the removal.
+
+    A punctuation-only or empty $a is dropped in the conversion. Must run
+    before `strip_missing_required_a`. Returns one detail string per field
+    recovered (category "recovered_miscoded_subfield" -- see `main`)."""
+    details = []
+    for f in parsed.fields:
+        if (f.is_control() or f.tag not in required_a_tags
+                or (f.tag not in _TITLE_A_TAGS and f.tag not in _SOLE_TEXT_A_TAGS)
+                or _has_real_a(f)):
+            continue
+        subs = [(c, d) for c, d in f.subfields if c != "a" and d]
+        if f.tag in _TITLE_A_TAGS:
+            hits = [c for c, d in subs if c == "t" and not _is_punctuation_only(d)]
+            ctx, take = _CTX_T_TO_A, "t"
+        else:
+            hits = [c for c, d in subs if c.isalpha() and not _is_punctuation_only(d)]
+            ctx, take = _CTX_SOLE_TEXT, hits[0] if hits else ""
+        if len(hits) != 1:
+            continue
+        new_subs = [("a" if c == take else c, d) for c, d in subs]
+        details.append(
+            f"={f.tag}  {f.indicators}{_subfield_preview(subs)} -> "
+            f"{_subfield_preview(new_subs)}\t({ctx})"
+        )
+        f.subfields = new_subs
+    return details
+
+
 def fix_misplaced_subfield_codes(parsed: ParsedRecord) -> list[str]:
     """Fix a subfield whose code is a single stray space, immediately
     followed by what's unmistakably the REAL, intended code -- e.g. raw

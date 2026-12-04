@@ -118,6 +118,8 @@ from .patching import (
     parse_ensure_field_spec,
     pick_unused_9xx_tag,
     recode_6xx_b_to_a,
+    recover_invalid_subfield_codes,
+    recover_missing_a,
     recode_856_missing_u,
     recode_misfiled_duplicate_245,
     recode_title_only_7xx_to_730,
@@ -2747,6 +2749,9 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     for detail in fix_misplaced_subfield_codes(parsed):
                         log("fixed_misplaced_subfield_code", True, i, rec_id, detail)
                 rec_id = record_identifier(parsed)
+                if args.recode_miscoded_subfields:
+                    for detail in recover_invalid_subfield_codes(parsed):
+                        log("recovered_miscoded_subfield", True, i, rec_id, detail)
                 for detail in strip_invalid_subfield_codes(parsed):
                     log("removed_invalid_subfield", True, i, rec_id, detail)
                 if args.remove_null_identifiers:
@@ -2760,6 +2765,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     rec_id = record_identifier(parsed)
                     for detail in recode_6xx_b_to_a(parsed):
                         log("recoded_6xx_b_to_a", True, i, rec_id, detail)
+                if args.recode_miscoded_subfields:
+                    rec_id = record_identifier(parsed)
+                    for detail in recover_missing_a(parsed, required_a_tags):
+                        log("recovered_miscoded_subfield", True, i, rec_id, detail)
                 if args.strip_missing_required_a:
                     rec_id = record_identifier(parsed)
                     for detail in strip_missing_required_a(parsed, required_a_tags):
@@ -3180,6 +3189,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("recoded_title_only_7xx_to_730")
     if args.recode_6xx_b_to_a:
         active_categories.add("recoded_6xx_b_to_a")
+    if args.recode_miscoded_subfields:
+        active_categories.add("recovered_miscoded_subfield")
     if args.strip_missing_required_a:
         active_categories.add("field_removed_because_missing_a")
     if (args.move_duplicate_100_to_700 or args.move_duplicate_245_to_246

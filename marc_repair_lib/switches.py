@@ -116,6 +116,11 @@ SWITCHES: tuple[Switch, ...] = (
     _s("recode_title_only_7xx", "recode-title-only-7xx", True, "bib",
        "recoded_title_only_7xx_to_730"),
     _s("recode_6xx_b_to_a", "recode-6xx-b-to-a", True, "bib", "recoded_6xx_b_to_a"),
+    _s("recode_miscoded_subfields", "recode-miscoded-subfields", True, "bib",
+       "recovered_miscoded_subfield",
+       help="recover a subfield with an invalid or missing code (uppercase code, doubled $, "
+       "lost code, 999 volume) or a 130/240/650/651/655 with no $a by guessing the "
+       "intended code, instead of removing the content. Off: such content is removed"),
     _s("strip_duplicate_non_repeatable_fields", "remove-duplicate-non-repeatable-fields", True,
        "bib", "removed_non_repeatable_duplicate", "--no-strip-duplicate-non-repeatable-fields"),
     _s("remove_010_whitespace_a", "remove-010-whitespace-a", True, "bib",
@@ -237,7 +242,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "add_default_245", "add_default_008", "add_missing_852_location", "fix_missing_852c",
     ),
     "heading-cleanup": (
-        "recode_title_only_7xx", "recode_6xx_b_to_a", "strip_missing_required_a",
+        "recode_title_only_7xx", "recode_6xx_b_to_a", "recode_miscoded_subfields",
+        "strip_missing_required_a",
         "remove_880_missing_6",
     ),
     "oversized": (
