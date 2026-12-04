@@ -4289,6 +4289,21 @@ class TestSplit041LanguageCodes:
         assert rec.fields[1].subfields[0] == ("a", "fre eng")  # other scheme
 
 
+class TestSplit041TypedDelimiters:
+    def test_typed_delimiters_become_subfields(self):
+        rec = m.ParsedRecord(leader=_SYNTHETIC_LEADER, entries=[], fields=[
+            m.Field_("041", "1 ", [("a", "eng $a chi $a fin $h eng")]),
+            m.Field_("041", "1 ", [("a", "eng $a xqz $h eng")]),
+            m.Field_("041", "1 ", [("a", "eng $2 chi")]),
+        ])
+        details = m.split_041_language_codes(rec)
+        assert len(details) == 1
+        assert rec.fields[0].subfields == [
+            ("a", "eng"), ("a", "chi"), ("a", "fin"), ("h", "eng")]
+        assert rec.fields[1].subfields == [("a", "eng $a xqz $h eng")]  # bad code: left alone
+        assert rec.fields[2].subfields == [("a", "eng $2 chi")]  # $2 not a language subfield
+
+
 class TestMove999To949:
     def test_moves_non_ff_999_keeping_indicators_and_subfields(self):
         parsed = m.ParsedRecord(

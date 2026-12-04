@@ -3710,34 +3710,64 @@ def find_area_code_in_041(parsed: ParsedRecord) -> list[tuple[str, str]]:
     return out
 
 
+#: A subfield delimiter typed as text inside a 041 subfield ("eng $a chi $h eng").
+_TYPED_DELIMITER = re.compile(r"\s*\$([a-z])(?:\s+|$)")
+
+
+def _041_typed_segments(sub_code: str, data: str) -> list[tuple[str, str]] | None:
+    """Split text holding typed "$x" markers into (code, text) segments, or
+    None when there is no marker or a marker is not a language subfield."""
+    parts = _TYPED_DELIMITER.split(data)
+    if len(parts) < 3:
+        return None
+    segments = [(sub_code, parts[0])]
+    segments += [(parts[k], parts[k + 1]) for k in range(1, len(parts) - 1, 2)]
+    if any(c not in _041_LANGUAGE_SUBFIELDS for c, _ in segments):
+        return None
+    return segments
+
+
 def split_041_language_codes(parsed: ParsedRecord) -> list[str]:
     """Split a 041 language subfield holding several codes separated by
     whitespace ("fre eng") into one repeated subfield per code ($a fre $a
-    eng), keeping the subfield code and position. Only when EVERY piece is
-    an approved MARC code once lowercased (a piece may itself be several
-    codes run together, "engfre" -> eng, fre), so nothing is lost; anything
-    else is left for the invalid-code check. One detail per subfield
-    changed (category "split_041_language_codes"; INFORMATIONAL)."""
+    eng), keeping the subfield code and position. Subfield delimiters typed
+    as text ("eng $a chi $h eng") become real subfields. Only when EVERY
+    piece is an approved MARC code once lowercased (a piece may itself be
+    several codes run together, "engfre" -> eng, fre), so nothing is lost;
+    anything else is left for the invalid-code check. One detail per
+    subfield changed (category "split_041_language_codes"; INFORMATIONAL)."""
     codes = approved_language_codes()
+
+    def chunks_of(text: str) -> list[str] | None:
+        pieces = text.lower().split()
+        if not pieces or any(len(p) % 3 for p in pieces):
+            return None
+        chunks = [p[k:k + 3] for p in pieces for k in range(0, len(p), 3)]
+        return chunks if all(c in codes for c in chunks) else None
+
     details = []
     for f in _041_language_fields(parsed):
         new_subfields = []
         for sub_code, data in f.subfields:
-            pieces = data.lower().split()
-            chunks = [
-                p[k:k + 3] for p in pieces if len(p) % 3 == 0 for k in range(0, len(p), 3)
-            ]
-            if (
-                sub_code in _041_LANGUAGE_SUBFIELDS and len(pieces) > 1
-                and all(len(p) % 3 == 0 for p in pieces)
-                and all(c in codes for c in chunks)
-            ):
-                new_subfields.extend((sub_code, c) for c in chunks)
-                details.append(
-                    f"041 ${sub_code} {data!r} -> " + ", ".join(f"${sub_code} {c}" for c in chunks)
-                )
-            else:
+            if sub_code not in _041_LANGUAGE_SUBFIELDS:
                 new_subfields.append((sub_code, data))
+                continue
+            typed = _041_typed_segments(sub_code, data)
+            segments = typed or [(sub_code, data)]
+            result = []
+            for code, text in segments:
+                chunks = chunks_of(text)
+                if chunks is None or (not typed and len(text.split()) < 2):
+                    result = None
+                    break
+                result.extend((code, c) for c in chunks)
+            if result is None:
+                new_subfields.append((sub_code, data))
+                continue
+            new_subfields.extend(result)
+            details.append(
+                f"041 ${sub_code} {data!r} -> " + ", ".join(f"${c} {v}" for c, v in result)
+            )
         f.subfields = new_subfields
     return details
 

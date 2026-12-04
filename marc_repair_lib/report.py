@@ -475,7 +475,8 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "(https://www.loc.gov/marc/languages/language_code.html) as valid; any "
     "other code is invalid.",
     "split_041_language_codes": "A 041 language subfield holding several codes separated by spaces "
-    "(\"fre eng\") was split into one repeated subfield per code, when every piece is an approved "
+    "(\"fre eng\"), or subfield delimiters typed as text (\"eng $a chi $h eng\"), were split into "
+    "real repeated subfields, one per code, when every piece is an approved "
     "MARC language code (on by default; --no-split-041-language-codes turns it off). Nothing is lost. "
     "FOLIO treats only the language codes defined by the Library of Congress "
     "(https://www.loc.gov/marc/languages/language_code.html) as valid; any "
