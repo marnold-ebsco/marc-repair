@@ -72,7 +72,7 @@ def test_no_leftover_markers_in_titles():
         assert not re.search(r"\[[A-Z-]+\]|\((?:NR|R)\)", title), title
 
 
-NEW_SIRSI = {"914", "926", "938", "948", "949", "970", "999"}
+NEW_SIRSI = {"598", "914", "926", "938", "948", "949", "970", "999"}
 
 
 def test_sirsi_only_fields():
