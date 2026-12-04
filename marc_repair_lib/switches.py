@@ -93,7 +93,8 @@ SWITCHES: tuple[Switch, ...] = (
        "as .b + 7 digits + check digit (adds a missing .b and a missing check digit; the "
        "record itself is never changed)"),
     _s("transcode_marc8", "transcode-marc8", True, "bib",
-       "transcoded_marc8 transcode_marc8_failed removed_untranscodable_subfield"),
+       "transcoded_marc8 transcode_marc8_failed removed_untranscodable_subfield "
+       "recovered_untranscodable_subfield"),
     _s("fix_marc8_diacritic_escapes", "fix-marc8-diacritic-escapes", True, "bib",
        "fixed_marc8_diacritic"),
     _s("marc8_corpus_lookup", "marc8-corpus-lookup", True, "bib"),

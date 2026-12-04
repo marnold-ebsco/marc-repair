@@ -147,6 +147,7 @@ _FLAGGED_NOT_CHANGED = {
 #: everything else.
 _NEEDS_REVIEW = {
     "added_default_245",
+    "recovered_untranscodable_subfield",
     "recovered_miscoded_subfield",
     "added_missing_852_location",
     "added_missing_852c",
@@ -318,6 +319,9 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "malformed bytes) -- the subfield removed (and the whole field with it, if "
     "the removed subfield was $a or nothing usable was left); the rest of the "
     "record still transcodes normally.",
+    "recovered_untranscodable_subfield": "A subfield ended in a multi-byte MARC-8 character that was cut off. "
+    "The readable text was kept and the cut-off character replaced with U+FFFD "
+    "(the replacement character); check the text.",
     "removed_bad_call_number": "An 852 $h (call number) that was unusable (e.g. punctuation-only) -- "
     "removed.",
     "removed_extra_852_b": "An 852 had more than one $b (Sublocation) after the first was already "
@@ -595,6 +599,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "removed_880_missing_6": "DATA LOSS",
     "removed_invalid_subfield": "POSSIBLE DATA LOSS",
     "removed_untranscodable_subfield": "DATA LOSS",
+    "recovered_untranscodable_subfield": "POSSIBLE DATA LOSS",
     "removed_bad_call_number": "POSSIBLE DATA LOSS",
     "removed_extra_852_b": "POSSIBLE DATA LOSS",
     "incomplete_852": "POSSIBLE DATA LOSS",
@@ -714,6 +719,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "removed_invalid_subfield",
     "recovered_miscoded_subfield",
     "removed_untranscodable_subfield",
+    "recovered_untranscodable_subfield",
     "truncated_oversized_field",
     "trimmed_oversized_record",
     "removed_bad_call_number",

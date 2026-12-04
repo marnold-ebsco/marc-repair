@@ -1511,8 +1511,11 @@ class TestTranscodeMarc8:
         changed, removed = m.transcode_marc8_to_utf8(parsed)
         assert changed is True
         assert parsed.leader[9] == "a"
-        assert [f.tag for f in parsed.fields] == ["100"]
+        # a cut-off last character is recovered: the 880 stays, $a ends in U+FFFD
+        assert [f.tag for f in parsed.fields] == ["100", "880"]
         assert parsed.fields[0].subfields == [("a", "Clean name")]
+        assert parsed.fields[1].subfields[0] == ("6", "246-02/(S")
+        assert parsed.fields[1].subfields[1][1].endswith("�")
         assert len(removed) == 1
         assert "=880 $a" in removed[0]
         assert "MARC-8 encoding expected" in removed[0]
@@ -1520,7 +1523,34 @@ class TestTranscodeMarc8:
         assert "<escape>" in removed[0]
         assert "\\x1b" not in removed[0]
         assert "field ends here" in removed[0]
+        assert "kept the readable text" in removed[0]
+        assert "dropped" not in removed[0]
+        assert m._untranscodable_category(removed[0]) == "recovered_untranscodable_subfield"
+
+    def test_undecodable_a_subfield_still_drops_whole_field(self, monkeypatch):
+        pytest.importorskip("pymarc")
+        import pymarc.marc8
+
+        def fake(data, hide_utf8_warnings=False):
+            if b"BAD" in data:
+                raise UnicodeDecodeError("marc8_to_unicode", data, 0, 1, "boom")
+            return data.decode("latin-1")
+
+        monkeypatch.setattr(pymarc.marc8, "marc8_to_unicode", fake)
+        leader = list(_SYNTHETIC_LEADER)
+        leader[9] = " "
+        parsed = m.ParsedRecord(
+            leader="".join(leader),
+            entries=[],
+            fields=[
+                m.Field_("100", "1 ", [("a", "F\xe5rst")]),
+                m.Field_("880", "00", [("6", "246-02/(S"), ("a", "\xe5BAD")]),
+            ],
+        )
+        changed, removed = m.transcode_marc8_to_utf8(parsed)
+        assert [f.tag for f in parsed.fields] == ["100"]
         assert "dropped $a and the rest of =880 with it" in removed[0]
+        assert m._untranscodable_category(removed[0]) == "removed_untranscodable_subfield"
 
     def test_untranscodable_non_a_subfield_drops_only_that_subfield(self):
         # Real production bytes (Sierra bib `.b11227394`, 880 $c -- same
@@ -1553,9 +1583,11 @@ class TestTranscodeMarc8:
         changed, removed = m.transcode_marc8_to_utf8(parsed)
         assert changed is True
         field880 = parsed.fields[0]
-        assert field880.subfields == [
+        assert field880.subfields[:3] == [
             ("6", "245-01/(S"), ("a", "Clean title"), ("b", "Clean subtitle"),
         ]
+        assert field880.subfields[3][0] == "c"
+        assert field880.subfields[3][1].endswith("�")
         assert len(removed) == 1
         assert "=880 $c" in removed[0]
         assert "MARC-8 encoding expected" in removed[0]
@@ -1563,7 +1595,7 @@ class TestTranscodeMarc8:
         assert "<escape>" in removed[0]
         assert "\\x1b" not in removed[0]
         assert "field ends here" in removed[0]
-        assert "dropped just $c, rest of =880 kept" in removed[0]
+        assert "kept the readable text" in removed[0]
 
     def test_other_hex_corrupted_records_from_corpus_unaffected(self):
         # Regression guard: `hex_encoded_marc8_no_throw.mrc` holds the 3
@@ -1621,12 +1653,12 @@ class TestTranscodeMarc8:
         rc = m.main([str(src), "-o", str(out), "--log", str(log)])
         assert rc == 0
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "=== FIXED/REQUIRES ATTENTION: removed_untranscodable_subfield ===" in content
-        assert "DATA LOSS" in content
-        assert _detail_line_marker("removed_untranscodable_subfield").search(content)
+        assert "=== NEEDS REVIEW: recovered_untranscodable_subfield ===" in content
+        assert _detail_line_marker("recovered_untranscodable_subfield").search(content)
+        assert not _detail_line_marker("removed_untranscodable_subfield").search(content)
         assert not _detail_line_marker("transcode_marc8_failed").search(content)
         out_parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
-        assert not any(f.tag == "880" for f in out_parsed.fields)
+        assert any(f.tag == "880" for f in out_parsed.fields)
         assert out_parsed.leader[9] == "a"  # rest of record still transcoded
 
     def test_main_falls_back_gracefully_on_transcode_failure(self, tmp_path, monkeypatch):

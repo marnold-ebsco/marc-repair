@@ -183,6 +183,14 @@ def _merged_040_category(detail: str) -> str:
     return "merged_duplicate_040"
 
 
+def _untranscodable_category(detail: str) -> str:
+    """A subfield dropped is data loss; one kept with a marker for the cut-off
+    character is a guess to review."""
+    if "; dropped " in detail:
+        return "removed_untranscodable_subfield"
+    return "recovered_untranscodable_subfield"
+
+
 def _008_length_category(detail: str) -> str:
     """A truncated 008 lost its trailing bytes; a padded one lost nothing."""
     if "; truncated to " in detail:
@@ -2717,7 +2725,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     else:
                         rec_id = record_identifier(parsed)
                         for detail in removed_untranscodable:
-                            log("removed_untranscodable_subfield", True, i, rec_id, detail)
+                            log(_untranscodable_category(detail), True, i, rec_id, detail)
                         if transcoded:
                             log("transcoded_marc8", True, i, rec_id, "transcoded MARC-8 -> UTF-8")
                 if args.fix_mojibake:
@@ -3162,6 +3170,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     if args.transcode_marc8:
         active_categories |= {
             "transcoded_marc8", "transcode_marc8_failed", "removed_untranscodable_subfield",
+            "recovered_untranscodable_subfield",
         }
     if args.fix_mojibake:
         active_categories.add("fixed_mojibake")

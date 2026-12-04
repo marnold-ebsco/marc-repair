@@ -76,6 +76,7 @@ infer it from a category's DATA LOSS/POSSIBLE DATA LOSS label alone.
 | MARC-8 -> UTF-8 transcoding | Transcoded field data | Yes (`--no-transcode-marc8`) | `transcoded_marc8` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-transcode-marc8` |
 | Transcode failure | Left field untranscoded | n/a (only if it occurs) | `transcode_marc8_failed` | FLAGGED, NOT CHANGED | **Yes** | `--no-transcode-marc8` (skips this entirely) |
 | Transcode failure isolated to one subfield -- a data field's subfield whose MARC-8 content can't be transcoded is dropped on its own (the whole field too, if the dropped subfield was $a or nothing usable is left) instead of aborting the whole record; the rest of the record still transcodes and flips to UTF-8 normally | Removed subfield (and the field with it, if needed) | n/a (only if it occurs) | `removed_untranscodable_subfield` | FIXED/REQUIRES ATTENTION | **Yes** | `--no-transcode-marc8` (skips this entirely) |
+| Transcode failure that is only a cut-off last character -- a subfield ending in a multi-byte MARC-8 (CJK) character whose bytes were cut off keeps its readable text, with the cut-off character replaced by U+FFFD | Replaced the cut-off character with U+FFFD | n/a (only if it occurs) | `recovered_untranscodable_subfield` | NEEDS REVIEW | **Yes** | `--no-transcode-marc8` (skips this entirely) |
 | Mojibake (double-encoded UTF-8) fix | Re-decoded field data | Yes (`--no-fix-mojibake`) | `fixed_mojibake` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-fix-mojibake` |
 | Leader bytes 05/06/08/17 defaulted | Defaulted leader byte | Yes (`--no-fix-invalid-leader-bytes`) | `leader_byte_defaulted` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-fix-invalid-leader-bytes` |
 | 999 -> 945 remap | Renamed field tag | **No** (`--remap-999-to-945` to enable) | `remapped_999_to_945` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--remap-999-to-945` |
@@ -218,7 +219,7 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 | `--fix-misaligned-008` | bib | on | `fix_misaligned_008` | `fixed_misaligned_008` |  |
 | `--add-008-date-from-773` | bib | off | `add_008_date_from_773` | `added_default_008` |  |
 | `--normalize-sierra-bib-number` | bib | on | `normalize_sierra_bib_number` |  |  |
-| `--transcode-marc8` | bib | on | `transcode_marc8` | `transcoded_marc8`, `transcode_marc8_failed`, `removed_untranscodable_subfield` |  |
+| `--transcode-marc8` | bib | on | `transcode_marc8` | `transcoded_marc8`, `transcode_marc8_failed`, `removed_untranscodable_subfield`, `recovered_untranscodable_subfield` |  |
 | `--fix-marc8-diacritic-escapes` | bib | on | `fix_marc8_diacritic_escapes` | `fixed_marc8_diacritic` |  |
 | `--marc8-corpus-lookup` | bib | on | `marc8_corpus_lookup` |  |  |
 | `--remap-999-to-945` | bib | off | `remap_999_to_945` | `remapped_999_to_945` |  |

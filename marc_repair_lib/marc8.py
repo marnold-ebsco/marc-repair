@@ -83,9 +83,23 @@ class _Marc8MultibyteTruncated(Exception):
     `byte_pos` is the offset into the latin-1-encoded field bytes where
     the truncated character starts, for building a context snippet."""
 
-    def __init__(self, message: str, byte_pos: int) -> None:
+    def __init__(self, message: str, byte_pos: int, partial: str = "") -> None:
         super().__init__(message)
         self.byte_pos = byte_pos
+        self.partial = partial
+
+
+class _Marc8Recovered(RuntimeError):
+    """A subfield whose last multi-byte character was cut off: `text` is
+    the readable part, with the cut-off character replaced by U+FFFD."""
+
+    def __init__(self, message: str, text: str) -> None:
+        super().__init__(message)
+        self.text = text
+
+
+#: Stands in for a character whose bytes were cut off (Unicode "unknown character").
+CUT_OFF_MARKER = "\ufffd"
 
 
 #: One escape-sequence byte run, recognized or not: either a
@@ -1548,7 +1562,7 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
         if warning:
             match = _MARC8_MULTIBYTE_TRUNCATED_RE.search(warning)
             if match:
-                raise _Marc8MultibyteTruncated(warning.strip(), int(match.group(1)))
+                raise _Marc8MultibyteTruncated(warning.strip(), int(match.group(1)), result)
             raise RuntimeError(warning.strip())
         return result
 
@@ -1588,11 +1602,18 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
             # reader, same convention as find_suspect_marc8_escapes.
             context_display = context.replace("\x1b", "<escape>")
             missing = exc.byte_pos - len(raw)
-            raise RuntimeError(
+            message = (
                 f"{label} (MARC-8 encoding expected {missing} more byte(s) "
                 "than the field provided -- character cut off); "
                 f"context: {context_display!r} <-- field ends here"
-            ) from exc
+            )
+            # The character is cut off at the field's end, so pymarc's
+            # stand-in blank is the last character: keep the readable text
+            # and mark the gap.
+            partial = exc.partial
+            if partial.endswith(" "):
+                partial = partial[:-1]
+            raise _Marc8Recovered(message, partial + CUT_OFF_MARKER) from exc
 
     # Compute every field's converted value BEFORE mutating `parsed` at
     # all. A *control* field that fails to convert still aborts
@@ -1615,6 +1636,13 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
         for code, data in f.subfields:
             try:
                 converted = convert_labeled(data, f"={f.tag} ${code}")
+            except _Marc8Recovered as exc:
+                removed_details.append(
+                    f"{exc}; kept the readable text, cut-off character replaced "
+                    f"with U+FFFD (check it)"
+                )
+                kept_subfields.append((code, exc.text))
+                continue
             except RuntimeError as exc:
                 if code == "a":
                     removed_details.append(

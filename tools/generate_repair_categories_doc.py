@@ -159,6 +159,16 @@ BIB_ROWS = [
         "`--no-transcode-marc8` (skips this entirely)",
     ),
     CategoryRow(
+        "Transcode failure that is only a cut-off last character -- a "
+        "subfield ending in a multi-byte MARC-8 (CJK) character whose bytes "
+        "were cut off keeps its readable text, with the cut-off character "
+        "replaced by U+FFFD",
+        "Replaced the cut-off character with U+FFFD",
+        "n/a (only if it occurs)", "`recovered_untranscodable_subfield`",
+        "NEEDS REVIEW", "**Yes**",
+        "`--no-transcode-marc8` (skips this entirely)",
+    ),
+    CategoryRow(
         "Mojibake (double-encoded UTF-8) fix", "Re-decoded field data",
         "Yes (`--no-fix-mojibake`)", "`fixed_mojibake`", "INFORMATIONAL",
         "No -- INFORMATIONAL categories are never listed in full, "
