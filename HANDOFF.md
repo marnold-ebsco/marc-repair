@@ -8,6 +8,56 @@ current state and open items.
 
 ## Current state
 
+### OPEN (possible, not approved) -- translate the reports (Spanish first) (2026-12-08, inquiry only; nothing built)
+
+Idea: print the log/PDF reports in other languages, Spanish first. The user may
+have access to Lionizer (translation tool) for the Spanish text; check which
+file formats it takes (`.po` and XLIFF are the usual ones).
+
+What the code looks like today (skimmed, not studied):
+- No i18n at all. `report.py` (1,362 lines) holds ~800 lines of category /
+  description prose (around lines 207-820) plus ~47 f-string messages;
+  `core.py` has ~28 and `pdf_log.py` ~18.
+- **The PDF is built by parsing the finished English text log back in**
+  (`pdf_log.py`; relies on the `=== KIND: category ===` header, wrapped
+  `=== description` lines and the `=== N record(s) ===` count line). A
+  translated log would break that parser. Decide: (1) keep the structural
+  markers in English and translate only the prose (cheap, but the text log is
+  half-translated), or (2) render the PDF from structured entries instead of
+  re-parsing text (cleaner, a real change to `pdf_log.py` and
+  `tests/test_pdf_log.py`).
+- DejaVu is already used, so Spanish accents and ¿¡ render fine.
+
+Suggested design:
+- stdlib `gettext` + `.po` files (fits the pure-Python rule), `_()` around
+  user-facing strings.
+- **Worthwhile refactor first:** move the category descriptions/labels into a
+  catalog keyed by stable message IDs instead of inline English. Then a new
+  check or a new language is one catalog entry, not a code hunt.
+- `--lang es` switch in the registry (per the new-check-needs-a-switch rule:
+  same syntax, group, gating, docs, tests).
+- A test that fails when any message ID lacks a translation.
+- Never translate record data, MARC tags or subfield codes; only report chrome
+  and descriptions.
+
+Estimates (rough; token counts reckoned from line counts, not measured; trust
+to about 2x either way). "Fresh" = tokens read + written; "processed" = every
+turn re-reading the growing context, mostly from cache.
+- **Prototype** (one or two categories, one language, a thin path through the
+  PDF; answers whether the parser can cope with a translated log): ~60k-100k
+  fresh, ~0.6M-1.2M processed, 15-25 turns, roughly 1-2 hours of session time.
+  Do it on a branch.
+- **Full job:** ~250k-400k fresh, ~3M-6M processed, 60-120 turns, roughly
+  4-8 working days of elapsed calendar effort with review (plumbing 1-2 days,
+  string extraction and catalog refactor 2-4 days, Spanish translation and
+  review the rest). Breakdown (fresh): reading ~70k, catalog ~15-25k, call
+  sites ~20-30k, gettext plumbing + switch + docs ~15k, PDF parser rework and
+  tests ~30-50k, new tests ~15k, test/flake8 loops ~60-100k, Spanish
+  translation ~35k (drop this row if Lionizer does it).
+- Cheaper variant (keep English markers, skip the PDF rework): ~200k fresh.
+- Each additional language after the catalog refactor: ~10-20k tokens of
+  plumbing checks plus the translation itself.
+
 ### DONE -- `recovered_miscoded_subfield` (NEEDS REVIEW), `--recode-miscoded-subfields` (2026-12-04, pushed on `main`: `561343e`)
 
 Guessed recovery instead of removal, one switch for all rules, run BEFORE the removals
