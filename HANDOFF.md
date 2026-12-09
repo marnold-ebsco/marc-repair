@@ -8,9 +8,9 @@ current state and open items.
 
 ## Current state
 
-### DONE -- update prompt (2026-12-09, committed to )
+### DONE -- update prompt (2026-12-09, committed to `main`)
 
-: when the startup check finds a newer commit and stdin+stderr are both terminals, it asks ; yes behaves as  (run installer, restart same argv), anything else/EOF continues. Non-interactive runs only print the notice. The check runs in  right after argument parsing and BEFORE profile selection, so the notice/prompt appears first. 5 s timeout; unreachable GitHub prints "update check skipped". Tests in  (13). Not tried at a real terminal against GitHub. A test that fakes a terminal must mock  or pass .
+`marc_repair_lib/self_update.py`: when the startup check finds a newer commit and stdin+stderr are both terminals, it asks `Update now? [y/N]`; yes behaves as `--self-update` (run installer, restart same argv), anything else/EOF continues. Non-interactive runs only print the notice. The check runs in `cli.main` right after argument parsing and BEFORE profile selection, so the notice/prompt appears first. 5 s timeout; unreachable GitHub prints "update check skipped". Tests in `tests/test_self_update.py` (13). Not tried at a real terminal against GitHub. A test that fakes a terminal must mock `su._interactive` or pass `--no-update-check`.
 
 ### DONE -- remove deleted records (2026-12-09, committed to )
 
