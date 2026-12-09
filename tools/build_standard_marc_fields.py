@@ -12,6 +12,7 @@ import html
 import re
 import sys
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 URL = "https://www.loc.gov/marc/bibliographic/ecbdlist.html"
@@ -109,13 +110,25 @@ def parse(text):
     return fields
 
 
-def render(fields):
+UPDATE_RE = re.compile(r"Update No\. 1 \(October 2000\) through "
+                       r"(Update No\. \d+ \([A-Za-z]+ \d{4}\))")
+
+
+def find_update(text):
+    """Return e.g. 'Update No. 43 (November 2026)' from the page text."""
+    m = UPDATE_RE.search(text)
+    return m.group(1) if m else "unknown"
+
+
+def render(fields, update="unknown"):
     std = {t: v[0] for t, v in fields.items() if not v[1]}
     obs = {t: v[0] for t, v in fields.items() if v[1]}
     std.update(LOCAL_STANDARD)
     for tag in LOCAL_STANDARD:
         obs.pop(tag, None)
-    out = [HEADER, "[standard]"]
+    out = [HEADER + f"#\n# LC field list last updated: {update}\n"
+           f"# (list rebuilt {date.today().isoformat()})\n",
+           "[standard]"]
     out += [f"{t} | {std[t]}" for t in sorted(std)]
     out += ["", "# Standard only when the source system is wms (OCLC); hand-maintained.",
             "[wms]"]
@@ -128,14 +141,51 @@ def render(fields):
     return "\n".join(out) + "\n"
 
 
+def merge(old, fields, update):
+    """Update an existing file in place, keeping every hand edit.
+
+    Only the LC-derived parts change: the [standard] block is rebuilt, LC
+    obsolete tags missing from [obsolete] are added (nothing is removed),
+    and the "last updated" note is refreshed. [wms], [sirsi], [hints] and
+    all comments are left exactly as they are.
+    """
+    fresh = render(fields, update)
+    new_std = re.search(r"^\[standard\]\n(.*?)\n\n", fresh, re.S | re.M).group(1)
+    out = re.sub(r"^(\[standard\]\n).*?(\n\n)",
+                 lambda m: m.group(1) + new_std + m.group(2), old,
+                 count=1, flags=re.S | re.M)
+    m = re.search(r"^(\[obsolete\]\n)(.*?)(\n\n|\Z)", out, re.S | re.M)
+    have = {ln.split(" | ")[0]: ln for ln in m.group(2).splitlines()
+            if " | " in ln}
+    for tag, (title, obs) in fields.items():
+        if obs and tag not in have and tag not in LOCAL_STANDARD:
+            have[tag] = f"{tag} | {title}"
+    block = "\n".join(have[t] for t in sorted(have))
+    out = out[:m.start(2)] + block + out[m.end(2):]
+    note = (f"# LC field list last updated: {update}\n"
+            f"# (list rebuilt {date.today().isoformat()})\n")
+    pat = r"# LC field list last updated:.*\n# \(list rebuilt .*\)\n"
+    if re.search(pat, out):
+        out = re.sub(pat, lambda _: note, out, count=1)
+    else:
+        out = out.replace("\n[standard]", "#\n" + note + "\n[standard]", 1)
+    return out
+
+
 def main():
     if len(sys.argv) > 1:
         raw = Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace")
     else:
         with urllib.request.urlopen(URL) as r:
             raw = r.read().decode("utf-8", errors="replace")
-    fields = parse(html.unescape(re.sub(r"<[^>]+>", "", raw)))
-    OUT.write_text(render(fields), encoding="utf-8")
+    text = html.unescape(re.sub(r"<[^>]+>", "", raw))
+    fields = parse(text)
+    update = find_update(text)
+    if OUT.exists():
+        new = merge(OUT.read_text(encoding="utf-8"), fields, update)
+    else:
+        new = render(fields, update)
+    OUT.write_text(new, encoding="utf-8")
     print(f"{len(fields)} fields -> {OUT}")
 
 

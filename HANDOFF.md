@@ -8,6 +8,14 @@ current state and open items.
 
 ## Current state
 
+### DONE -- standard MARC fields list refreshed to LC Update No. 43 (November 2026) (2026-12-09, committed to `main`)
+
+- LC added 358 NOTATED MOVEMENT CHARACTERISTICS; it is now in `[standard]`.
+- `standard_marc_fields.txt` header now records `LC field list last updated: Update No. N (Month Year)` (read from the ECBD page by
+  `tools/build_standard_marc_fields.py`) plus the rebuild date.
+- The generator now UPDATES an existing file in place: rebuilds `[standard]`, adds new LC obsolete tags, refreshes the date note, and
+  leaves `[wms]`, `[sirsi]`, `[hints]`, existing `[obsolete]` entries and comments untouched. (Before, regenerating wiped them.)
+
 ### DONE -- kitchen-sink fixtures brought up to date (2026-12-09, committed to `main`)
 
 The kitchen-sink fixtures had not been updated since 2026-11-23. Added to
