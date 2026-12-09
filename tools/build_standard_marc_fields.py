@@ -141,6 +141,9 @@ def render(fields, update="unknown"):
     return "\n".join(out) + "\n"
 
 
+NOTES = []  # tags to review, filled by merge()
+
+
 def merge(old, fields, update):
     """Update an existing file in place, keeping every hand edit.
 
@@ -187,6 +190,8 @@ def main():
         new = render(fields, update)
     OUT.write_text(new, encoding="utf-8")
     print(f"{len(fields)} fields -> {OUT}")
+    for note in NOTES:
+        print("REVIEW", note)
 
 
 if __name__ == "__main__":
