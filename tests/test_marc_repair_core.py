@@ -1506,7 +1506,7 @@ class TestWriteLogTrimmed:
     def test_zero_categories_trimmed_to_footer_by_default(self, tmp_path):
         log = tmp_path / "a.log"
         m.write_log(str(log), self._entries(), active_categories=self.ACTIVE,
-                    full_categories=set())
+                    full_categories=set(), list_clean_checks=True)
         text = log.read_text(encoding="utf-8")
         assert ": removed_null_identifier ===" in text
         assert "=== 0 record(s) ===" not in text
@@ -1524,10 +1524,10 @@ class TestWriteLogTrimmed:
         assert text.count("=== 0 record(s) ===") == 2
         assert "CHECKS PERFORMED" not in text
 
-    def test_list_clean_checks_false_drops_footer(self, tmp_path):
+    def test_footer_off_by_default(self, tmp_path):
         log = tmp_path / "a.log"
         m.write_log(str(log), self._entries(), active_categories=self.ACTIVE,
-                    full_categories=set(), list_clean_checks=False)
+                    full_categories=set())
         text = log.read_text(encoding="utf-8")
         assert ": removed_null_identifier ===" in text
         assert "CHECKS PERFORMED" not in text
@@ -1541,7 +1541,8 @@ class TestWriteLogTrimmed:
 
     def test_no_findings_at_all_is_footer_only(self, tmp_path):
         log = tmp_path / "a.log"
-        m.write_log(str(log), [], active_categories=self.ACTIVE)
+        m.write_log(str(log), [], active_categories=self.ACTIVE,
+                    list_clean_checks=True)
         text = log.read_text(encoding="utf-8")
         assert text.startswith("=== CHECKS PERFORMED WITH NO FINDINGS (3) ===\n")
         assert "\n\n" not in text

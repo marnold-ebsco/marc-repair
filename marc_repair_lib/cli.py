@@ -498,7 +498,7 @@ def repair_holdings_records(
     on_record: Callable[[int], None] | None = None,
     on_estimate: Callable[[int, int], None] | None = None,
     include_zero: bool = False,
-    list_clean_checks: bool = True,
+    list_clean_checks: bool = False,
     switches: dict[str, bool] | None = None,
     header_lines: list[str] | None = None,
 ) -> dict[str, int]:
@@ -1682,20 +1682,18 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also write a header block for every check that ran but "
         "found nothing (0 records). By default the log is trimmed to "
-        "categories with at least one finding, and the rest are listed "
-        "by name, with a one-line description, in a closing \"CHECKS "
-        "PERFORMED WITH NO FINDINGS\" block so the log still shows the "
-        "full scope of what was tested",
+        "categories with at least one finding (see --log-clean-checks to "
+        "also list the checks that found nothing)",
     )
     parser.add_argument(
         "--log-clean-checks",
         dest="log_clean_checks",
         action=argparse.BooleanOptionalAction,
-        default=True,
+        default=False,
         help="list, in a closing \"CHECKS PERFORMED WITH NO FINDINGS\" block, "
-        "every check that ran but found nothing (default on). "
-        "--no-log-clean-checks leaves that block out, so the log shows only "
-        "what was found. Has no effect with --log-zero, which writes a "
+        "every check that ran but found nothing (default off, so the log "
+        "shows only what was found). --no-log-clean-checks restates the "
+        "default. Has no effect with --log-zero, which writes a "
         "header for every check instead",
     )
     parser.add_argument(
@@ -2344,7 +2342,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                 f"{_error_output_path(holdings_repaired_path)})"
             )
             print(
-                "holdings log (findings only; checks with none are listed at the end; "
+                "holdings log (findings only; --log-clean-checks lists the clean ones; "
                 f"--log-zero for all headers) written to {holdings_log_path} "
                 f"({result['log_lines']} record-level finding(s): "
                 f"{result['not_fixed']} not fixed, "
@@ -2422,7 +2420,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             f"in {elapsed:.2f}s"
         )
         print(
-            "log (findings only; checks with none are listed at the end; "
+            "log (findings only; --log-clean-checks lists the clean ones; "
             f"--log-zero for all headers) written to {log_path} "
             f"({result['log_lines']} record-level finding(s): {result['not_fixed']} not "
             f"fixed, {result['log_lines'] - result['not_fixed']} fixed)",
@@ -3464,7 +3462,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     )
     n_fixed = n_log_lines - n_not_fixed - n_info_only
     print(
-        "log (findings only; checks with none are listed at the end; "
+        "log (findings only; --log-clean-checks lists the clean ones; "
         f"--log-zero for all headers) written to {log_path} "
         f"({n_log_lines} record-level finding(s): {n_not_fixed} not fixed, "
         f"{n_fixed} fixed"

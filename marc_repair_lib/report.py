@@ -1015,7 +1015,7 @@ def write_log(
     full_categories: set[str] | None = None,
     count_notes: dict[str, str] | None = None,
     include_zero: bool = False,
-    list_clean_checks: bool = True,
+    list_clean_checks: bool = False,
     separate_file_notes: dict[str, str] | None = None,
     count_lines: dict[str, str] | None = None,
 ) -> None:
@@ -1079,12 +1079,12 @@ def write_log(
     that produced in total.
 
     Unless `include_zero` is set, a category with no findings gets no
-    header block above; instead every such category (still only those
-    in `active_categories`, i.e. checks that really ran) is listed once,
-    by name with a one-line description, in a closing "CHECKS PERFORMED
-    WITH NO FINDINGS" block -- so the log stays trim but still shows the
-    full scope of what was tested. `list_clean_checks=False` drops that closing
-    block (the log then shows only findings)."""
+    header block above. With `list_clean_checks=True` every such category
+    (still only those in `active_categories`, i.e. checks that really ran)
+    is listed once, by name with a one-line description, in a closing
+    "CHECKS PERFORMED WITH NO FINDINGS" block, showing the full scope of
+    what was tested. By default that block is left out (the log shows only
+    findings)."""
     # non_standard_marc_fields has its own report (the *_non_standard_fields.txt
     # supplement, see `write_non_standard_supplement`), so it is kept out of the log.
     entries = [e for e in entries if e.category != NON_STANDARD_FIELD_CATEGORY]

@@ -7172,7 +7172,7 @@ class TestUnmappedMarcFields:
         assert out.read_bytes().count(b"790") >= 2
 
     def test_cli_nothing_unmapped_gets_no_findings_line(self, tmp_path):
-        content, _, _ = self._run(tmp_path, [self._rec([])])
+        content, _, _ = self._run(tmp_path, [self._rec([])], "--log-clean-checks")
         assert "=== INFORMATIONAL: unmapped_marc_fields" not in content
         assert "unmapped_marc_fields --" in content
 

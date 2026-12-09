@@ -8,6 +8,18 @@ current state and open items.
 
 ## Current state
 
+### DONE -- "CHECKS PERFORMED WITH NO FINDINGS" block now opt-in (2026-12-09, committed to `main`)
+
+The closing block was on by default (`--log-clean-checks`, `default=True`); the user found it too
+verbose. Now `default=False` in `cli.py` and `list_clean_checks=False` in `report.py`
+(`write_log` and the CLI helper). Pass `--log-clean-checks` (or profile key `log_clean_checks: true`)
+to get it back; `--no-log-clean-checks` just restates the default. The "findings only; ..." run
+message, help text and README were updated. Tests: footer tests pass `list_clean_checks=True`;
+one new default-off test; `test_cli_nothing_unmapped_gets_no_findings_line` passes
+`--log-clean-checks`; a holdings 008 test lost a log assertion that only passed via the footer
+(the 008 length assertion remains). 1079 pass, 7 skipped, flake8 clean. A profile that sets
+`log_clean_checks: true` will still show the block.
+
 ### DONE -- update prompt (2026-12-09, committed to `main`)
 
 `marc_repair_lib/self_update.py`: when the startup check finds a newer commit and stdin+stderr are both terminals, it asks `Update now? [y/N]`; yes behaves as `--self-update` (run installer, restart same argv), anything else/EOF continues. Non-interactive runs only print the notice. The check runs in `cli.main` right after argument parsing and BEFORE profile selection, so the notice/prompt appears first. 5 s timeout; unreachable GitHub prints "update check skipped". Tests in `tests/test_self_update.py` (13). Not tried at a real terminal against GitHub. A test that fakes a terminal must mock `su._interactive` or pass `--no-update-check`.

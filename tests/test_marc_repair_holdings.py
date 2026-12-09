@@ -262,8 +262,8 @@ class TestRepairHoldingsRecords:
             m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
         ]
         result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
-        content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "fixed_008_length" in content
+        # (The old `"fixed_008_length" in content` check only passed because
+        # the name appeared in the clean-checks footer, which is now opt-in.)
         parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
         field008 = next(f for f in parsed.fields if f.tag == "008")
         assert len(field008.content) == m.HOLDINGS_008_LENGTH
