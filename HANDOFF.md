@@ -20,7 +20,8 @@ both active-category sets), registered in `switches.py` and `report.py`. Docs
 regenerated (`tools/generate_repair_categories_doc.py`) plus a README row.
 Tests: `TestCheckDeletedRecords` (bib) and one holdings test. Suite: 1067 passed.
 Real-data check: `sample_files/ub_bib_records.mrc` (70,636 records) reports 1
-deleted record. The holdings UB file was not run. Possible follow-up: an option
+deleted record; `sample_files/ub_holdings_records.mrc` (79,853 records,
+`--repair-holdings`) reports 4. Possible follow-up: an option
 to drop `d` records (not built; the check only reports).
 
 ### OPEN (possible, not approved) -- translate the reports (Spanish first) (2026-12-08, inquiry only; nothing built)
