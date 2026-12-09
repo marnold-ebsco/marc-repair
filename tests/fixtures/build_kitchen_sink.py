@@ -882,6 +882,76 @@ def build_bib_records() -> list[bytes]:
         [m.Field_("650", " 0", [("a", "Kept after the oversized field.")])],
     ))
 
+    # deleted_record: leader byte 5 (record status) is 'd'. Counted only
+    # (INFORMATIONAL), the record itself is left exactly as it is.
+    records.append(_record(_BIB_LEADER[:5] + "d" + _BIB_LEADER[6:], [
+        m.Field_("001", None, None, content="ks-deleted"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("245", "00", [("a", "Deleted record.")]),
+    ]))
+
+    # split_041_language_codes: two run-together/space-joined codes in one
+    # $a, split into one $a per code (every piece is a valid code).
+    records.append(_record(_BIB_LEADER, [
+        m.Field_("001", None, None, content="ks-041split"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("041", "0 ", [("a", "engfre lat")]),
+        m.Field_("245", "00", [("a", "Several languages.")]),
+    ]))
+
+    # removed_whitespace_only_subfield + punctuation_only_subfield: a
+    # 245 $b holding only a blank is removed; a $c holding only "/" is
+    # reported (INFORMATIONAL) but kept.
+    records.append(_record(_BIB_LEADER, [
+        m.Field_("001", None, None, content="ks-blanksub"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("245", "10", [("a", "Title."), ("b", " "), ("c", "/")]),
+    ]))
+
+    # removed_identifier_whitespace_a: an identifier field (035) whose $a
+    # is whitespace only, with a real subfield after it.
+    records.append(_record(_BIB_LEADER, [
+        m.Field_("001", None, None, content="ks-idblank"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("245", "00", [("a", "Title.")]),
+        m.Field_("035", "  ", [("a", "   "), ("z", "(OCoLC)12345")]),
+    ]))
+
+    # recovered_untranscodable_subfield: leader declares MARC-8; an 880
+    # whose last multi-byte (CJK) character is cut off. The readable text
+    # is kept, the cut-off character becomes U+FFFD (needs pymarc, like
+    # the other MARC-8 records above).
+    leader = list(_BIB_LEADER)
+    leader[9] = " "
+    records.append(_record("".join(leader), [
+        m.Field_("001", None, None, content="ks-marc8cut"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("245", "00", [("a", "Clean title.")]),
+        m.Field_("880", "00", [("6", "246-02/(S"), ("a", (
+            "\x1b$1oOfoZz"
+            "{7b6138}{316232}{387d7b}{343232}{303162}{7d7b32}{343331}"
+            "{36667d}{7b3466}{363636}{667d7b}{343835}{663666}{7d7b35}"
+            "{313436}{36667d}{7b3536}{363631}{627d7b}{323834}{323030}"
+            "{7d1b28}{420053}"
+            "\x1b(B"
+        ))]),
+    ]))
+
+    # --source-system sirsi only (no effect on a default run): a 001 that is
+    # a letter + 8 digits gets a 002 copied from it (added_002_from_001);
+    # one that already has a 002 has it replaced (removed_existing_002).
+    records.append(_record(_BIB_LEADER, [
+        m.Field_("001", None, None, content="b12345678"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("245", "00", [("a", "Sirsi record needing a 002.")]),
+    ]))
+    records.append(_record(_BIB_LEADER, [
+        m.Field_("001", None, None, content="i87654321"),
+        m.Field_("002", None, None, content="stale"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("245", "00", [("a", "Sirsi record with a 002 already.")]),
+    ]))
+
     return records
 
 
@@ -1223,6 +1293,14 @@ def build_holdings_records() -> list[bytes]:
         m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
         m.Field_("852", "  ", [("a", "Main Library"), ("c", "Stacks")]),
     ] + [m.Field_(f"5{i:02d}", "  ", [("a", "x" * 9000)]) for i in range(12)]))
+
+    # deleted_record: leader byte 5 (record status) is 'd'. Counted only
+    # (INFORMATIONAL); the record itself is left exactly as it is.
+    records.append(_record(_HOLDINGS_LEADER[:5] + "d" + _HOLDINGS_LEADER[6:], [
+        m.Field_("004", None, None, content="ks-hol-deleted"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("852", "  ", [("a", "Main Library"), ("c", "Stacks"), ("h", "ABC123")]),
+    ]))
 
     return records
 

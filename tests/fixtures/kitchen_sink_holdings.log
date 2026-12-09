@@ -1,260 +1,262 @@
+=== RUN: started 2026-12-09T14:20:06Z, finished 2026-12-09T14:20:06Z, elapsed 0.02s ===
+Source filename: kitchen_sink_holdings.mrc (51 records)
+Repaired filename: kitchen_sink_holdings_repaired.mrc (50 records)
+Problem filename: kitchen_sink_holdings_repaired_error.mrc (2 records)
+Script version: 61d9140c9e12 (committed 2026-12-09T14:11:50Z, ref main) + uncommitted changes
+Source system: NOT SET
+Switches: all defaults
+
 === UNFIXABLE: unfixable ===
 === Record has no consistent directory in either parsing mode (or a
-===   field/base address too large for ISO 2709 to represent), or
-===   (holdings only) could not be structurally parsed at all, or a split
-===   copy's assembled length can't be represented in ISO 2709's fixed-
-===   width leader/directory -- written unchanged to the _error file
-===   instead of the main output. DATA LOSS. These records cannot be
-===   loaded. ===
+===   field/base address too large for ISO 2709 to represent), or (holdings
+===   only) could not be structurally parsed at all, or a split copy's
+===   assembled length can't be represented in ISO 2709's fixed-width
+===   leader/directory -- written unchanged to the _error file instead of the
+===   main output. These records cannot be loaded. By default, also includes a
+===   record whose true length exceeds 99999 bytes (see
+===   oversized_sentinel_fixed): spec-valid MARC21, but known to abort FOLIO
+===   Data Import's entire batch with no job log, so it's diverted here
+===   instead of the main output too, unless --allow-oversized-sentinel is
+===   given.
+=== DATA LOSS ===
 === 2 record(s) ===
-	2026-09-22T21:55:17Z	record 17	written to /tmp/ks_holdings_repaired_error.mrc unchanged: tag 500: field is 10005 bytes, but the directory's length field is only 4 digits (max 9999) -- can't represent this field in ISO 2709 at all
-	2026-09-22T21:55:17Z	record 50	written to /tmp/ks_holdings_repaired_error.mrc unchanged: no consistent directory found for this record at all
+	record 17	written to kitchen_sink_holdings_repaired_error.mrc unchanged: =500: field is 10005 bytes, but the directory's length field is only 4 digits (max 9999) -- can't represent this field in ISO 2709 at all
+	record 50	written to kitchen_sink_holdings_repaired_error.mrc unchanged: no consistent directory found for this record at all
 
 === NOT FIXED: holdings_853_missing_8 ===
-=== An 853 (Captions and Pattern) field has no $8 (Field link and
-===   sequence number) -- the 863/864/865 enumeration fields that should
-===   reference it can't be linked. POSSIBLE DATA LOSS. ===
+=== An 853 (Captions and Pattern) field has no $8 (Field link and sequence
+===   number) -- the 863/864/865 enumeration fields that should reference it
+===   can't be linked.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 19	=853    $av. has no $8 subfield
+	record 19	=853    $av. has no $8 subfield
 
 === NOT FIXED: holdings_escape_sequence ===
 === A holdings record contains a raw ESC (0x1B) byte -- likely an un-
 ===   transcoded MARC-8 escape sequence (MARC-8-to-UTF-8 conversion is
-===   currently skipped for holdings). NO DATA LOSS. ===
+===   currently skipped for holdings).
+=== NO DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 10	contains an ESC (0x1B) byte -- possible unconverted MARC-8 escape sequence (not transcoded -- MARC-8-to-UTF-8 conversion is skipped for holdings records for now)
+	record 10	contains an ESC (0x1B) byte -- possible unconverted MARC-8 escape sequence (not transcoded -- MARC-8-to-UTF-8 conversion is skipped for holdings records for now)
 
 === NOT FIXED: holdings_missing_004 ===
-=== Holdings record has no 004 (link to its bib record) at all. POSSIBLE
-===   DATA LOSS. ===
+=== Holdings record has no 004 (link to its bib record) at all.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 15	record has no 004 field (Control Number linking to the bibliographic record)
+	record 15	record has no 004 field (Control Number linking to the bibliographic record)
 
 === FIXED/REQUIRES ATTENTION: field_removed_because_missing_a ===
-=== A heading/added-entry field (or a holdings caption field) lacked a
-===   non-empty, non-punctuation-only $a -- the whole field removed.
-===   POSSIBLE DATA LOSS. ===
+=== A heading/added-entry field (or a holdings caption field) lacked a non-
+===   empty, non-punctuation-only $a -- the whole field removed.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 22	removed =866    $zNote only, no statement	(missing required $a; content discarded)
-
-=== FIXED/REQUIRES ATTENTION: fixed_008_length ===
-=== Holdings 008 wasn't exactly 32 characters -- padded (no loss) or
-===   truncated (discards the trailing bytes past 32) to fit. POSSIBLE
-===   DATA LOSS. ===
-=== 1 record(s) ===
-
-=== FIXED/REQUIRES ATTENTION: holdings_leader_byte_defaulted ===
-=== Same as leader_byte_defaulted, using holdings' own valid-value set.
-===   NO DATA LOSS. ===
-=== 31 record(s) ===
-	2026-09-22T21:55:17Z	record 0	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 1	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 2	leader byte 06 (type of record) was '!', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 2	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 3	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 4	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 5	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 6	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 7	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 8	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 9	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 10	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 11	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 12	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 13	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 14	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 15	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 16	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 17	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 18	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 19	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 20	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 21	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 22	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 23	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 24	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 25	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 26 (ks-hol-dupe-id)	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 27 (ks-hol-dupe-id)	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 28	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-	2026-09-22T21:55:17Z	record 29	leader byte 17 (encoding level) was ' ', defaulted to 'u'
-
-=== FIXED/REQUIRES ATTENTION: padded_indicators ===
-=== A data field had 0 or 1 indicator characters instead of 2 -- padded
-===   with spaces. NO DATA LOSS. ===
-=== 1 record(s) ===
-	2026-09-22T21:55:17Z	record 0	padded 1 space(s) into short indicators on =852 (was ' ', first subfield '\x1faMain Libr')
+	record 22	removed =866    $zNote only, no statement	(missing required $a; content discarded)
 
 === FIXED/REQUIRES ATTENTION: removed_invalid_subfield ===
-=== A subfield code that isn't a lowercase letter or digit -- the
-===   subfield removed. POSSIBLE DATA LOSS. ===
+=== A subfield code that isn't a lowercase letter or digit -- the subfield
+===   removed.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 5	removed invalid subfield(s) '$Zbad code' from =852	(invalid subfield code; content discarded)
+	record 5	removed invalid subfield(s) '$Zbad code' from =852	(invalid subfield code; content discarded)
 
-=== FIXED/REQUIRES ATTENTION: added_missing_852_location ===
-=== 852 (Location) had none of $a/$b/$c -- a placeholder was inserted so
-===   the field means something. NO DATA LOSS. ===
+=== FIXED/REQUIRES ATTENTION: trimmed_oversized_record ===
+=== A record was over 99999 bytes (the most ISO 2709's leader can declare)
+===   -- whole fields were removed, largest first, until it fit: 9xx (never a
+===   999 with indicators ff), then 5xx with their linked 880s, then 6xx with
+===   theirs. The log lists every removed field. If that still would not fit,
+===   nothing is removed and the record is diverted as unfixable. Disable with
+===   --no-trim-oversized-record.
+=== DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 21	added missing 852 $b: 'Migration'
+	record 29	record was 108344 bytes, over the 99999-byte limit -- removed 1 field(s), now 99327 bytes: =511 (9005 bytes, 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+
+=== FIXED/REQUIRES ATTENTION: truncated_008 ===
+=== 008 was longer than 40 characters (32 for a holdings record) -- the
+===   trailing bytes past that length were discarded (the original content is
+===   in each entry).
+=== DATA LOSS ===
+=== 1 record(s) ===
+	record 7	008 was 40 bytes (must be exactly 32); truncated to 32; original content: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
 
 === FIXED/REQUIRES ATTENTION: holdings_852_duplicate_nr_subfield ===
-=== 852 (Location) had a Not-Repeatable subfield (e.g. $h) more than
-===   once -- every occurrence after the first removed. POSSIBLE DATA
-===   LOSS. ===
+=== 852 (Location) had a Not-Repeatable subfield (e.g. $h) more than once --
+===   every occurrence after the first removed.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 23	removed duplicate Not-Repeatable subfield(s) $hA2 1983 from =852    $aMain Library$hZ678.9$hA2 1983$cStacks
+	record 23	removed duplicate Not-Repeatable subfield(s) $hA2 1983 from =852    $aMain Library$hZ678.9$hA2 1983$cStacks
 
 === FIXED/REQUIRES ATTENTION: incomplete_852 ===
-=== One 852 (Location) among several on a holdings record had no $b at
-===   all -- dropped entirely rather than becoming its own split record.
-===   POSSIBLE DATA LOSS. ===
+=== One 852 (Location) among several on a holdings record had no $b at all
+===   -- dropped entirely rather than becoming its own split record.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 24	removed 852 with no $b (Sublocation): =852    $aNo sublocation on this one$hGHI789$cMigration
-
-=== FIXED/REQUIRES ATTENTION: removed_empty_852_subfield ===
-=== An 852 (Location) subfield (other than $h) was present but held no
-===   data -- removed. NO DATA LOSS. ===
-=== 1 record(s) ===
-
-=== FIXED/REQUIRES ATTENTION: split_holdings_multiple_852 ===
-=== A holdings record had more than one usable 852 (Location) -- split
-===   into one record per 852, with "-2", "-3", etc. appended to each
-===   additional copy's 001. NO DATA LOSS. ===
-=== 1 record(s) - 1 new holdings record(s) added ===
-	2026-09-22T21:55:17Z	record 24	record had 3 852 (Location) fields; split into 2 holdings records, one per usable 852
+	record 24	removed 852 with no $b (Sublocation) or $c (Shelving location): =852    $aNo sublocation on this one$hGHI789
 
 === FIXED/REQUIRES ATTENTION: holdings_852_b_suspect_content ===
-=== An 852 $b (Sublocation) looks like data from a prior system
-===   migration that landed in the wrong subfield (not something
-===   introduced by this tool) -- purely numeric, or containing flattened
-===   subfield-delimiter markers -- and is replaced wholesale with
-===   'Migration'. POSSIBLE DATA LOSS. ===
+=== An 852 $b (Sublocation) looks like data from a prior system migration
+===   that landed in the wrong subfield (not something introduced by this
+===   tool) -- purely numeric, or containing flattened subfield-delimiter
+===   markers -- and is replaced wholesale with 'Migration'.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 18	=852    $b0 is purely numeric, not a location code -- replaced with placeholder 'Migration'
-
-=== FIXED/REQUIRES ATTENTION: recoded_852_b_to_i ===
-=== 852 had a second $b positioned after $h -- recoded to $i (it's the
-===   cutter/copy number that goes with $h, just miscoded). NO DATA LOSS. ===
-=== 1 record(s) ===
+	record 18	=852    $b0 is purely numeric, not a location code -- replaced with placeholder 'Migration'
 
 === FIXED/REQUIRES ATTENTION: removed_extra_852_b ===
-=== An 852 had more than one $b (Sublocation) after the first was
-===   already recoded to $i -- the extras removed. POSSIBLE DATA LOSS. ===
+=== An 852 had more than one $b (Sublocation) after the first was already
+===   recoded to $i -- the extras removed.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 14	removed duplicate 852 $b 'Main Library' from =852    $bMain Library$bMain Library$hABC123 (identical to another $b already in this field)
+	record 14	removed duplicate 852 $b 'Main Library' from =852    $bMain Library$bMain Library$hABC123 (identical to another $b already in this field)
 
 === FIXED/REQUIRES ATTENTION: removed_bad_call_number ===
 === An 852 $h (call number) that was unusable (e.g. punctuation-only) --
-===   removed. POSSIBLE DATA LOSS. ===
+===   removed.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 25	=852 $h. -- removed unusable $h subfield(s) '$h.' (empty or punctuation-only; rest of the field left as-is)
+	record 25	=852 $h. -- removed unusable $h subfield(s) '$h.' (empty or punctuation-only; rest of the field left as-is)
+
+=== DUPLICATE RECORDS: duplicate_identifier ===
+=== The same identifier (usually 001, or 907 $a for Sierra records) is used
+===   by more than one distinct record in this file. (Duplicate 001's may be
+===   normal with records from Symphony.) One entry per identifier, listing
+===   each record in it. With --source-system sirsi, a later record whose
+===   fields below 900 differ from the first's is a true duplicate and gets
+===   '-a', '-b', ... added to its 001 so the file can be loaded -- review, it
+===   may need merging. (Identifiers shared only with item carriers are
+===   counted under item_carrier_records instead.)
+=== POSSIBLE DATA LOSS ===
+=== 1 identifier(s) on 2 record(s) ===
+	record 26 (ks-hol-dupe-id / ks-hol-dupe1)	identifier used on 2 records
+		position 26 (length 00160, 004 ks-hol-dupe1)
+		position 27 (length 00154, 004 ks-hol-dupe2)
 
 === NEEDS REVIEW: holdings_856_missing_u ===
 === An 856 (Electronic Location and Access) field has no $u (URI) -- the
-===   field exists but has no actual link. NO DATA LOSS. ===
+===   field exists but has no actual link. Check to see if the link is in an
+===   incorrect subfield. Where the URL is unambiguous (a lost 'u' code, or a
+===   bare http(s) URL alone in one subfield) it is recoded to $u; the action
+===   taken is in parentheses.
+=== POSSIBLE DATA LOSS ===
 === 1 record(s) ===
-	2026-09-22T21:55:17Z	record 20	=856  4 $zAvailable online has no $u subfield
+	record 20	=856  4 $zAvailable online (has no $u subfield) -- DATA LOSS
+
+=== NEEDS REVIEW: added_missing_852_location ===
+=== 852 (Location) had none of $a/$b/$c -- a placeholder was inserted so the
+===   field means something.
+=== NO DATA LOSS ===
+=== 1 record(s) ===
+	record 21	added missing 852 $b: 'Migration'
 
 === NEEDS REVIEW: added_missing_852c ===
 === 852 (Location) had no $c (Shelving location) -- a placeholder was
-===   inserted (disable with --no-fix-missing-852c). NO DATA LOSS -- only
-===   fills a gap that was already empty; never overwrites an existing $c. ===
-=== 39 record(s) ===
-	2026-09-22T21:55:17Z	record 0	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 1	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 2	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 3	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 4	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 5	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 6	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 7	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 8	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 9	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 10	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 11	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 12	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 13	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 14	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 15	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 16	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 21	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 24	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 30 (2)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 31 (3)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 32 (5)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 33 (6)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 34 (7)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 35 (8)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 36 (9)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 37 (10)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 38 (11)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 39 (12)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 40 (13)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 41 (14)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 42 (15)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 43 (16)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 44 (17)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 45 (18)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 46 (19)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 47 (20)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 48 (21)	added missing 852 $c: 'Migration'
-	2026-09-22T21:55:17Z	record 49 (22)	added missing 852 $c: 'Migration'
-
-=== DUPLICATE RECORDS: duplicate_identifier ===
-=== The same identifier (usually 001, or 907 $a for Sierra records) is
-===   used by more than one distinct record in this file. POSSIBLE DATA
-===   LOSS. ===
+===   inserted (disable with --no-fix-missing-852c) -- only fills a gap that
+===   was already empty; never overwrites an existing $c. Only runs for a
+===   record identified as OCLC WMS-sourced (see _is_wms_holdings_record),
+===   since $c is only that system's live location subfield. Where this file's
+===   own records with a $c show a consistent location for records like this
+===   one (same 852 $b, 007 type, serial-ness and call-number presence), the
+===   line adds '(perhaps should be <location>)' -- a suggestion only, never
+===   written.
+=== NO DATA LOSS ===
 === 2 record(s) ===
-	2026-09-22T21:55:17Z	record 26 (ks-hol-dupe-id)	identifier used on 2 records total (also records [27]); this record's length (LDR 00-04) = 00160
-	2026-09-22T21:55:17Z	record 27 (ks-hol-dupe-id)	identifier used on 2 records total (also records [26]); this record's length (LDR 00-04) = 00154
+	record 8	added missing 852 $c: 'Migration'
+	record 16	added missing 852 $c: 'Migration'
 
 === INFORMATIONAL: added_default_008 ===
-=== Holdings record had no 008 -- a fixed generic 32-byte placeholder
-===   was inserted. NO DATA LOSS. ===
+=== Record had no 008 -- a fixed generic placeholder was inserted (a blank
+===   32-byte one for a holdings record; with --add-008-date-from-773, a bib
+===   record's date is taken from its 773 $d when that gives exactly one
+===   year).
+=== NO DATA LOSS ===
+=== 1 record(s) ===
+
+=== INFORMATIONAL: deleted_record ===
+=== Records whose leader byte 05 (record status) is 'd' -- these are deleted
+===   records. Nothing was changed. Should they be removed before processing?
+=== NO DATA LOSS ===
 === 1 record(s) ===
 
 === INFORMATIONAL: fixed_misplaced_subfield_code ===
-=== A space was detected between the subfield delimiter character and
-===   the subfield code. Stray space removed. NO DATA LOSS. ===
+=== A space was detected between the subfield delimiter character and the
+===   subfield code. Stray space removed.
+=== NO DATA LOSS ===
 === 1 record(s) ===
 
 === INFORMATIONAL: fixed_mojibake (character encoding issue) ===
-=== Double-encoded UTF-8 ("mojibake") was corrected. NO DATA LOSS. ===
+=== Double-encoded UTF-8 ("mojibake") was corrected.
+=== NO DATA LOSS ===
 === 1 record(s) ===
+
+=== INFORMATIONAL: holdings_leader_byte_defaulted ===
+=== Same as leader_byte_defaulted, using holdings' own valid-value set.
+=== NO DATA LOSS ===
+=== 32 instance(s) in 31 record(s) ===
 
 === INFORMATIONAL: holdings_multiple_004 ===
 === Holdings record has more than one 004 -- not necessarily wrong (can
-===   legitimately link to more than one bib record), surfaced for
-===   awareness. NO DATA LOSS. ===
-=== 1 record(s) ===
+===   legitimately link to more than one bib record). The first is kept here;
+===   each additional one becomes its own duplicate holdings record in a
+===   separate _additional004s file.
+=== NO DATA LOSS ===
+=== 1 record(s) - 1 additional record(s) written to kitchen_sink_holdings_repaired_additional004s.mrc ===
 
 === INFORMATIONAL: invalid_tag ===
 === A non-numeric tag was renamed to an unused 9XX slot (see
-===   unfixed_non_numeric_tag for when this isn't possible). NO DATA LOSS. ===
+===   unfixed_non_numeric_tag for when this isn't possible).
+=== NO DATA LOSS ===
 === 1 record(s) ===
 
 === INFORMATIONAL: normalized_smart_characters ===
-=== Typographic ("smart") quotes/dashes were flattened to their plain-
-===   ASCII equivalents. NO DATA LOSS. ===
+=== Typographic ("smart") quotes/dashes were flattened to their plain-ASCII
+===   equivalents.
+=== NO DATA LOSS ===
 === 1 record(s) ===
 
 === INFORMATIONAL: normalized_subfield_9_to_0 ===
-=== A $9 subfield was rewritten to $0 (MARC21's standard authority-
-===   control-number code). NO DATA LOSS. ===
+=== A $9 subfield was rewritten to $0 (MARC21's standard authority-control-
+===   number code).
+=== NO DATA LOSS ===
 === 1 record(s) ===
 
-=== INFORMATIONAL: oversized_sentinel_fixed ===
-=== A record's true length exceeds ISO 2709's 5-digit field -- leader
-===   declares the documented 99999 sentinel instead (nothing lost; the
-===   real end is still found from the record terminator). NO DATA LOSS. ===
+=== INFORMATIONAL: padded_indicators ===
+=== A data field had 0 or 1 indicator characters instead of 2 -- padded with
+===   spaces.
+=== NO DATA LOSS ===
 === 1 record(s) ===
 
 === INFORMATIONAL: removed_null_identifier ===
-=== A subfield with no data at all (e.g. a bare $8, or an empty $a
-===   immediately followed by another subfield) was removed. NO DATA LOSS. ===
+=== A subfield with no data at all (e.g. a bare $8, or an empty $a), in any
+===   position in the field, was removed.
+=== NO DATA LOSS ===
+=== 1 record(s) ===
+
+=== INFORMATIONAL: removed_empty_852_subfield ===
+=== An 852 (Location) subfield (other than $h) was present but held no data
+===   -- removed.
+=== NO DATA LOSS ===
+=== 1 record(s) ===
+
+=== INFORMATIONAL: split_holdings_multiple_852 ===
+=== A holdings record had more than one usable 852 (Location) -- split into
+===   one record per 852, with "-2", "-3", etc. appended to each additional
+===   copy's 001.
+=== NO DATA LOSS ===
+=== 1 record(s) - 1 new holdings record(s) added ===
+
+=== INFORMATIONAL: recoded_852_b_to_i ===
+=== 852 had a second $b positioned after $h -- recoded to $i (it's the
+===   cutter/copy number that goes with $h, just miscoded).
+=== NO DATA LOSS ===
 === 1 record(s) ===
 
 === INFORMATIONAL: missing_call_number ===
-=== An 852 (Location) had no $h (call number) at all -- left untouched;
-===   a call number can legitimately be absent. NO DATA LOSS. ===
+=== An 852 (Location) had no $h (call number) at all -- left untouched; a
+===   call number can legitimately be absent.
+=== NO DATA LOSS ===
 === 22 record(s) ===
+
+=== CHECKS PERFORMED WITH NO FINDINGS (4) ===
+FIXED/REQUIRES ATTENTION: truncated_oversized_field -- A field's real, delimiter-bounded content is longer than 9999 bytes -- too long for ISO 2709's 4-digit directory length field to ever declare, so the source record's own directory entry for it was already a lie.
+INFORMATIONAL: collapsed_oversized_field_escapes -- A field's real content was longer than 9999 bytes (see truncated_oversized_field) but fit once redundant MARC-8 escapes were collapsed: adjacent same-set escape reset/re-designations were merged and spurious one-character subscript/superscript escape pairs (ESC b/p, digit, ESC s) were removed.
+INFORMATIONAL: fixed_008_length -- 008 was shorter than 40 characters (32 for a holdings record) -- padded with spaces to fit.
+INFORMATIONAL: oversized_sentinel_fixed -- A record's true length exceeds ISO 2709's 5-digit field -- leader declares the documented 99999 sentinel instead (nothing lost; the real end is still found from the record terminator).

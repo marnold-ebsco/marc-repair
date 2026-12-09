@@ -8,6 +8,25 @@ current state and open items.
 
 ## Current state
 
+### DONE -- kitchen-sink fixtures brought up to date (2026-12-09, committed to `main`)
+
+The kitchen-sink fixtures had not been updated since 2026-11-23. Added to
+`tests/fixtures/build_kitchen_sink.py`: bib records for `deleted_record`,
+`split_041_language_codes`, `removed_whitespace_only_subfield` +
+`punctuation_only_subfield`, `removed_identifier_whitespace_a`,
+`recovered_untranscodable_subfield`, `added_002_from_001` and
+`removed_existing_002` (the last two fire only with `--source-system sirsi`),
+plus a holdings `deleted_record` record (`ks-hol-deleted`). Bib sink is now 65
+records; holdings still 50 (the builder pads to a 50-record minimum, so the new
+record displaced one padding record). `item_carrier_records`, `recovered_miscoded_subfield`
+and `unmapped_marc_fields` already fired. Regenerated the `.mrc` fixtures
+(builder), the `kitchen_sink_*.log` files and the `_repaired.mrc` files (default
+run, `--no-profile`; the holdings run needs `--repair-holdings`). The logs and
+repaired files had last been regenerated 2026-10-29. Suite: 1067 passed.
+Not done: no holdings fixture for categories that fire only with a non-default
+flag. Reminder: a new check's fixture record belongs in the builder in the same
+change as the check.
+
 ### DONE -- `deleted_record` check, LDR/05 = `d` (2026-12-09, committed to `main`)
 
 New detect-only INFORMATIONAL category `deleted_record`: counts records whose
