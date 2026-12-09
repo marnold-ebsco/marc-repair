@@ -48,6 +48,49 @@ def test_default_prints_notice_and_does_not_update(tmp_path, monkeypatch, capsys
     assert "update available: aaa111aaa111 -> bbb222bbb222" in capsys.readouterr().err
 
 
+def _tty(monkeypatch, answer):
+    monkeypatch.setattr(su, "_interactive", lambda: True)
+    monkeypatch.setattr("builtins.input", lambda *a: answer)
+
+
+def test_prompt_yes_updates_and_relaunches(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    _tty(monkeypatch, "y")
+    monkeypatch.setattr(su, "run_installer", lambda *a: True)
+    seen = {}
+    monkeypatch.setattr(os, "execv", lambda exe, argv: seen.update(argv=argv))
+    su.handle(_args(), ["in.mrc"])
+    assert seen["argv"][2:] == ["in.mrc"]
+    monkeypatch.delenv(su.GUARD_ENV)
+
+
+def test_prompt_no_continues(tmp_path, monkeypatch, capsys):
+    _setup(tmp_path, monkeypatch)
+    _tty(monkeypatch, "")
+    monkeypatch.setattr(su, "run_installer", _boom)
+    su.handle(_args(), [])
+    assert "continuing with the installed version" in capsys.readouterr().err
+
+
+def test_prompt_eof_means_no(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(su, "_interactive", lambda: True)
+
+    def eof(*a):
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", eof)
+    monkeypatch.setattr(su, "run_installer", _boom)
+    su.handle(_args(), [])
+
+
+def test_no_prompt_when_not_interactive(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(su, "_interactive", lambda: False)
+    monkeypatch.setattr("builtins.input", _boom)
+    su.handle(_args(), [])
+
+
 def test_no_update_check_is_silent(tmp_path, monkeypatch, capsys):
     _setup(tmp_path, monkeypatch)
     su.handle(_args(update_check=False), [])

@@ -332,7 +332,10 @@ neither place.
 **Update notice and `--self-update` (`--no-update-check` to skip the notice):**
 on an `install.sh` installation, each run starts by comparing the installed
 commit with the latest on GitHub and prints a one-line notice when a newer
-one exists. With `--self-update` it instead runs the installer against the
+one exists; at an interactive terminal it also asks `Update now? [y/N]` and,
+on yes, updates exactly as `--self-update` does (non-interactive runs such as
+cron or pipes only print the notice, never prompt). With `--self-update` it
+updates without asking: it runs the installer against the
 same install directory and then restarts the same command line with the new
 code (Python can't swap its own modules mid-run, so it restarts rather than
 carrying on). A git checkout is never touched (use `git pull`); being offline,

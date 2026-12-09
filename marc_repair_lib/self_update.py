@@ -7,7 +7,8 @@ the latest on GitHub:
 
   * default: print a one-line notice when a newer commit exists (never an
     error -- no network, a git checkout or an unknown install just stays
-    silent);
+    silent). At an interactive terminal it also asks "Update now? [y/N]" and
+    on yes proceeds as --self-update; non-interactive runs only print;
   * `--self-update`: fetch install.sh at the newest commit, run it against
     this install, then re-launch the same command line with the new code
     (a running Python process can't safely swap its own modules, so it
@@ -103,6 +104,24 @@ def run_installer(base: str, remote_sha: str, ref: str) -> bool:
             os.remove(tmp)
 
 
+def _interactive() -> bool:
+    """True when a person can answer a prompt (stdin and stderr are terminals)."""
+    try:
+        return sys.stdin.isatty() and sys.stderr.isatty()
+    except (AttributeError, ValueError):
+        return False
+
+
+def _ask_update() -> bool:
+    """Ask "Update now? [y/N]" on stderr; anything but y/yes (or EOF) is no."""
+    try:
+        print("Update now? [y/N] ", end="", file=sys.stderr, flush=True)
+        return input().strip().lower() in ("y", "yes")
+    except (EOFError, KeyboardInterrupt):
+        print(file=sys.stderr)
+        return False
+
+
 def handle(args, argv: list[str] | None) -> None:
     """Run at startup. Prints the notice, or updates and re-launches (never returns
     in that case). Any problem is a warning and the run continues as-is."""
@@ -128,12 +147,20 @@ def handle(args, argv: list[str] | None) -> None:
         print(f"marc_repair is up to date ({local[:12]})", file=sys.stderr)
         return
     if not want_update:
-        print(
-            f"update available: {local[:12]} -> {remote[:12]} ({ref}); "
-            "re-run with --self-update to install it and continue",
-            file=sys.stderr,
-        )
-        return
+        if _interactive():
+            print(f"update available: {local[:12]} -> {remote[:12]} ({ref})",
+                  file=sys.stderr)
+            want_update = _ask_update()
+            if not want_update:
+                print("continuing with the installed version", file=sys.stderr)
+                return
+        else:
+            print(
+                f"update available: {local[:12]} -> {remote[:12]} ({ref}); "
+                "re-run with --self-update to install it and continue",
+                file=sys.stderr,
+            )
+            return
     print(f"updating {local[:12]} -> {remote[:12]} ...", file=sys.stderr)
     if not run_installer(base, remote, ref):
         print("self-update failed; continuing with the installed version", file=sys.stderr)
