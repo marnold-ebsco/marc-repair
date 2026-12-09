@@ -2779,6 +2779,50 @@ class TestCheckDeletedRecords:
         results = m.repair_text(m._read_text(str(out)))
         assert [r.leader[5] for r in results] == ["d", "c", "d"]
 
+    def test_remove_deleted_records_copies_then_removes(self, tmp_path):
+        src = tmp_path / "in.mrc"
+        src.write_bytes(self._rec("r1", "d") + self._rec("r2", "c") + self._rec("r3", "d"))
+        out, log = tmp_path / "out.mrc", tmp_path / "run.log"
+        assert m.main([str(src), "-o", str(out), "--no-profile", "--source-system", "other",
+                       "--remove-deleted-records", "--log", str(log)]) == 0
+        kept = m.repair_text(m._read_text(str(out)))
+        assert [r.leader[5] for r in kept] == ["c"]
+        deleted = m.repair_text(m._read_text(str(tmp_path / "out_deleted.mrc")))
+        assert [r.leader[5] for r in deleted] == ["d", "d"]
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "=== INFORMATIONAL: deleted_record" in content
+        assert "=== 2 record(s) - all REMOVED from the repaired file" in content
+        assert "Repaired filename: out.mrc (1 record)" in content
+        assert "Deleted-records filename: out_deleted.mrc (2 records)" in content
+        rows = (tmp_path / "out_deleted_list.txt").read_text(encoding="utf-8").splitlines()
+        assert rows[0] == "record\t001\t245"
+        assert [r.split("\t")[1] for r in rows[1:]] == ["r1", "r3"]
+
+    def test_deleted_records_kept_without_switch(self, tmp_path):
+        src = tmp_path / "in.mrc"
+        src.write_bytes(self._rec("r1", "d"))
+        out, log = tmp_path / "out.mrc", tmp_path / "run.log"
+        assert m.main([str(src), "-o", str(out), "--no-profile", "--log", str(log)]) == 0
+        assert not (tmp_path / "out_deleted.mrc").exists()
+
+    def test_prompt_answer_yes_turns_removal_on(self, monkeypatch):
+        import argparse
+        monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+        monkeypatch.setattr("builtins.input", lambda _prompt="": "y")
+        args = argparse.Namespace(remove_deleted_records=None)
+        m.resolve_remove_deleted_records(args)
+        assert args.remove_deleted_records is True
+
+    def test_no_prompt_when_given_on_command_line(self, monkeypatch):
+        import argparse
+
+        def boom(_prompt=""):
+            raise AssertionError("should not ask")
+        monkeypatch.setattr("builtins.input", boom)
+        args = argparse.Namespace(remove_deleted_records=False)
+        m.resolve_remove_deleted_records(args)
+        assert args.remove_deleted_records is False
+
     def test_no_check_deleted_records_switch(self, tmp_path):
         src = tmp_path / "in.mrc"
         src.write_bytes(self._rec("r1", "d"))

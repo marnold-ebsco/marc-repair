@@ -8,6 +8,10 @@ current state and open items.
 
 ## Current state
 
+### DONE (uncommitted) -- remove deleted records (2026-12-09)
+
+Switch `--remove-deleted-records` (default off; asked y/N interactively when not given on the command line or in a profile -- `resolve_remove_deleted_records` in `cli.py`, parser default None). Bib and holdings: LDR/05 = `d` records are copied unchanged to `<out>_deleted.mrc`, left out of the repaired file, logged as `deleted_record` (count line notes "all REMOVED"), counted in the run header (`Deleted-records filename`) and the summary. `<out>_deleted_list.txt` (tab-separated record, 001, 245) is written at the end of the run, not printed. Not in any switch group. Tests that fake a terminal must pass `--no-remove-deleted-records` or the prompt loops forever. Suite: 1075 passed.
+
 ### DONE -- standard MARC fields list refreshed to LC Update No. 43 (November 2026) (2026-12-09, committed to `main`)
 
 - LC added 358 NOTATED MOVEMENT CHARACTERISTICS; it is now in `[standard]`.

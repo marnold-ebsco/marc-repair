@@ -166,6 +166,9 @@ SWITCHES: tuple[Switch, ...] = (
        help="flag a suspect (probably miskeyed) MARC-8 escape sequence"),
     _s("check_deleted_records", "check-deleted-records", True, "both", "deleted_record",
        help="count records whose leader byte 05 is 'd' (deleted); information only"),
+    _s("remove_deleted_records", "remove-deleted-records", False, "both", "deleted_record",
+       help="remove records whose leader byte 05 is 'd' from the repaired file, copying each "
+       "unchanged to a separate _deleted file first (asked interactively when not given)"),
     _s("check_doubled_proxy_url", "check-doubled-proxy-url", True, "bib", "doubled_proxy_url",
        help="flag a URL with a doubled proxy prefix"),
     _s("check_suspect_hex_encoded_marc8", "check-suspect-hex-encoded-marc8", True, "bib",

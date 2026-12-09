@@ -313,6 +313,33 @@ def _error_output_path(out_path: str) -> str:
     return f"{base}_error{ext}"
 
 
+def _deleted_output_path(out_path: str) -> str:
+    """"bib_repaired.mrc" -> "bib_repaired_deleted.mrc". With --remove-deleted-records,
+    each record whose leader byte 05 is 'd' is copied here, byte-for-byte unchanged, and
+    left out of the repaired file. Created lazily (see `_LazyBinaryWriter`)."""
+    base, ext = os.path.splitext(out_path)
+    return f"{base}_deleted{ext}"
+
+
+def _deleted_list_path(deleted_path: str) -> str:
+    """"x_deleted.mrc" -> "x_deleted_list.txt" """
+    return f"{os.path.splitext(deleted_path)[0]}_list.txt"
+
+
+def write_deleted_list(deleted_path: str) -> str:
+    """Read the _deleted MARC file and write a tab-separated list of its records (record
+    number, 001, 245 text) next to it. Nothing is printed; returns the list's path."""
+    list_path = _deleted_list_path(deleted_path)
+    with open(list_path, "w", encoding="utf-8", errors="replace") as fh:
+        fh.write("record\t001\t245\n")
+        for n, (parsed, _text) in enumerate(iter_repair_stream(deleted_path), 1):
+            f001 = next((f.content for f in parsed.fields if f.tag == "001"), "") or ""
+            f245 = next((f for f in parsed.fields if f.tag == "245"), None)
+            title = " ".join(v for _c, v in (f245.subfields or [])) if f245 else ""
+            fh.write(f"{n}\t{f001}\t{title}\n".replace("\r", " "))
+    return list_path
+
+
 def _additional_004_output_path(out_path: str) -> str:
     """Insert "_additional004s" right before `out_path`'s extension --
     e.g. "bib_repaired.mrc" -> "bib_repaired_additional004s.mrc" --
@@ -720,6 +747,10 @@ def repair_holdings_records(
     holdings_required_a_tags = load_tag_list(DEFAULT_HOLDINGS_REQUIRED_A_TAGS_FILE)
     error_path = _error_output_path(output_path)
     additional_004_path = _additional_004_output_path(output_path)
+    deleted_path = _deleted_output_path(output_path)
+    # off unless asked for: `on()` would treat a missing key as True
+    remove_deleted = bool(switches and switches.get("remove_deleted_records", False))
+    n_deleted = 0
     log_entries: list[LogEntry] = []
     used_tags: set[str] = set()
     pending_tag_fixes: list[tuple[int, int, int, str]] = []
@@ -745,7 +776,8 @@ def repair_holdings_records(
         log_entries.append(LogEntry(category, fixed, ts, record_idx, rec_id, detail))
 
     with open(output_path, "wb") as out_fh, _LazyBinaryWriter(error_path) as error_fh, \
-            _LazyBinaryWriter(additional_004_path) as additional_004_fh:
+            _LazyBinaryWriter(additional_004_path) as additional_004_fh, \
+            _LazyBinaryWriter(deleted_path) as deleted_fh:
         record_stream = iter_repair_stream(
             input_path, on_progress=on_progress, fix_bad_indicators=on("fix_bad_indicators"),
             collapse_oversized_fields=on("collapse_oversized_field_escapes"),
@@ -782,6 +814,18 @@ def repair_holdings_records(
                 log("unfixable", False, i, "", f"written to {error_path} unchanged: {reason}")
                 error_fh.write(rec_text.encode(encoding_used, errors="surrogateescape"))
                 n_unfixable += 1
+                continue
+
+            if remove_deleted and find_deleted_record(parsed):
+                # copied unchanged to the _deleted file, left out of the repaired file,
+                # and reported like any deleted_record -- with a note saying it was removed
+                log(
+                    "deleted_record", False, i, record_identifier(parsed),
+                    "LDR/05 is 'd' (record marked deleted) -- REMOVED from the repaired "
+                    f"file; copied unchanged to {deleted_path}",
+                )
+                deleted_fh.write(rec_text.encode(encoding_used, errors="surrogateescape"))
+                n_deleted += 1
                 continue
 
             for tag, spaces_added, original_indicators, preview in parsed.indicator_fixes:
@@ -1077,6 +1121,11 @@ def repair_holdings_records(
             f"{n_additional_004_written} additional record(s) written to "
             f"{os.path.basename(additional_004_path)}"
         )
+    if n_deleted:
+        count_notes["deleted_record"] = (
+            f"all REMOVED from the repaired file; copied unchanged to "
+            f"{os.path.basename(deleted_path)}"
+        )
     count_notes = count_notes or None
     _write_run_timing_header(
         log_path, run_started, datetime.now(timezone.utc),
@@ -1084,6 +1133,7 @@ def repair_holdings_records(
         error_path if os.path.exists(error_path) else None,
         source_count=n_total, repaired_count=n_written, problem_count=n_unfixable,
         extra_lines=header_lines,
+        deleted_path=deleted_path if n_deleted else None, deleted_count=n_deleted,
     )
     write_log(
         log_path, log_entries, active_categories=active_categories,
@@ -1099,6 +1149,7 @@ def repair_holdings_records(
         "log_lines": len(log_entries),
         "not_fixed": n_not_fixed,
         "additional_004_written": n_additional_004_written,
+        "deleted": n_deleted,
     }
 
 
@@ -2106,6 +2157,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="list the profiles found in the profile directory and exit",
     )
     add_switch_arguments(parser)
+    # None = not said on the command line or in a profile: asked interactively
+    # (see resolve_remove_deleted_records)
+    parser.set_defaults(remove_deleted_records=None)
     return parser
 
 
@@ -2164,6 +2218,28 @@ def resolve_source_system(args: argparse.Namespace) -> None:
         )
 
 
+def resolve_remove_deleted_records(args: argparse.Namespace) -> None:
+    """Ask whether deleted records (leader byte 05 = 'd', bibs and holdings) should be
+    removed, if neither the command line nor a profile said (terminal only; otherwise the
+    answer is no). Leaves args.remove_deleted_records a plain bool."""
+    if getattr(args, "remove_deleted_records", None) is None:
+        args.remove_deleted_records = False
+        if sys.stdin.isatty():
+            while True:
+                answer = input(
+                    "Remove deleted records (leader byte 05 = 'd') from the repaired file? "
+                    "They are copied to a separate _deleted file first. [y/N]: "
+                ).strip().lower()
+                if answer in ("", "n", "no"):
+                    break
+                if answer in ("y", "yes"):
+                    args.remove_deleted_records = True
+                    break
+                print("please answer y or n", file=sys.stderr)
+    if args.remove_deleted_records:
+        print("Deleted records (LDR/05 = 'd') will be removed and copied to a _deleted file")
+
+
 def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     """Everything main() does once the arguments (command line plus any profile) are final."""
     if args.sample_log is not None:
@@ -2209,6 +2285,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         print(f"{count_records(args.input)} record(s) in {args.input}")
         return 0
 
+    resolve_remove_deleted_records(args)  # asked up front, like the source system
     if args.split_bib_holdings:
         resolve_source_system(args)  # asked before the long split, used by the bib half
         base, ext = os.path.splitext(args.input)
@@ -2353,6 +2430,14 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         )
         if args.pdf_log:
             write_pdf_log_safe(log_path)
+        if result["deleted"]:
+            list_path = write_deleted_list(_deleted_output_path(out_path))
+            print(
+                f"{result['deleted']} deleted holdings record(s) (LDR/05 = 'd') removed from "
+                f"{out_path}; copied unchanged to {_deleted_output_path(out_path)}; "
+                f"list (001, 245) in {list_path}",
+                file=sys.stderr,
+            )
         if result["additional_004_written"]:
             print(
                 f"{result['additional_004_written']} additional holdings record(s) "
@@ -2544,6 +2629,9 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     source_system = args.source_system
     error_path = _error_output_path(out_path)
     review_path = _needs_review_output_path(out_path)
+    deleted_path = _deleted_output_path(out_path)
+    remove_deleted = bool(args.remove_deleted_records)
+    n_deleted = 0
     # Only accumulated until the one-time early estimate fires (see
     # ProgressReporter.maybe_print_estimate) -- cheap to compute (just
     # len() on text already in hand) but no reason to keep paying it for
@@ -2577,6 +2665,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             ) as mrk_fh, \
             _LazyBinaryWriter(error_path) as error_fh, \
             _LazyBinaryWriter(review_path) as review_fh, \
+            _LazyBinaryWriter(deleted_path) as deleted_fh, \
             (
                 _LazyBinaryWriter(sample_problems_path)
                 if sample_problems_path else _null_writer()
@@ -2633,6 +2722,20 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                         f"=UNFIXABLE  (written to {os.path.basename(error_path)} instead)\n\n"
                     )
                 n_unfixable += 1
+            elif remove_deleted and find_deleted_record(parsed):
+                # copied unchanged to the _deleted file, left out of the repaired file,
+                # and reported like any deleted_record -- with a note saying it was removed
+                log(
+                    "deleted_record", False, i, record_identifier(parsed),
+                    "LDR/05 is 'd' (record marked deleted) -- REMOVED from the repaired "
+                    f"file; copied unchanged to {deleted_path}",
+                )
+                deleted_fh.write(rec_text.encode(encoding_used, errors="surrogateescape"))
+                if mrk_fh:
+                    mrk_fh.write(
+                        f"=DELETED  (removed; copied to {os.path.basename(deleted_path)})\n\n"
+                    )
+                n_deleted += 1
             elif (id_reason := missing_identifier_reason(parsed, source_system)):
                 # No usable identifier for this source system (907 $a for
                 # Sierra, 001 otherwise): the record can't be loaded --
@@ -3268,10 +3371,12 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         log_path, run_started, datetime.now(timezone.utc),
         args.input, out_path,
         error_path if os.path.exists(error_path) else None,
-        source_count=n_total, repaired_count=n_total - n_unfixable - n_diverted_review,
+        source_count=n_total,
+        repaired_count=n_total - n_unfixable - n_diverted_review - n_deleted,
         problem_count=n_unfixable,
         review_path=review_path if os.path.exists(review_path) else None,
         review_count=n_diverted_review,
+        deleted_path=deleted_path if n_deleted else None, deleted_count=n_deleted,
         extra_lines=describe_switches(parser, args, "bib"),
     )
     n_default_008 = sum(1 for e in log_entries if e.category == "added_default_008")
@@ -3320,6 +3425,11 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         list_clean_checks=args.log_clean_checks,
         separate_file_notes=separate_file_notes,
         count_lines=count_lines,
+        count_notes=(
+            {"deleted_record": f"all REMOVED from the repaired file; copied unchanged to "
+                               f"{os.path.basename(deleted_path)}"}
+            if n_deleted else None
+        ),
     )
     if n_default_008:
         detail_path = os.path.splitext(log_path)[0] + "_added_default_008.txt"
@@ -3364,8 +3474,15 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     )
 
     elapsed = time.perf_counter() - start_time
-    n_clean = n_total - n_unfixable - n_diverted_review
+    n_clean = n_total - n_unfixable - n_diverted_review - n_deleted
     print(f"Wrote {n_clean}/{n_total} record(s) to {out_path} in {elapsed:.2f}s")
+    if n_deleted:
+        list_path = write_deleted_list(deleted_path)
+        print(
+            f"{n_deleted} deleted record(s) (LDR/05 = 'd') removed from {out_path}; "
+            f"copied unchanged to {deleted_path}; list (001, 245) in {list_path}",
+            file=sys.stderr,
+        )
     if sample_problems_path:
         print(f"{n_sampled} problem record(s) sampled to {sample_problems_path}")
     if n_diverted_review:

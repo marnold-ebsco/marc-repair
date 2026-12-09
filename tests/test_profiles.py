@@ -233,6 +233,7 @@ def test_missing_input_path_prompts_on_a_terminal(tmp_path, monkeypatch, capsys)
     prompts = []
     monkeypatch.setattr("builtins.input", lambda p: prompts.append(p) or FIXTURE)
     rc = m.main([str(tmp_path / "nope.mrc"), "--no-profile", "--source-system", "other",
+                 "--no-remove-deleted-records",
                  "-o", str(tmp_path / "out.mrc"), "--log", str(tmp_path / "x.log")])
     assert rc == 0 and prompts == ["Input MARC file: "]
     assert "is not a file -- enter another path" in capsys.readouterr().err
@@ -297,7 +298,8 @@ def test_split_asks_for_source_system_once_before_splitting(tmp_path, monkeypatc
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     prompts = []
     monkeypatch.setattr("builtins.input", lambda p: prompts.append(p) or "1")
-    assert m.main([str(src), "--no-profile", "--split-bib-holdings"]) == 0
+    assert m.main([str(src), "--no-profile", "--split-bib-holdings",
+                   "--no-remove-deleted-records"]) == 0
     assert len(prompts) == 1 and "Which source system?" in prompts[0]
     out = capsys.readouterr().out
     assert out.count("Source system: sierra") == 1

@@ -219,6 +219,7 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 | `--trim-oversized-record` | both | on | `trim_oversized_record` | `trimmed_oversized_record` |  |
 | `--check-duplicate-identifiers` | both | on | `check_duplicate_identifiers` | `duplicate_identifier`, `item_carrier_records` |  |
 | `--check-deleted-records` | both | on | `check_deleted_records` | `deleted_record` |  |
+| `--remove-deleted-records` | both | off | `remove_deleted_records` | `deleted_record` |  |
 | `--fix-misaligned-008` | bib | on | `fix_misaligned_008` | `fixed_misaligned_008` |  |
 | `--add-008-date-from-773` | bib | off | `add_008_date_from_773` | `added_default_008` |  |
 | `--normalize-sierra-bib-number` | bib | on | `normalize_sierra_bib_number` |  |  |

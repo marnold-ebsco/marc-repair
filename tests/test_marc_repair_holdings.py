@@ -229,7 +229,7 @@ class TestRepairHoldingsRecords:
         result, out, log = self._run(tmp_path, [self._holdings_record(leader=clean_leader)])
         assert result == {
             "total": 1, "written": 1, "unfixable": 0, "log_lines": 0, "not_fixed": 0,
-            "additional_004_written": 0,
+            "additional_004_written": 0, "deleted": 0,
         }
         assert m.count_records(str(out)) == 1
         # the log file always exists now (a header + count for every
@@ -383,6 +383,30 @@ class TestRepairHoldingsRecords:
         assert "=== INFORMATIONAL: deleted_record" in content
         parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
         assert parsed.leader[5] == "d"
+
+    def test_remove_deleted_records_copies_to_deleted_file(self, tmp_path):
+        leader = _HOLDINGS_LEADER[:5] + "d" + _HOLDINGS_LEADER[6:]
+        deleted = self._holdings_record(leader=leader)
+        kept = self._holdings_record()
+        result, out, log = self._run(
+            tmp_path, [deleted, kept], switches={"remove_deleted_records": True},
+        )
+        assert result["deleted"] == 1
+        assert result["written"] == 1
+        assert out.read_bytes().count(b"\x1d") == 1
+        assert out.read_bytes()[5:6] != b"d"
+        deleted_file = tmp_path / "out_deleted.mrc"
+        assert deleted_file.read_bytes()[5:6] == b"d"
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "=== INFORMATIONAL: deleted_record" in content
+        assert "all REMOVED from the repaired file" in content
+        assert "Deleted-records filename: out_deleted.mrc (1 record)" in content
+
+    def test_deleted_records_kept_by_default(self, tmp_path):
+        leader = _HOLDINGS_LEADER[:5] + "d" + _HOLDINGS_LEADER[6:]
+        result, out, log = self._run(tmp_path, [self._holdings_record(leader=leader)])
+        assert result["deleted"] == 0
+        assert not (tmp_path / "out_deleted.mrc").exists()
 
     def test_blank_byte_17_is_invalid_for_holdings_and_defaulted_to_u(self, tmp_path):
         # Blank ("full level") is a valid bib/authority encoding-level
