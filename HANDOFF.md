@@ -8,7 +8,11 @@ current state and open items.
 
 ## Current state
 
-### DONE (uncommitted) -- remove deleted records (2026-12-09)
+### DONE -- update prompt (2026-12-09, committed to )
+
+: when the startup check finds a newer commit and stdin+stderr are both terminals, it asks ; yes behaves as  (run installer, restart same argv), anything else/EOF continues. Non-interactive runs only print the notice. The check runs in  right after argument parsing and BEFORE profile selection, so the notice/prompt appears first. 5 s timeout; unreachable GitHub prints "update check skipped". Tests in  (13). Not tried at a real terminal against GitHub. A test that fakes a terminal must mock  or pass .
+
+### DONE -- remove deleted records (2026-12-09, committed to )
 
 Switch `--remove-deleted-records` (default off; asked y/N interactively when not given on the command line or in a profile -- `resolve_remove_deleted_records` in `cli.py`, parser default None). Bib and holdings: LDR/05 = `d` records are copied unchanged to `<out>_deleted.mrc`, left out of the repaired file, logged as `deleted_record` (count line notes "all REMOVED"), counted in the run header (`Deleted-records filename`) and the summary. `<out>_deleted_list.txt` (tab-separated record, 001, 245) is written at the end of the run, not printed. Not in any switch group. Tests that fake a terminal must pass `--no-remove-deleted-records` or the prompt loops forever. Suite: 1075 passed.
 
