@@ -2749,6 +2749,48 @@ class TestFixInvalidLeaderBytes:
         assert results[0].leader[5] == "0"
 
 
+class TestCheckDeletedRecords:
+    """LDR/05 = 'd': counted and reported (INFORMATIONAL), never changed."""
+
+    @staticmethod
+    def _rec(rec_id, status):
+        leader = _VALID_LEADER[:5] + status + _VALID_LEADER[6:]
+        return m.assemble_marc(m.ParsedRecord(
+            leader=leader, entries=[],
+            fields=[m.Field_("001", None, None, content=rec_id),
+                    m.Field_("008", None, None, content="x" * 40)],
+        ))
+
+    def test_detects_only_status_d(self):
+        for status, expected in (("d", 1), ("c", 0), ("n", 0), ("p", 0), ("a", 0)):
+            parsed = m.ParsedRecord(
+                leader=_VALID_LEADER[:5] + status + _VALID_LEADER[6:], entries=[], fields=[])
+            assert len(m.find_deleted_record(parsed)) == expected, status
+
+    def test_logged_as_informational_count_and_record_unchanged(self, tmp_path):
+        src = tmp_path / "in.mrc"
+        src.write_bytes(self._rec("r1", "d") + self._rec("r2", "c") + self._rec("r3", "d"))
+        out, log = tmp_path / "out.mrc", tmp_path / "run.log"
+        assert m.main([str(src), "-o", str(out), "--no-profile", "--log", str(log)]) == 0
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "=== INFORMATIONAL: deleted_record" in content
+        assert "=== 2 record(s) ===" in content
+        assert "Should they be removed before processing?" in content
+        results = m.repair_text(m._read_text(str(out)))
+        assert [r.leader[5] for r in results] == ["d", "c", "d"]
+
+    def test_no_check_deleted_records_switch(self, tmp_path):
+        src = tmp_path / "in.mrc"
+        src.write_bytes(self._rec("r1", "d"))
+        out, log = tmp_path / "out.mrc", tmp_path / "run.log"
+        assert m.main([str(src), "-o", str(out), "--no-profile",
+                       "--no-check-deleted-records", "--log", str(log)]) == 0
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        # a switched-off check gets no section, only a mention in the "switched off" list
+        assert "=== INFORMATIONAL: deleted_record" not in content
+        assert "switched off" in content
+
+
 # ---------------------------------------------------------------------------
 # strip_invalid_subfield_codes -- remove unusable subfield codes
 # ---------------------------------------------------------------------------

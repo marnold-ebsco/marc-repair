@@ -36,6 +36,7 @@ from .qa import (
     find_invalid_indicator_values,
     record_fingerprint_below_900,
     find_invalid_isbn_issn_checksums,
+    find_deleted_record,
     find_suspicious_fields,
     fix_008_length,
     fix_invalid_bibliographic_level,
@@ -438,6 +439,7 @@ _HOLDINGS_ALWAYS_ACTIVE_CATEGORIES = {
     "removed_extra_852_b",
     "removed_bad_call_number",
     "missing_call_number",
+    "deleted_record",
     "added_missing_852_location",
     "removed_empty_852_subfield",
     "removed_null_identifier",
@@ -815,6 +817,9 @@ def repair_holdings_records(
                     "is skipped for holdings records for now)",
                 )
             rec_id = record_identifier(parsed)
+            if on("check_deleted_records"):
+                for detail in find_deleted_record(parsed):
+                    log("deleted_record", False, i, rec_id, detail)
             if on("fix_mojibake"):
                 for detail in find_and_fix_mojibake(parsed):
                     log("fixed_mojibake", True, i, rec_id, detail)
@@ -2734,6 +2739,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     rec_id = record_identifier(parsed)
                     for detail in find_and_fix_mojibake(parsed):
                         log("fixed_mojibake", True, i, rec_id, detail)
+                if args.check_deleted_records:
+                    rec_id = record_identifier(parsed)
+                    for detail in find_deleted_record(parsed):
+                        log("deleted_record", False, i, rec_id, detail)
                 if args.fix_invalid_leader_bytes:
                     rec_id = record_identifier(parsed)
                     for detail in fix_invalid_leader_bytes(parsed):
@@ -3158,7 +3167,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         "removed_null_identifier", "suspect_marc8_escape", "suspect_hex_encoded_marc8",
         "removed_010_whitespace_a", "removed_880_missing_6", "truncated_oversized_field",
         "collapsed_oversized_field_escapes",
-        "trimmed_oversized_record", "bib_856_missing_u",
+        "trimmed_oversized_record", "bib_856_missing_u", "deleted_record",
     }
     if args.remove_identifier_whitespace_a:
         active_categories.add("removed_identifier_whitespace_a")

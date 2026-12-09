@@ -131,6 +131,16 @@ def fix_invalid_leader_bytes(
     return details
 
 
+def find_deleted_record(parsed: ParsedRecord) -> list[str]:
+    """Report (never change) a record whose leader byte 05 (record status)
+    is 'd' (deleted). Returns one detail string, or [] for any other
+    status. Detect-only: whether to drop such records before processing
+    is the library's call. category: "deleted_record"."""
+    if len(parsed.leader) > 5 and parsed.leader[5] == "d":
+        return ["LDR/05 is 'd' (record marked deleted)"]
+    return []
+
+
 def find_suspicious_fields(parsed: ParsedRecord) -> list[tuple[str, str]]:
     """Heuristic content-quality warnings -- these are NOT auto-fixed (except
     where a dedicated opt-in flag exists, noted below); they're reported so

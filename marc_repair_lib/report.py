@@ -77,6 +77,7 @@ _FIXED_REQUIRES_ATTENTION = {
 #: with spaces) -- or a detect-only finding not urgent enough for NOT
 #: FIXED.
 _INFORMATIONAL = {
+    "deleted_record",
     "added_002_from_001",
     "item_carrier_records",
     "padded_indicators",
@@ -440,6 +441,8 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "subfield code. Stray space removed.",
     "removed_null_identifier": "A subfield with no data at all (e.g. a bare $8, or an empty $a), in any "
     "position in the field, was removed.",
+    "deleted_record": "Records whose leader byte 05 (record status) is 'd' -- these are deleted "
+    "records. Nothing was changed. Should they be removed before processing?",
     "missing_call_number": "An 852 (Location) had no $h (call number) at all -- left untouched; a call "
     "number can legitimately be absent.",
     "leader_byte_defaulted": "A leader byte (record status/type/bib level/encoding level) held a value "
@@ -678,6 +681,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "collapsed_oversized_field_escapes": "POSSIBLE DATA LOSS",
     "non_standard_marc_fields": "NO DATA LOSS",
     "unmapped_marc_fields": "NO DATA LOSS",
+    "deleted_record": "NO DATA LOSS",
 }
 
 

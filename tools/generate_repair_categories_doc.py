@@ -175,6 +175,12 @@ BIB_ROWS = [
         "not even via --log-full", '`--no-fix-mojibake`',
     ),
     CategoryRow(
+        "Deleted record (LDR/05 = `d`)", "Counted only, no change", "**Yes**",
+        "`deleted_record`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, not even via --log-full",
+        "`--no-check-deleted-records`",
+    ),
+    CategoryRow(
         "Leader bytes 05/06/08/17 defaulted", "Defaulted leader byte",
         "Yes (`--no-fix-invalid-leader-bytes`)", "`leader_byte_defaulted`",
         "INFORMATIONAL", "No -- INFORMATIONAL categories are never listed in full, "

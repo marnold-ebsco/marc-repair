@@ -376,6 +376,14 @@ class TestRepairHoldingsRecords:
         parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
         assert parsed.leader[6] == "u"
 
+    def test_deleted_record_status_d_is_counted_not_changed(self, tmp_path):
+        leader = _HOLDINGS_LEADER[:5] + "d" + _HOLDINGS_LEADER[6:]
+        result, out, log = self._run(tmp_path, [self._holdings_record(leader=leader)])
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "=== INFORMATIONAL: deleted_record" in content
+        parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
+        assert parsed.leader[5] == "d"
+
     def test_blank_byte_17_is_invalid_for_holdings_and_defaulted_to_u(self, tmp_path):
         # Blank ("full level") is a valid bib/authority encoding-level
         # code but NOT a defined holdings one (see

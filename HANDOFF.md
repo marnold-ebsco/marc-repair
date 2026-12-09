@@ -8,6 +8,21 @@ current state and open items.
 
 ## Current state
 
+### DONE -- `deleted_record` check, LDR/05 = `d` (2026-12-09, committed to `main`)
+
+New detect-only INFORMATIONAL category `deleted_record`: counts records whose
+leader byte 05 is `d` (deleted) and asks, in the log description, whether they
+should be removed before processing. Never changes or removes anything; header +
+count only. Switch `--check-deleted-records` / `--no-check-deleted-records`
+(default on, group `detect-only`, scope both bib and holdings). Code:
+`find_deleted_record` in `qa.py`, wired in `cli.py` (bib loop, holdings loop and
+both active-category sets), registered in `switches.py` and `report.py`. Docs
+regenerated (`tools/generate_repair_categories_doc.py`) plus a README row.
+Tests: `TestCheckDeletedRecords` (bib) and one holdings test. Suite: 1067 passed.
+Real-data check: `sample_files/ub_bib_records.mrc` (70,636 records) reports 1
+deleted record. The holdings UB file was not run. Possible follow-up: an option
+to drop `d` records (not built; the check only reports).
+
 ### OPEN (possible, not approved) -- translate the reports (Spanish first) (2026-12-08, inquiry only; nothing built)
 
 Idea: print the log/PDF reports in other languages, Spanish first. The user may
