@@ -75,6 +75,10 @@ _PAGE_W, _PAGE_H = 612.0, 792.0
 _LM = _RM = 36.0
 _TOP = _PAGE_H - 46.0
 _BOTTOM = 46.0
+#: Per-character fallback for anything DejaVu lacks (CJK, many other scripts):
+#: GNU Unifont, whose glyphs are exactly 1 or 2 monospace cells wide.
+#: Registered lazily, only when a log actually needs it.
+_FALLBACK_FILES = ("Unifont.ttf", "Unifont-SMP.ttf")
 _BODY_SIZE = 7.5
 _BODY_LEAD = 9.5
 _WRAP_INDENT = "    "
@@ -199,6 +203,9 @@ class _Fonts:
                     found[key] = p
                     break
         self.supported: set[int] | None = None
+        self.missing: dict[str, int] = {}
+        self._fb: list[tuple[str, set[int]]] = []
+        self._fb_loaded = False
         if len(found) == len(_FONT_FILES):
             try:
                 for key, p in found.items():
@@ -231,7 +238,86 @@ class _Fonts:
             bad = {c for c in set(text) if not _cp1252_ok(c)}
         else:
             bad = {c for c in set(text) if ord(c) not in self.supported}
-        return sum(text.count(c) for c in bad) if bad else 0
+        if bad and self.supported is not None:
+            self._load_fallbacks()
+            bad = {c for c in bad if self._fallback_font(c) is None}
+        total = 0
+        for c in bad:
+            n = text.count(c)
+            self.missing[c] = self.missing.get(c, 0) + n
+            total += n
+        return total
+
+    def _load_fallbacks(self) -> None:
+        if self._fb_loaded:
+            return
+        self._fb_loaded = True
+        for i, fname in enumerate(_FALLBACK_FILES):
+            for d in _FONT_DIRS:
+                p = os.path.join(d, fname)
+                if not os.path.exists(p):
+                    continue
+                try:
+                    from reportlab.pdfbase.ttfonts import TTFont
+                    name = f"MRPdf-fb{i}"
+                    if name not in self.pdfmetrics.getRegisteredFontNames():
+                        self.pdfmetrics.registerFont(TTFont(name, p))
+                    self._fb.append((name, set(self.pdfmetrics.getFont(name).face.charToGlyph)))
+                except Exception:  # noqa: BLE001 - a bad fallback font just means '?'
+                    pass
+                break
+
+    def _fallback_font(self, c: str) -> str | None:
+        cp = ord(c)
+        for name, sup in self._fb:
+            if cp in sup:
+                return name
+        return None
+
+    def cells(self, c: str) -> int:
+        """Monospace columns `c` takes: 2 for double-width fallback glyphs."""
+        if self.supported is None or ord(c) in self.supported:
+            return 1
+        self._load_fallbacks()
+        name = self._fallback_font(c)
+        if name is None:
+            return 1
+        return 2 if self.pdfmetrics.stringWidth(c, name, 2) > 1.5 else 1
+
+    def line_cells(self, s: str) -> int:
+        return len(s) if s.isascii() else sum(self.cells(c) for c in s)
+
+    def draw_mono(self, canvas, x: float, y: float, s: str, font: str,
+                  size: float, rgb) -> None:
+        """Draw `s` on the monospace grid, switching to the fallback fonts for
+        characters the primary font lacks (those scaled to the grid)."""
+        runs: list[tuple[str, str, float]] = []
+        for ch in s:
+            if self.supported is None or ord(ch) in self.supported:
+                name, sz = font, size
+            else:
+                name = self._fallback_font(ch)
+                sz = 2 * self.char_w
+                if name is None:
+                    name, sz, ch = font, size, "?"
+            if runs and runs[-1][1] == name and runs[-1][2] == sz:
+                runs[-1] = (runs[-1][0] + ch, name, sz)
+            else:
+                runs.append((ch, name, sz))
+        for text, name, sz in runs:
+            canvas.setFont(name, sz)
+            canvas.setFillColorRGB(*rgb)
+            canvas.drawString(x, y, text)
+            x += self.pdfmetrics.stringWidth(text, name, sz)
+
+    def missing_summary(self, limit: int = 8) -> str:
+        """e.g. "U+4E2D CJK UNIFIED IDEOGRAPH-4E2D (12), U+0645 ARABIC ... (3)"."""
+        import unicodedata
+        top = sorted(self.missing.items(), key=lambda kv: (-kv[1], kv[0]))
+        parts = [f"U+{ord(c):04X} {unicodedata.name(c, 'unnamed')} ({n})"
+                 for c, n in top[:limit]]
+        more = len(top) - limit
+        return ", ".join(parts) + (f", and {more} more" if more > 0 else "")
 
 
 def _cp1252_ok(c: str) -> bool:
@@ -399,7 +485,9 @@ class _Doc:
         """One log line in monospace, wrapped at the page width."""
         s = raw[1:] if raw.startswith("\t") else raw
         s = s.replace("\t", "  ")
-        if len(s) <= self.f.cols:
+        if self.f.line_cells(s) != len(s):
+            parts = _wrap_cells(s, self.f)
+        elif len(s) <= self.f.cols:
             parts = [s]
         else:
             parts = textwrap.wrap(
@@ -410,8 +498,34 @@ class _Doc:
         for part in parts:
             self.ensure(_BODY_LEAD)
             self.set_font(self.f.mono, _BODY_SIZE, rgb)
-            self.text(_LM, self.y - _BODY_SIZE, part)
+            if self.f.supported is None:
+                self.text(_LM, self.y - _BODY_SIZE, part)
+            elif self.c is not None:
+                self.f.draw_mono(self.c, _LM, self.y - _BODY_SIZE, part,
+                                 self.f.mono, _BODY_SIZE, rgb)
             self.y -= _BODY_LEAD
+
+
+def _wrap_cells(s: str, f: _Fonts) -> list[str]:
+    """Wrap `s` to the page width counting double-width glyphs as two
+    columns, breaking at the last space when there is one."""
+    out: list[str] = []
+    cur, w = "", 0
+    for ch in s:
+        cw = f.cells(ch)
+        if w + cw > f.cols and cur.strip():
+            k = cur.rfind(" ")
+            if k > len(_WRAP_INDENT):
+                out.append(cur[:k + 1])
+                cur = _WRAP_INDENT + cur[k + 1:]
+            else:
+                out.append(cur)
+                cur = _WRAP_INDENT
+            w = sum(f.cells(c) for c in cur)
+        cur += ch
+        w += cw
+    out.append(cur)
+    return out
 
 
 def _scan(path: str, fonts: _Fonts) -> _Index:
@@ -485,7 +599,8 @@ def _front(doc: _Doc, idx: _Index, log_name: str) -> None:
         doc.y -= 6
         note = (
             f"{idx.unsupported} character(s) in this log are not available in the PDF "
-            "font and are shown as '?'. The .log file has the exact text."
+            "font and are shown as '?'. The .log file has the exact text. "
+            f"Missing: {f.missing_summary()}."
         )
         for part in doc.wrap_proportional(note, f.sans, 8, width):
             doc.ensure(11)

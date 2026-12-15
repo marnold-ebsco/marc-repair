@@ -320,7 +320,7 @@ def test_install_sh_ships_the_bundled_pdf_fonts():
     with open(os.path.join(ROOT, "install.sh"), encoding="utf-8") as f:
         text = f.read()
     fonts_dir = os.path.join(ROOT, "marc_repair_lib", "fonts")
-    for fname in pdf_log._FONT_FILES.values():
+    for fname in (*pdf_log._FONT_FILES.values(), *pdf_log._FALLBACK_FILES):
         assert os.path.exists(os.path.join(fonts_dir, fname)), fname
         assert f'"marc_repair_lib/fonts/{fname}"' in text, f"install.sh FILES is missing {fname}"
     assert pdf_log._FONT_DIRS[0] == fonts_dir

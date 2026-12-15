@@ -501,9 +501,20 @@ Each bib/holdings log is also written as `<same name>.pdf` (on by default,
 it out with reportlab: run summary, clickable table of contents (kind ->
 category, page numbers), headings, PDF bookmarks, "Page X of Y" footers. A
 703,688-record run's 30k-line log -> 589 pages in ~2.4 s. A failure or missing
-reportlab only warns. Uses DejaVu fonts if installed (else Courier/Helvetica,
-non-Latin-1 shows as `?`, counted on page 1). `install.sh` fetches `pdf_log.py`;
-reportlab is in `requirements.txt`/`pyproject.toml`. `--sample-log` has no PDF.
+reportlab only warns. Fonts are BUNDLED in `marc_repair_lib/fonts/` (searched
+first, then system dirs, then Courier/Helvetica) and embedded in the PDF, so
+EC2 hosts need nothing installed: DejaVu Sans/Bold/Mono/Mono-Bold (primary) plus
+GNU Unifont 16.0.04 `Unifont.ttf` + `Unifont-SMP.ttf` (OFL; official TTF builds
+from github.com/multitheftauto/unifont releases -- GNU's own site only ships
+CFF .otf, which reportlab can't embed). Unifont is a per-character fallback for
+anything DejaVu lacks (CJK etc.), lazily loaded; its glyphs are 1 or 2 cells
+wide so `_wrap_cells`/`_Fonts.cells` wrap by display width. Still `?`:
+characters in no font (e.g. U+10FFFD); the page-1 note counts them and lists
+the first few code points (`missing_summary`). No Arabic/Hebrew shaping or bidi
+(reportlab limit). Fonts add ~28 MB to the repo and to each install.sh run
+(it re-fetches all files). `install.sh` fetches `pdf_log.py` and every font file
+(test_profiles checks the list); reportlab is in `requirements.txt`/
+`pyproject.toml`. `--sample-log` has no PDF.
 Also: `strip_invalid_subfield_codes` now quotes removed text via `_log_preview`
 (40 chars) -- it had put a 3,284-char subfield in the log. Full suite: 891
 passed, 4 skipped.

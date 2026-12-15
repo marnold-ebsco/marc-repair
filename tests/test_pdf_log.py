@@ -110,11 +110,11 @@ def test_unicode_text_and_very_long_lines_do_not_break_it(tmp_path):
         "=== RUN: started x, finished y, elapsed 1s ===\n\n"
         "=== NOT FIXED: odd_text ===\n=== Text. ===\n=== NO DATA LOSS ===\n"
         "=== 1 record(s) ===\n"
-        "\trecord 1 (a)\t" + "café 中文 " + "x" * 3000 + "\n",
+        "\trecord 1 (a)\t" + "café 中文 \U0010fffd\U0010fffd " + "x" * 3000 + "\n",
         encoding="utf-8",
     )
     idx = pdf_log._scan(str(log), pdf_log._Fonts())
-    assert idx.unsupported >= 2            # the two CJK characters
+    assert idx.unsupported == 2            # CJK is drawn; the two U+10FFFD are not
     pdf, pages = pdf_log.write_pdf_log(str(log))
     assert pages >= 2 and os.path.exists(pdf)
 
@@ -180,3 +180,32 @@ def test_bundled_dejavu_is_used_and_covers_non_latin1_text(monkeypatch):
     text = "Привет Ελλάδα ő ž ŝ"
     assert fonts.count_unsupported(text) == 0
     assert fonts.clean(text) == text
+
+
+def test_missing_summary_names_the_unsupported_characters():
+    fonts = pdf_log._Fonts()
+    assert fonts.count_unsupported("a \U0010fffd b \U0010fffd") == 2
+    assert "U+10FFFD" in fonts.missing_summary()
+
+
+def test_cjk_falls_back_to_unifont_with_double_width_wrapping(monkeypatch):
+    monkeypatch.setattr(pdf_log, "_FONT_DIRS", pdf_log._FONT_DIRS[:1])
+    fonts = pdf_log._Fonts()
+    text = "recovered '\uc694\ud55c\ubcf5\uc74c \u4e2d\u6587 \u3072\u3089\u304c\u306a \U00020000'"
+    assert fonts.count_unsupported(text) == 0
+    assert fonts.cells("\uc694") == 2 and fonts.cells("a") == 1
+    long = "x " + "\ud55c" * (fonts.cols)
+    parts = pdf_log._wrap_cells(long, fonts)
+    assert len(parts) >= 2
+    assert all(fonts.line_cells(p) <= fonts.cols for p in parts)
+    assert "".join(parts).replace(" ", "").replace("x", "") == "\ud55c" * fonts.cols
+
+
+def test_pdf_embeds_unifont_for_cjk_and_has_no_missing_note(tmp_path):
+    log = tmp_path / "t_log_20260101T000000Z.log"
+    log.write_text("Run\n\n=880 $a: recovered '\ub9c8\uac00\ubcf5\uc74c \u4e2d\u6587'\n",
+                   encoding="utf-8")
+    out, _ = pdf_log.write_pdf_log(str(log))
+    data = open(out, "rb").read()
+    assert b"Unifont" in data or b"MRPdf-fb0" in data or b"/BaseFont" in data
+    assert b"not available in the PDF" not in data
