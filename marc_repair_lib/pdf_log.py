@@ -34,6 +34,9 @@ from typing import Iterator
 #: built-in Courier/Helvetica, which only cover Latin-1 -- anything else
 #: becomes "?" (and the run summary says how many).
 _FONT_DIRS = (
+    # Bundled copy (marc_repair_lib/fonts, shipped by install.sh) comes first,
+    # so the PDF never depends on what is installed on the host.
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts"),
     "/usr/share/fonts/truetype/dejavu",
     "/usr/share/fonts/dejavu",
     "/usr/share/fonts/dejavu-sans-mono-fonts",

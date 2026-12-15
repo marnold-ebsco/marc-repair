@@ -351,10 +351,11 @@ so the two always agree; the `.log` stays the source of truth. A 700,000-record
 run's ~30,000-line log takes about 2-3 seconds and ~600 pages. Needs
 `reportlab` (in `requirements.txt`); if it's missing, or the PDF fails for
 any reason, the run still succeeds and prints a warning. Text the PDF font
-can't draw (anything outside the DejaVu/Latin-1 range) shows as `?`, with a
-count on the first page. Install DejaVu fonts on the host for the widest
-coverage (`fonts-dejavu-core` on Ubuntu, `dejavu-sans-mono-fonts` on Amazon
-Linux/RHEL); otherwise it falls back to Courier/Helvetica.
+can't draw (anything outside DejaVu's coverage, e.g. CJK, Arabic) shows as
+`?`, with a count on the first page. DejaVu fonts are bundled in
+`marc_repair_lib/fonts/` (shipped by `install.sh`) and embedded in the PDF, so
+nothing needs installing on the host; host-installed DejaVu is only a
+fallback, then Courier/Helvetica.
 
 Two detect-only checks don't even run by default, since they're pure
 overhead with no fix attached unless you're actually looking for their

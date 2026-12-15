@@ -171,3 +171,12 @@ def test_identifier_count_line_is_a_section_count():
     """duplicate_identifier's "N identifier(s) on M record(s)" line must be read
     as the section count (so the ToC shows it), not as body text."""
     assert pdf_log._COUNT_RE.match("2 identifier(s) on 5 record(s)")
+
+
+def test_bundled_dejavu_is_used_and_covers_non_latin1_text(monkeypatch):
+    monkeypatch.setattr(pdf_log, "_FONT_DIRS", pdf_log._FONT_DIRS[:1])
+    fonts = pdf_log._Fonts()
+    assert fonts.supported is not None
+    text = "Привет Ελλάδα ő ž ŝ"
+    assert fonts.count_unsupported(text) == 0
+    assert fonts.clean(text) == text

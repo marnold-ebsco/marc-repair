@@ -8,6 +8,24 @@ current state and open items.
 
 ## Current state
 
+### OPEN -- Sirsi 002 copy: is it needed at all, and does the log entry mislead? (2026-12-11, needs real-data testing)
+
+Found while reading a recent log: `added_002_from_001` reported `48,221 record(s)` and `0 record(s) actually changed`.
+Meaning: 48,221 = every record with a non-empty 001 (each got a 002, replacing any old one); 0 = none had a
+letter stripped or a *different* old 002 replaced, i.e. every 002 equals its 001. The entry's text ("there were
+Sierra-like 001s which necessitated switching to the 002 ... use `ilsFlavour: custom` / `customBibIdField: 002`")
+is therefore wrong for that file, and it read as if 48K records changed.
+- **Unexplained:** that file's `transform_bibs` task has `"ilsFlavour": "tag001"` (NOT `custom`), and the load
+  worked anyway. So either the 002 was not needed, or `tag001` copes in that case. Needs more testing before we
+  decide anything: does `tag001` really drop the last digit of a b/c/i/o/v + 8-digit 001, and does a file that
+  actually contains such 001s load correctly with `tag001` and no 002?
+- **Tried and reverted (uncommitted, same day):** suppress the section when `Sirsi002Tally.changed` is empty
+  (`if sirsi_002 is not None and sirsi_002.changed:` in cli.py, plus a test). The user wants to test first.
+- **Options once tested:** (a) keep as is; (b) only add the 002 / log the section when at least one 001 matches
+  `^[bciov]\d{8}$`; (c) reword the entry so it says how many records got a letter stripped and only then gives
+  the `custom`/`002` instruction; (d) drop the feature. Related OPEN above in the 2026-11-24 entry: the six
+  records the user expected vs. every `o`+8-digit 001 being changed.
+
 ### DONE -- "CHECKS PERFORMED WITH NO FINDINGS" block now opt-in (2026-12-09, committed to `main`)
 
 The closing block was on by default (`--log-clean-checks`, `default=True`); the user found it too

@@ -315,6 +315,17 @@ def test_install_sh_ships_every_data_file_the_code_loads():
         assert f'"{name}"' in text, f"install.sh FILES is missing {name}"
 
 
+def test_install_sh_ships_the_bundled_pdf_fonts():
+    from marc_repair_lib import pdf_log
+    with open(os.path.join(ROOT, "install.sh"), encoding="utf-8") as f:
+        text = f.read()
+    fonts_dir = os.path.join(ROOT, "marc_repair_lib", "fonts")
+    for fname in pdf_log._FONT_FILES.values():
+        assert os.path.exists(os.path.join(fonts_dir, fname)), fname
+        assert f'"marc_repair_lib/fonts/{fname}"' in text, f"install.sh FILES is missing {fname}"
+    assert pdf_log._FONT_DIRS[0] == fonts_dir
+
+
 # --- marc_repair_profile.py -------------------------------------------------
 
 def test_save_stores_only_non_defaults(tmp_path, capsys):
