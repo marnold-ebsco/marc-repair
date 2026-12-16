@@ -296,9 +296,9 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "record -- all but one copy removed.",
     "field_removed_because_missing_a": "A heading field other than a 7xx (or a holdings caption "
     "field) lacked a "
-    "non-empty, non-punctuation-only $a -- the whole field removed. (A 700, 710 or 711 is "
+    "non-empty, non-punctuation-only $a -- the whole field removed. (A 700, 710, 711 or 720 is "
     "logged as removed_7xx_missing_a.)",
-    "removed_7xx_missing_a": "A 7xx added-entry field (700, 710, 711) lacked a non-empty, non-"
+    "removed_7xx_missing_a": "A 7xx added-entry field (700, 710, 711, 720) lacked a non-empty, non-"
     "punctuation-only $a -- the whole field removed.",
     "removed_010_whitespace_a": "A 010 (LCCN) field's $a was present but made up entirely of "
     "whitespace (e.g. a single space). Only the $a subfield is removed. Any $b or $z is "

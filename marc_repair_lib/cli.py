@@ -171,8 +171,8 @@ from .report import (
 _DROPPED_RE = re.compile(r"\bdropped\b")
 
 
-#: 700/710/711 with no $a fail FOLIO import; 730 and 1xx/6xx load.
-_FAILING_7XX = ("removed =700", "removed =710", "removed =711")
+#: 700/710/711/720 with no $a fail FOLIO import; 730/740/75x and 1xx/6xx load.
+_FAILING_7XX = ("removed =700", "removed =710", "removed =711", "removed =720")
 
 
 def _missing_a_category(detail: str) -> str:

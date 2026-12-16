@@ -1613,6 +1613,7 @@ class TestLoadabilitySplitCategories:
     def test_730_missing_a_is_not_the_failing_7xx_category(self):
         from marc_repair_lib import cli
         assert cli._missing_a_category("removed =711  2 $e") == "removed_7xx_missing_a"
+        assert cli._missing_a_category("removed =720  1 $e") == "removed_7xx_missing_a"
         assert cli._missing_a_category("removed =730  0 $x") == "field_removed_because_missing_a"
 
     def test_only_confirmed_failures_are_labelled_unloadable(self):

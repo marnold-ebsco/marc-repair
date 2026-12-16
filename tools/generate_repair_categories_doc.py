@@ -414,7 +414,7 @@ BIB_ROWS = [
         "logged content is cut to its first 40 characters",
     ),
     CategoryRow(
-        "Missing-required-$a removal for a 7xx added entry (700/710/711) -- "
+        "Missing-required-$a removal for a 7xx added entry (700/710/711/720) -- "
         "logged separately because FOLIO rejects the record over it "
         "(**unloadable without remediation**); a 1xx, 6xx or 730 with no $a loads",
         "Removed field", "Yes (`--no-strip-missing-required-a`)",

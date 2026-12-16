@@ -18,9 +18,14 @@ defect keeps the record from loading in FOLIO Data Import as delivered. Set: `_C
 aborts the whole batch).
 
 **Failed to load:** no 245 field, no 008, non-numeric tag, whitespace `$a` in 010/019/020/022/024/028/074,
-700/710/711 with no `$a`. **Loaded fine:** 245 without `$a` (`$b` only, whitespace, ".", `$c` only), short 008,
-010 `$z`-only / `$a`-only / `$a`+`$z`, 035 whitespace `$a`, no `$a` in 100/110/600/611/650/651/730,
-duplicate 100/245/008 (second 34-record load, 2026-12-16).
+700/710/711/720 with no `$a`. **Loaded fine:** 245 without `$a` (`$b` only, whitespace, ".", `$c` only), short 008,
+010 `$z`-only / `$a`-only / `$a`+`$z`, 035 whitespace `$a`, no `$a` in every other standard 1xx/6xx/7xx/8xx tag (incl. 730/740/75x), duplicate 100/245/008,
+`$z`-only 020/022/024/035/074 and `$b`-only 028, 880 no `$6`, 856 no `$u`, empty `$a` (650/020/245),
+bad indicator, bad bib level/status, no 001, two 001s, bad 041/008 language (125-record load).
+Not yet loaded: the 135-record version (adds empty/whitespace/"." `$a` with `$d/$e/$t/$x` in 600/650/700/710).
+`720` added to `required_a_tags.txt` (fails with no `$a`; the tool now removes it) and to `_FAILING_7XX`.
+`removed_identifier_whitespace_a` repair leaves `$z`-only fields, which load. `lt-020-ws-a-and-z` raw fails,
+so the repair is needed; the `_REPAIRED` file should be loaded to confirm.
 907 `$a` (Sierra) can't be tested by plain Data Import; `record_identifier_required` stays labelled on the
 user's word.
 

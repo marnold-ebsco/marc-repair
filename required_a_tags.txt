@@ -43,3 +43,6 @@
 700
 710
 711
+# 720 (added entry, uncontrolled name): a live FOLIO import (2026-12-16) rejects the
+# whole record when it has no $a, like 700/710/711. Remove this line to leave it alone.
+720
