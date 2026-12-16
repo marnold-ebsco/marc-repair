@@ -203,8 +203,9 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
             "lt-710-ws-a-e", extra=[F2("710", "2 ", [('a', ' '), ('e', 'publisher')])])),
     ]
     # 7xx with an empty $a plus exactly ONE other subfield: which ones count as a name?
-    matrix = {"700": ("1 ", "bcdqngfku04"), "710": ("2 ", "bcdng"),
-              "711": ("2 ", "cdnqg")}
+    # every valid subfield of each tag except $a, one at a time
+    matrix = {"700": ("1 ", "bcdeqngfjklmoprstux04"), "710": ("2 ", "bcdefgklmnoprstux04"),
+              "711": ("2 ", "cdefgjklnpqstux04")}
     for tag, (ind, codes) in matrix.items():
         for code in codes:
             rid = f"lt-{tag}-empty-a-plus-{code}"
