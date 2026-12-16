@@ -186,6 +186,10 @@ SWITCHES: tuple[Switch, ...] = (
     _s("remove_duplicate_852_nr_subfields", "remove-duplicate-852-nr-subfields", True,
        "holdings", "holdings_852_duplicate_nr_subfield",
        help="remove repeats of an 852 subfield the MARC spec defines as Not Repeatable"),
+    _s("move_extra_852_c_to_z", "move-extra-852-c-to-z", True, "holdings",
+       "moved_extra_852_c_to_z",
+       help="move every 852 $c after the first to a $z public note (only one $c is read "
+       "as the location)"),
     _s("fix_852_b_suspect_content", "fix-852-b-suspect-content", True, "holdings",
        "holdings_852_b_suspect_content",
        help="replace a purely numeric (or '#'-flattened) 852 $b with a placeholder"),
@@ -258,6 +262,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "holdings-852": (
         "recode_852_b_to_i", "remove_extra_852_b", "remove_duplicate_852_nr_subfields",
         "fix_852_b_suspect_content", "remove_bad_call_number", "remove_empty_852_subfields",
+        "move_extra_852_c_to_z",
     ),
     "holdings-record-splitting": ("split_multiple_852", "split_multiple_004"),
     "detect-only": _CHECKS,

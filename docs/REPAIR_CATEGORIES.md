@@ -166,6 +166,7 @@ infer it from a category's DATA LOSS/POSSIBLE DATA LOSS label alone.
 | 852 (Location) $h (call number) present but empty/punctuation-only | Just the $h subfield removed; rest of the field left as-is | Yes, always | `removed_bad_call_number` | FIXED/REQUIRES ATTENTION | **Yes** | -- (no switch -- always runs and always logged) |
 | 852 (Location) missing $h (call number) entirely | Flagged only, field left completely untouched -- nothing to remove | detect-only | `missing_call_number` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- |
 | 852 $a/$b/$c all missing/empty/punctuation-only (no usable location in any of the three -- which one a given source system actually uses varies: Alma/Sierra primarily $b, Koha/FOLIO/Symphony primarily $c, OCLC WMS only $c) | Placeholder ("Migration") inserted/replaced in $b specifically -- the one subfield most systems treat as location-bearing | Yes, always | `added_missing_852_location` | NEEDS REVIEW | **Yes** | -- (no switch -- always runs and always logged); no-op if $a, $b, or $c already has usable content |
+| 852 (Location) with more than one non-empty $c (Shelving location) -- $c is Repeatable per the MARC 21 spec, but only the first is read as the location | Each $c after the first moved to a $z (Public note) at the end of the 852, nothing discarded | **Yes** (`--no-move-extra-852-c-to-z` to disable) | `moved_extra_852_c_to_z` | NEEDS REVIEW | **Yes** | `--no-move-extra-852-c-to-z` |
 | 852 $c placeholder ("Migration") added | Added subfield | **Yes** (`--no-fix-missing-852c` to disable) | `added_missing_852c` | NEEDS REVIEW | **Yes** | `--no-fix-missing-852c` |
 | 852 subfield present but with no data at all (e.g. a bare $2), other than $h -- already handled specifically above | Subfield removed; rest of the field left as-is | Yes, always | `removed_empty_852_subfield` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
 | Invalid (non-numeric) tag -> 9XX rename | Renamed field tag | Yes, always | `invalid_tag` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
@@ -264,6 +265,7 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 | `--recode-852-b-to-i` | holdings | on | `recode_852_b_to_i` | `recoded_852_b_to_i` |  |
 | `--remove-extra-852-b` | holdings | on | `remove_extra_852_b` | `removed_extra_852_b` |  |
 | `--remove-duplicate-852-nr-subfields` | holdings | on | `remove_duplicate_852_nr_subfields` | `holdings_852_duplicate_nr_subfield` |  |
+| `--move-extra-852-c-to-z` | holdings | on | `move_extra_852_c_to_z` | `moved_extra_852_c_to_z` |  |
 | `--fix-852-b-suspect-content` | holdings | on | `fix_852_b_suspect_content` | `holdings_852_b_suspect_content` |  |
 | `--remove-bad-call-number` | holdings | on | `remove_bad_call_number` | `removed_bad_call_number` |  |
 | `--check-missing-call-number` | holdings | on | `check_missing_call_number` | `missing_call_number` |  |
@@ -291,6 +293,6 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 | `--group-placeholders` | `--add-default-245`, `--add-default-008`, `--add-missing-852-location`, `--add-missing-852c` |
 | `--group-heading-cleanup` | `--recode-title-only-7xx`, `--recode-6xx-b-to-a`, `--recode-miscoded-subfields`, `--remove-fields-missing-required-a`, `--remove-880-missing-6` |
 | `--group-oversized` | `--collapse-oversized-field-escapes`, `--truncate-oversized-field`, `--trim-oversized-record` |
-| `--group-holdings-852` | `--recode-852-b-to-i`, `--remove-extra-852-b`, `--remove-duplicate-852-nr-subfields`, `--fix-852-b-suspect-content`, `--remove-bad-call-number`, `--remove-empty-852-subfields` |
+| `--group-holdings-852` | `--recode-852-b-to-i`, `--remove-extra-852-b`, `--remove-duplicate-852-nr-subfields`, `--fix-852-b-suspect-content`, `--remove-bad-call-number`, `--remove-empty-852-subfields`, `--move-extra-852-c-to-z` |
 | `--group-holdings-record-splitting` | `--split-multiple-852`, `--split-multiple-004` |
 | `--group-detect-only` | `--check-duplicate-identifiers`, `--check-008-language`, `--check-041-area-code`, `--check-041-language`, `--check-isbn-issn-checksum`, `--check-dangling-880-links`, `--check-non-standard-fields`, `--check-unmapped-fields`, `--check-suspect-marc8-escape`, `--check-deleted-records`, `--check-doubled-proxy-url`, `--check-suspect-hex-encoded-marc8`, `--check-invalid-indicator-values`, `--check-missing-call-number`, `--check-853-missing-8`, `--check-holdings-escape-sequences`, `--check-holdings-missing-004` |

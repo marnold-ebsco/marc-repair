@@ -153,6 +153,7 @@ _NEEDS_REVIEW = {
     "recovered_miscoded_subfield",
     "added_missing_852_location",
     "added_missing_852c",
+    "moved_extra_852_c_to_z",
     "invalid_bibliographic_level",
     "reattached_orphaned_field",
     "fixed_misaligned_008",
@@ -423,6 +424,9 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "32-byte one for a holdings record; with --add-008-date-from-773, a bib record's date is "
     "taken from its 773 $d when that gives exactly one year).",
     "added_default_245": 'Record had no 245 -- a placeholder ($a "No title") was inserted.',
+    "moved_extra_852_c_to_z": "852 (Location) had more than one $c (Shelving location) -- only the first "
+    "is read as the location, so each later $c was moved to a $z (Public note) rather than "
+    "lost. The tool is guessing it is a note; check each (listed per record).",
     "added_missing_852c": "852 (Location) had no $c (Shelving location) -- a placeholder was inserted "
     "(disable with --no-fix-missing-852c) -- only fills a gap that was already "
     "empty; never overwrites an existing $c. Only runs for a record identified "
@@ -634,6 +638,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "added_default_008": "NO DATA LOSS",
     "added_default_245": "NO DATA LOSS",
     "added_missing_852c": "NO DATA LOSS",
+    "moved_extra_852_c_to_z": "NO DATA LOSS",
     "normalized_subfield_9_to_0": "NO DATA LOSS",
     "normalized_smart_characters": "NO DATA LOSS",
     "transcoded_marc8": "NO DATA LOSS",
@@ -757,6 +762,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "invalid_bibliographic_level",
     "invalid_indicator_value",
     "added_missing_852c",
+    "moved_extra_852_c_to_z",
 }
 
 
@@ -816,6 +822,7 @@ _852_CATEGORY_ORDER: dict[str, tuple[int, str]] = {
     "recoded_852_b_to_i": (1, "b"),
     "removed_extra_852_b": (1, "b"),
     "added_missing_852c": (1, "c"),
+    "moved_extra_852_c_to_z": (1, "c"),
     "removed_bad_call_number": (1, "h"),
     "missing_call_number": (1, "h"),
 }

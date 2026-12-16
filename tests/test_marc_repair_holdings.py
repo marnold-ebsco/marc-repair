@@ -1355,6 +1355,39 @@ class TestRepairHoldingsRecords:
         assert ("h", "A2 1983") not in f852.subfields
         assert sum(1 for code, _ in f852.subfields if code == "h") == 1
 
+    def test_extra_852_c_moved_to_z_and_flagged_needs_review(self, tmp_path):
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+            m.Field_("852", "  ", [
+                ("a", "PBU"), ("b", "PBUB"), ("c", "Journal Collection"),
+                ("c", "Shelved as: Dun's Review"),
+            ]),
+        ]
+        result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "=== NEEDS REVIEW: moved_extra_852_c_to_z ===" in content
+        assert _detail_line_marker("moved_extra_852_c_to_z").search(content)
+        parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
+        f852 = next(f for f in parsed.fields if f.tag == "852")
+        assert [d for c, d in f852.subfields if c == "c"] == ["Journal Collection"]
+        assert ("z", "Shelved as: Dun's Review") in f852.subfields
+
+    def test_extra_852_c_untouched_when_switch_off(self, tmp_path):
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+            m.Field_("852", "  ", [("b", "PBUB"), ("c", "One"), ("c", "Two")]),
+        ]
+        result, out, log = self._run(
+            tmp_path, [self._holdings_record(fields=fields)],
+            switches={"move_extra_852_c_to_z": False},
+        )
+        parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
+        f852 = next(f for f in parsed.fields if f.tag == "852")
+        assert [d for c, d in f852.subfields if c == "c"] == ["One", "Two"]
+        assert not any(c == "z" for c, _ in f852.subfields)
+
     def test_duplicate_t_removed_and_flagged_fixed(self, tmp_path):
         # A second non-repeatable code besides $h, to confirm the check
         # isn't hardcoded to $h specifically.

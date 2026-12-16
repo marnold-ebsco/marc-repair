@@ -141,6 +141,7 @@ from .patching import (
     remap_999_to_945,
     split_holdings_multiple_004,
     split_holdings_multiple_852,
+    move_extra_852_c_to_z,
     strip_852_duplicate_non_repeatable_subfields,
     strip_duplicate_non_repeatable_fields,
     strip_empty_852_subfields,
@@ -473,6 +474,7 @@ _HOLDINGS_ALWAYS_ACTIVE_CATEGORIES = {
     "holdings_missing_004",
     "holdings_multiple_004",
     "holdings_852_duplicate_nr_subfield",
+    "moved_extra_852_c_to_z",
     "holdings_852_b_suspect_content",
     "holdings_853_missing_8",
     "holdings_856_missing_u",
@@ -938,6 +940,9 @@ def repair_holdings_records(
             if on("remove_duplicate_852_nr_subfields"):
                 for detail in strip_852_duplicate_non_repeatable_subfields(parsed):
                     log("holdings_852_duplicate_nr_subfield", True, i, rec_id, detail)
+            if on("move_extra_852_c_to_z"):
+                for detail in move_extra_852_c_to_z(parsed):
+                    log("moved_extra_852_c_to_z", True, i, rec_id, detail)
             if on("fix_852_b_suspect_content"):
                 for detail in fix_852_b_suspect_content(parsed, allow_single_digit_852b):
                     log("holdings_852_b_suspect_content", True, i, rec_id, detail)

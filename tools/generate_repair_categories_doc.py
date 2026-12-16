@@ -958,6 +958,14 @@ HOLDINGS_ROWS = [
         "$b, or $c already has usable content",
     ),
     CategoryRow(
+        "852 (Location) with more than one non-empty $c (Shelving location) -- $c is "
+        "Repeatable per the MARC 21 spec, but only the first is read as the location",
+        "Each $c after the first moved to a $z (Public note) at the end of the 852, "
+        "nothing discarded", "**Yes** (`--no-move-extra-852-c-to-z` to disable)",
+        "`moved_extra_852_c_to_z`", "NEEDS REVIEW", "**Yes**",
+        "`--no-move-extra-852-c-to-z`",
+    ),
+    CategoryRow(
         '852 $c placeholder ("Migration") added', "Added subfield",
         "**Yes** (`--no-fix-missing-852c` to disable)", "`added_missing_852c`",
         "NEEDS REVIEW", "**Yes**",

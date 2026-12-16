@@ -881,6 +881,38 @@ def strip_852_duplicate_non_repeatable_subfields(parsed: ParsedRecord) -> list[s
     return details
 
 
+def move_extra_852_c_to_z(parsed: ParsedRecord) -> list[str]:
+    """Move every 852 (Location) $c (Shelving location) after the first to
+    a $z (Public note), appended at the end of that 852 in their original
+    order. $c is Repeatable in the MARC 21 spec, but a downstream system
+    (FOLIO) reads only one $c as the location and silently drops the rest;
+    a second $c is in practice a note ("Shelved as: ..."), so $z keeps the
+    text instead of losing it. Empty $c's are left alone (see
+    `strip_empty_852_subfields`). Nothing is discarded, but the tool is
+    guessing that the extra $c is a note, so it is logged under NEEDS REVIEW
+    (category "moved_extra_852_c_to_z"), listed in full.
+    """
+    details = []
+    for f in parsed.fields:
+        if f.tag != "852" or f.is_control():
+            continue
+        c_positions = [n for n, (code, data) in enumerate(f.subfields)
+                       if code == "c" and data.strip()]
+        if len(c_positions) < 2:
+            continue
+        body = "".join(f"${c}{d}" for c, d in f.subfields)
+        extras = set(c_positions[1:])
+        moved = [data for n, (code, data) in enumerate(f.subfields) if n in extras]
+        f.subfields = [sf for n, sf in enumerate(f.subfields) if n not in extras]
+        f.subfields += [("z", data) for data in moved]
+        moved_str = ", ".join(f"$c{d}" for d in moved)
+        details.append(
+            f"moved extra 852 {moved_str} to $z (only the first $c is a shelving "
+            f"location) in ={f.tag}  {f.indicators}{body}"
+        )
+    return details
+
+
 #: Matches an 852 $b (Sublocation) that's nothing but digits -- a real
 #: location code in production data is always a textual department/
 #: collection abbreviation (see `_852_CUTTER_OR_CLASS_PATTERN`'s own

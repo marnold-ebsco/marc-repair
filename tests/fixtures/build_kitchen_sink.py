@@ -1142,6 +1142,16 @@ def build_holdings_records() -> list[bytes]:
         ]),
     ]))
 
+    # moved_extra_852_c_to_z: a second $c -- only the first is read as the
+    # location, so the later one is moved to $z (public note) instead of lost.
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ks-hol-cmove"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("852", "  ", [
+            ("b", "PBUB"), ("c", "Journal Collection"), ("c", "Shelved as: Dun's Review"),
+        ]),
+    ]))
+
     # holdings_missing_004: no 004 field at all -- can't be safely
     # invented (no way to know the linked bib record).
     records.append(_record(_HOLDINGS_LEADER, [
