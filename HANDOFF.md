@@ -8,6 +8,20 @@ current state and open items.
 
 ## Current state
 
+### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)
+
+Found via a Bucknell holdings record (001 3297290) with two 852 `$c`: `$cJournal Collection$cShelved as: Dun's Review`.
+FOLIO's transform used only the first `$c` (location "Journal Collection"); the second was dropped silently.
+`$c` is Repeatable in MARC, so `remove-duplicate-852-nr-subfields` correctly ignored it.
+- New `move_extra_852_c_to_z` (patching.py): each non-empty `$c` after the first is moved to the end of the
+  852 as `$z` (public note), in order; empty `$c` left to `remove-empty-852-subfields`.
+- Category `moved_extra_852_c_to_z`, **NEEDS REVIEW** (nothing lost, but the tool guesses the extra `$c` is a
+  note; listed in full). Switch `--move-extra-852-c-to-z` / `--no-...`, default on, group `holdings-852`.
+  Registry, report.py (description, loss label, 852 ordering, always-full), docs generator row,
+  kitchen-sink record and two tests (on/off) added. 1088 pass, 7 skipped, flake8 clean.
+- **OPEN:** confirm the FOLIO holdings mapping carries 852 `$z` to a holdings note; otherwise the text is
+  still dropped downstream. Not yet run on the real `working/bucknell_marc.mrc`.
+
 ### OPEN -- Sirsi 002 copy: is it needed at all, and does the log entry mislead? (2026-12-11, needs real-data testing)
 
 Found while reading a recent log: `added_002_from_001` reported `48,221 record(s)` and `0 record(s) actually changed`.
