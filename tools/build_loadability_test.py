@@ -16,6 +16,7 @@ Run: .venv/bin/python tools/build_loadability_test.py
 
 from __future__ import annotations
 
+import itertools
 import os
 import sys
 
@@ -249,6 +250,17 @@ def build_part2() -> list[tuple[str, str, bytes]]:
         rid = f"lt2-{tag}-no-a"
         cases.append((rid, f"{tag} with no $a (only $8)", _rec(
             rid, extra=[F(tag, "  ", [("8", "1.1")])])))
+    # subfields that FAIL alone (empty $a plus just that one): do any pairs, or all of
+    # them together, load?
+    fail_alone = {"700": ("1 ", "emorsx04"), "710": ("2 ", "emorsx04"),
+                  "711": ("2 ", "ejqsx04")}
+    for tag, (ind, codes) in fail_alone.items():
+        groups = list(itertools.combinations(codes, 2)) + [tuple(codes)]
+        for grp in groups:
+            rid = f"lt2-{tag}-empty-a-combo-{''.join(grp)}"
+            subs = [("a", "")] + [(c, "Test") for c in grp]
+            cases.append((rid, f"{tag} empty $a plus ${' $'.join(grp)} (each fails alone)",
+                          _rec(rid, extra=[F(tag, ind, subs)])))
     return cases
 
 
