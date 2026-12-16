@@ -1626,3 +1626,48 @@ class TestLoadabilitySplitCategories:
                       "removed_non_repeatable_duplicate", "moved_duplicate_to_added_entry",
                       "field_removed_because_missing_a", "removed_035_whitespace_a"):
             assert loads not in u
+
+
+class TestFlagOnlyMissingA:
+    def test_1xx_6xx_flagged_not_removed_but_7xx_removed(self):
+        parsed = m.ParsedRecord(
+            leader="0" * 24, entries=[],
+            fields=[m.Field_("245", "00", [("a", "T")]),
+                    m.Field_("600", "10", [("d", "1900-")]),
+                    m.Field_("700", "1 ", [("e", "author")])],
+        )
+        tags = {"600", "700"}
+        flagged = m.flag_missing_required_a(parsed, tags - m.REMOVE_IF_MISSING_A_TAGS)
+        removed = m.strip_missing_required_a(parsed, tags & m.REMOVE_IF_MISSING_A_TAGS)
+        assert len(flagged) == 1 and flagged[0].startswith("==600")
+        assert len(removed) == 1 and removed[0].startswith("removed =700")
+        assert [f.tag for f in parsed.fields] == ["245", "600"]
+
+    def test_field_with_real_a_is_not_flagged(self):
+        parsed = m.ParsedRecord(
+            leader="0" * 24, entries=[],
+            fields=[m.Field_("650", " 0", [("a", "Topic")])],
+        )
+        assert m.flag_missing_required_a(parsed, {"650"}) == []
+
+
+class TestSevenXXNameSubfields:
+    @staticmethod
+    def _rec(*fields):
+        return m.ParsedRecord(leader="0" * 24, entries=[], fields=list(fields))
+
+    def test_700_with_name_subfield_is_kept_and_flagged(self):
+        r = self._rec(m.Field_("700", "1 ", [("a", " "), ("d", "1900-"), ("e", "author")]))
+        assert m.strip_missing_required_a(r, {"700"}, keep_with_name_text=True) == []
+        assert len(m.flag_missing_required_a(r, {"700"})) == 1
+        assert [f.tag for f in r.fields] == ["700"]
+
+    def test_700_710_711_with_only_relator_or_id_subfields_removed(self):
+        for tag, code in (("700", "e"), ("700", "4"), ("700", "0"), ("710", "e"), ("711", "q")):
+            r = self._rec(m.Field_(tag, "2 ", [("a", ""), (code, "x1")]))
+            out = m.strip_missing_required_a(r, {tag}, keep_with_name_text=True)
+            assert len(out) == 1 and r.fields == [], (tag, code)
+
+    def test_720_always_removed_without_a(self):
+        r = self._rec(m.Field_("720", "  ", [("e", "author")]))
+        assert len(m.strip_missing_required_a(r, {"720"}, keep_with_name_text=True)) == 1

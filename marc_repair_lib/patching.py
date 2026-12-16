@@ -2971,6 +2971,7 @@ def strip_missing_required_a(
     parsed: ParsedRecord,
     required_a_tags: set[str],
     valid_codes: frozenset[str] = frozenset({"a"}),
+    keep_with_name_text: bool = False,
 ) -> list[str]:
     """Remove data fields whose tag is in `required_a_tags` (see
     required_a_tags.txt) but that lack a non-empty, non-punctuation-only $a
@@ -3011,6 +3012,9 @@ def strip_missing_required_a(
         ):
             kept.append(f)
             continue
+        if keep_with_name_text and _has_name_text(f):
+            kept.append(f)      # no usable $a, but FOLIO still gets a name: loads
+            continue
         if any(data for code, data in f.subfields):
             body = "".join(f"${code}{data}" for code, data in f.subfields)
             body = _log_preview(body)
@@ -3025,6 +3029,49 @@ def strip_missing_required_a(
             )
         # else: field was entirely empty -- drop it without logging
     parsed.fields = kept
+    return details
+
+
+#: The only required-$a tags whose field is REMOVED when $a is missing: a live
+#: FOLIO import (2026-12-16) rejects the whole record over these. Every other
+#: tag in required_a_tags.txt (1xx, 6xx, ...) loads without $a, so it is only
+#: flagged -- see `flag_missing_required_a`.
+REMOVE_IF_MISSING_A_TAGS = frozenset({"700", "710", "711", "720"})
+
+
+#: Subfields that, with no usable $a, still give FOLIO name text for the contributor,
+#: so the field loads (live import 2026-12-16, one subfield at a time). A 700/710/711
+#: whose only other subfields are $e (relator), $0, $4, or a 711 $q, fails. 720 has none.
+NAME_SUBFIELDS = {
+    "700": frozenset("bcdqngfkut"),
+    "710": frozenset("bcdng"),
+    "711": frozenset("cdng"),
+    "720": frozenset(),
+}
+
+
+def _has_name_text(f: Field_) -> bool:
+    codes = NAME_SUBFIELDS.get(f.tag, frozenset())
+    return any(
+        code in codes and data and not _is_punctuation_only(data)
+        for code, data in f.subfields
+    )
+
+
+def flag_missing_required_a(parsed: ParsedRecord, tags: set[str]) -> list[str]:
+    """Detect-only counterpart of `strip_missing_required_a`: report each data
+    field in `tags` that lacks a non-empty, non-punctuation-only $a but keep it
+    (category "missing_required_a_flagged"). A field with no data at all is
+    skipped; `strip_empty_fields` deals with those."""
+    details = []
+    for f in parsed.fields:
+        if f.is_control() or f.tag not in tags or _has_real_a(f):
+            continue
+        if not any(data for _code, data in f.subfields):
+            continue
+        body = _log_preview("".join(f"${code}{data}" for code, data in f.subfields))
+        details.append(
+            f"=={f.tag}  {f.indicators}{body}\t(no usable $a; field kept -- FOLIO loads it)")
     return details
 
 

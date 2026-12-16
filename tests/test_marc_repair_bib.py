@@ -6262,11 +6262,11 @@ class TestRecodePipeline:
             "--no-recode-title-only-7xx", "--no-recode-6xx-b-to-a",
         )
         assert "=== FIXED/REQUIRES ATTENTION: recoded_" not in content
-        # the 650 and the 700 now log under separate categories (700 fails FOLIO import)
-        assert self._count(content, "field_removed_because_missing_a") == 1
-        assert self._count(content, "removed_7xx_missing_a") == 1
+        # nothing is removed any more: the 650 loads, and the 700 still has name
+        # subfields ($t, $f) so it loads too -- both are only flagged
+        assert self._count(content, "missing_required_a_flagged") == 2
         tags = [f.tag for f in out.fields]
-        assert "730" not in tags and "700" not in tags and "650" not in tags
+        assert "730" not in tags and "700" in tags and "650" in tags
 
 
 class TestMoveDuplicate100To700:

@@ -133,6 +133,7 @@ _FLAGGED_NOT_CHANGED = {
     "invalid_008_language_code",
     "doubled_proxy_url",
     "invalid_indicator_value",
+    "missing_required_a_flagged",
     "suspect_marc8_escape",
     "suspect_hex_encoded_marc8",
     "transcode_marc8_failed",
@@ -294,12 +295,16 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "merged_duplicate_040_dropped_data instead.",
     "removed_non_repeatable_duplicate": "A non-repeatable field (e.g. 001/005/008) appeared more than once on one "
     "record -- all but one copy removed.",
-    "field_removed_because_missing_a": "A heading field other than a 7xx (or a holdings caption "
-    "field) lacked a "
-    "non-empty, non-punctuation-only $a -- the whole field removed. (A 700, 710, 711 or 720 is "
-    "logged as removed_7xx_missing_a.)",
-    "removed_7xx_missing_a": "A 7xx added-entry field (700, 710, 711, 720) lacked a non-empty, non-"
-    "punctuation-only $a -- the whole field removed.",
+    "field_removed_because_missing_a": "A holdings heading or caption field lacked a non-empty, "
+    "non-punctuation-only $a -- the whole field removed. (Bib 1xx/6xx are only flagged, see "
+    "missing_required_a_flagged; a bib 700/710/711/720 is logged as removed_7xx_missing_a.)",
+    "missing_required_a_flagged": "A heading field (1xx, 6xx, a 700/710/711 with another "
+    "name subfield, or any other tag in required_a_tags.txt) lacked a non-empty, "
+    "non-punctuation-only $a. "
+    "FOLIO loads such a record as delivered, so the field is left in place; check the heading.",
+    "removed_7xx_missing_a": "A 700, 710, 711 or 720 lacked a usable $a AND had no other "
+    "name-bearing subfield (only $e, $0, $4, etc.) -- the whole field removed. One that still "
+    "has a name subfield (e.g. $d) loads, so it is only flagged (missing_required_a_flagged).",
     "removed_010_whitespace_a": "A 010 (LCCN) field's $a was present but made up entirely of "
     "whitespace (e.g. a single space). Only the $a subfield is removed. Any $b or $z is "
     "retained.",
@@ -648,6 +653,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "removed_non_repeatable_duplicate": "POSSIBLE DATA LOSS",
     "field_removed_because_missing_a": "POSSIBLE DATA LOSS",
     "removed_7xx_missing_a": "POSSIBLE DATA LOSS",
+    "missing_required_a_flagged": "NO DATA LOSS",
     "removed_010_whitespace_a": "NO DATA LOSS",
     "removed_identifier_whitespace_a": "NO DATA LOSS",
     "removed_035_whitespace_a": "NO DATA LOSS",
@@ -807,6 +813,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "unfixed_non_numeric_tag",
     "invalid_bibliographic_level",
     "invalid_indicator_value",
+    "missing_required_a_flagged",
     "added_missing_852c",
     "moved_extra_852_c_to_z",
 }

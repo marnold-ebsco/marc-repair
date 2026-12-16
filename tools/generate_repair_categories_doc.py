@@ -405,7 +405,7 @@ BIB_ROWS = [
         "`--no-remove-whitespace-only-subfields`",
     ),
     CategoryRow(
-        "Missing-required-$a field removal, except 7xx (also treats a punctuation-only "
+        "Missing-required-$a field removal, holdings only (also treats a punctuation-only "
         '$a, e.g. "." or "--", as missing)', "Removed field",
         "Yes (`--no-strip-missing-required-a`)",
         "`field_removed_because_missing_a`", "FIXED/REQUIRES ATTENTION",
@@ -414,9 +414,18 @@ BIB_ROWS = [
         "logged content is cut to its first 40 characters",
     ),
     CategoryRow(
-        "Missing-required-$a removal for a 7xx added entry (700/710/711/720) -- "
-        "logged separately because FOLIO rejects the record over it "
-        "(**unloadable without remediation**); a 1xx, 6xx or 730 with no $a loads",
+        "Bib 1xx/6xx (or any other `required_a_tags.txt` tag, or a 700/710/711 that "
+        "still has a name subfield such as $d) with no usable $a -- FOLIO loads it, "
+        "so it is only flagged",
+        "Flagged, not changed", "Yes (`--no-strip-missing-required-a`)",
+        "`missing_required_a_flagged`", "FLAGGED, NOT CHANGED", "**Yes**",
+        "`--no-strip-missing-required-a`; `--required-a-tags-file`",
+    ),
+    CategoryRow(
+        "Missing-required-$a removal for a 700/710/711/720 with no other name subfield "
+        "(only $e/$0/$4, or a 711 $q) -- logged separately because FOLIO rejects the "
+        "record over it (**unloadable without remediation**); a 1xx, 6xx or 730 with "
+        "no $a, or a 7xx with $b/$c/$d/$n/$g etc., loads",
         "Removed field", "Yes (`--no-strip-missing-required-a`)",
         "`removed_7xx_missing_a`", "FIXED/REQUIRES ATTENTION", "**Yes**",
         "`--no-strip-missing-required-a`; `--required-a-tags-file`",
