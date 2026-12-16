@@ -49,8 +49,9 @@ is now holdings-only (label unverified there). Fully tested.
 likewise, and every standard 010-599 tag (except the already-swept ones) with no `$a`. Failed: every pairwise
 combination and the all-together field of the subfields that fail alone in 700/710/711, plus `$h $i $1 $2 $3 $5
 $6 $7 $8` each alone and all together. So the 7xx rule (keep only with a `NAME_SUBFIELDS` subfield) stands, and
-1xx/2xx need no removal or label. Still to load: `folio_loadability_test_REPAIRED.mrc` (current code) to confirm
-the repairs load. Punctuation-only 245 `$a` is still left alone.
+1xx/2xx need no removal or label. `folio_loadability_test_REPAIRED.mrc` (191 records, current code) loaded with NO
+errors (2026-12-16): the repairs make every failing record loadable. Still to load: part 3
+(`folio_loadability_test_part3.mrc`: 1xx/2xx matrices with `$a` absent/whitespace/"." and 7xx with `$a` absent). Punctuation-only 245 `$a` is still left alone.
 010 with only `$z` loads, so no check is needed.
 
 ### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)
