@@ -180,6 +180,26 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
         ("lt-008-bad-lang", "008 language code 'abc' (not a MARC code)", _rec(
             "lt-008-bad-lang", t008=F2(
                 "008", None, None, content=GOOD_008[:35] + "abc" + GOOD_008[38:]))),
+        ("lt-600-empty-a-d", "600 empty $a plus $d", _rec(
+            "lt-600-empty-a-d", extra=[F2("600", "10", [('a', ''), ('d', '1900-1980')])])),
+        ("lt-600-ws-a-d", "600 whitespace $a plus $d", _rec(
+            "lt-600-ws-a-d", extra=[F2("600", "10", [('a', ' '), ('d', '1900-1980')])])),
+        ("lt-650-ws-a-x", "650 whitespace $a plus $x", _rec(
+            "lt-650-ws-a-x", extra=[F2("650", " 0", [('a', ' '), ('x', 'History')])])),
+        ("lt-650-punct-a-x", "650 punctuation-only $a plus $x", _rec(
+            "lt-650-punct-a-x", extra=[F2("650", " 0", [('a', '.'), ('x', 'History')])])),
+        ("lt-700-empty-a-e", "700 empty $a plus $e", _rec(
+            "lt-700-empty-a-e", extra=[F2("700", "1 ", [('a', ''), ('e', 'author')])])),
+        ("lt-700-ws-a-de", "700 whitespace $a plus $d and $e", _rec(
+            "lt-700-ws-a-de", extra=[F2("700", "1 ", [('a', ' '), ('d', '1900-'), ('e', 'author')])])),
+        ("lt-700-empty-a-t", "700 empty $a plus $t (title)", _rec(
+            "lt-700-empty-a-t", extra=[F2("700", "1 ", [('a', ''), ('t', 'A title')])])),
+        ("lt-700-punct-a-e", "700 punctuation-only $a plus $e", _rec(
+            "lt-700-punct-a-e", extra=[F2("700", "1 ", [('a', '.'), ('e', 'author')])])),
+        ("lt-710-empty-a-e", "710 empty $a plus $e", _rec(
+            "lt-710-empty-a-e", extra=[F2("710", "2 ", [('a', ''), ('e', 'publisher')])])),
+        ("lt-710-ws-a-e", "710 whitespace $a plus $e", _rec(
+            "lt-710-ws-a-e", extra=[F2("710", "2 ", [('a', ' '), ('e', 'publisher')])])),
     ]
     cases.extend(more)
     big = m.assemble_marc(m.ParsedRecord(leader=LEADER, entries=[], fields=[
