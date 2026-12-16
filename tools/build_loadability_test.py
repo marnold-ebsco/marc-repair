@@ -221,6 +221,37 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
     return cases, big
 
 
+#: Part 2: 1xx and 2xx matrices, plus every standard 010-599 tag with no $a.
+_MATRIX2 = {
+    "100": ("1 ", "bcdefgjklnpqtu04"), "110": ("2 ", "bcdefgklnptu04"),
+    "111": ("2 ", "cdefgjklnpqtu04"), "130": ("0 ", "dfghklmnoprst0"),
+    "240": ("10", "dfghklmnoprs0"), "242": ("10", "bchnpy"),
+    "245": ("00", "bcfghknps"), "246": ("3 ", "bfghinp"),
+    "210": ("0 ", "b"), "222": (" 0", "b"), "247": ("10", "bfghnpx"),
+}
+_ALREADY_SWEPT = {"010", "019", "020", "022", "024", "028", "035", "074", "245", "880"}
+
+
+def build_part2() -> list[tuple[str, str, bytes]]:
+    F = m.Field_
+    cases: list[tuple[str, str, bytes]] = []
+    for tag, (ind, codes) in _MATRIX2.items():
+        for code in codes:
+            rid = f"lt2-{tag}-empty-a-plus-{code}"
+            fld = F(tag, ind, [("a", ""), (code, "Test")])
+            if tag == "245":
+                cases.append((rid, f"245 empty $a plus only ${code}", _rec(rid, t245=fld)))
+            else:
+                cases.append((rid, f"{tag} empty $a plus only ${code}", _rec(rid, extra=[fld])))
+    for tag in _standard_tags(10, 599):
+        if tag in _ALREADY_SWEPT or tag in _MATRIX2:
+            continue
+        rid = f"lt2-{tag}-no-a"
+        cases.append((rid, f"{tag} with no $a (only $8)", _rec(
+            rid, extra=[F(tag, "  ", [("8", "1.1")])])))
+    return cases
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     cases, big = build()
@@ -234,7 +265,15 @@ def main() -> None:
         for rid, why, _raw in cases:
             fh.write(f"{rid}\t{why}\n")
         fh.write("lt-oversized\tover 99999 bytes (separate file; aborts the whole batch)\n")
-    print(f"wrote {len(cases)} records + 1 oversized to {OUT_DIR}")
+    part2 = build_part2()
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part2.mrc"), "wb") as fh:
+        for _rid, _why, raw in part2:
+            fh.write(raw)
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part2_manifest.txt"), "w") as fh:
+        fh.write("record 001\tdefect\n")
+        for rid, why, _raw in part2:
+            fh.write(f"{rid}\t{why}\n")
+    print(f"wrote {len(cases)} records + 1 oversized + {len(part2)} part-2 records to {OUT_DIR}")
 
 
 if __name__ == "__main__":

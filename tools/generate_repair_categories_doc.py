@@ -423,7 +423,8 @@ BIB_ROWS = [
     ),
     CategoryRow(
         "Missing-required-$a removal for a 700/710/711/720 with no other name subfield "
-        "(only $e/$0/$4, or a 711 $q) -- logged separately because FOLIO rejects the "
+        "(e.g. only $e/$x/$0/$4, or $m/$o/$r/$s; see `NAME_SUBFIELDS`) -- logged "
+        "separately because FOLIO rejects the "
         "record over it (**unloadable without remediation**); a 1xx, 6xx or 730 with "
         "no $a, or a 7xx with $b/$c/$d/$n/$g etc., loads",
         "Removed field", "Yes (`--no-strip-missing-required-a`)",

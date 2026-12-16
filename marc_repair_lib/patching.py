@@ -3040,12 +3040,13 @@ REMOVE_IF_MISSING_A_TAGS = frozenset({"700", "710", "711", "720"})
 
 
 #: Subfields that, with no usable $a, still give FOLIO name text for the contributor,
-#: so the field loads (live import 2026-12-16, one subfield at a time). A 700/710/711
-#: whose only other subfields are $e (relator), $0, $4, or a 711 $q, fails. 720 has none.
+#: so the field loads. Measured by a live FOLIO import on 2026-12-16 with an empty $a
+#: plus ONE other subfield at a time, every valid subfield per tag. Fails with only:
+#: 700/710 e m o r s x 0 4; 711 e j q s x 0 4. 720 has no such subfield.
 NAME_SUBFIELDS = {
-    "700": frozenset("bcdqngfkut"),
-    "710": frozenset("bcdng"),
-    "711": frozenset("cdng"),
+    "700": frozenset("bcdfgjklnpqtu"),
+    "710": frozenset("bcdfgklnptu"),
+    "711": frozenset("cdfgklnptu"),
     "720": frozenset(),
 }
 

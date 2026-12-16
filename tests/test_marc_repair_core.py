@@ -1663,7 +1663,8 @@ class TestSevenXXNameSubfields:
         assert [f.tag for f in r.fields] == ["700"]
 
     def test_700_710_711_with_only_relator_or_id_subfields_removed(self):
-        for tag, code in (("700", "e"), ("700", "4"), ("700", "0"), ("710", "e"), ("711", "q")):
+        for tag, code in (("700", "e"), ("700", "4"), ("700", "0"), ("710", "e"), ("711", "q"),
+                          ("700", "m"), ("710", "x"), ("711", "j"), ("710", "r")):
             r = self._rec(m.Field_(tag, "2 ", [("a", ""), (code, "x1")]))
             out = m.strip_missing_required_a(r, {tag}, keep_with_name_text=True)
             assert len(out) == 1 and r.fields == [], (tag, code)
@@ -1671,3 +1672,11 @@ class TestSevenXXNameSubfields:
     def test_720_always_removed_without_a(self):
         r = self._rec(m.Field_("720", "  ", [("e", "author")]))
         assert len(m.strip_missing_required_a(r, {"720"}, keep_with_name_text=True)) == 1
+
+    def test_subfields_that_load_per_tag_match_the_live_test(self):
+        from marc_repair_lib.patching import NAME_SUBFIELDS
+        assert set(NAME_SUBFIELDS["700"]) == set("bcdfgjklnpqtu")
+        assert set(NAME_SUBFIELDS["710"]) == set("bcdfgklnptu")
+        assert set(NAME_SUBFIELDS["711"]) == set("cdfgklnptu")
+        assert "j" in NAME_SUBFIELDS["700"] and "j" not in NAME_SUBFIELDS["711"]
+        assert "q" in NAME_SUBFIELDS["700"] and "q" not in NAME_SUBFIELDS["711"]

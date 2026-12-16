@@ -40,9 +40,10 @@ Labels removed from: `fixed_008_length`, duplicate non-repeatable categories.
 **Missing `$a` handling (2026-12-16, after the 156-record load):** 1xx/6xx (and any other tag in
 `required_a_tags.txt`) with no usable `$a` are only FLAGGED (`missing_required_a_flagged`, FLAGGED, NOT
 CHANGED, kept; they load). 700/710/711/720 are removed (`removed_7xx_missing_a`, labelled) only when no
-name-bearing subfield is left (`NAME_SUBFIELDS` in `patching.py`: 700 `bcdqngfkut`, 710 `bcdng`, 711 `cdng`,
-720 none; `$e`/`$0`/`$4`/711 `$q` alone fail); otherwise kept and flagged. `field_removed_because_missing_a`
-is now holdings-only (label unverified there). Open: untested 710/711 `$t`, `$f`/`$k`/`$u` etc. on 710/711. Punctuation-only 245 `$a` is still left alone.
+name-bearing subfield is left (`NAME_SUBFIELDS` in `patching.py`, measured per valid subfield on the 192-record
+load: 700 `bcdfgjklnpqtu`, 710 `bcdfgklnptu`, 711 `cdfgklnptu`, 720 none; fail alone: 700/710 `e m o r s x 0 4`,
+711 `e j q s x 0 4`); otherwise kept and flagged. `field_removed_because_missing_a`
+is now holdings-only (label unverified there). Fully tested. Punctuation-only 245 `$a` is still left alone.
 010 with only `$z` loads, so no check is needed.
 
 ### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)
