@@ -108,6 +108,20 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
             "lt-711-no-a", extra=[F("711", "2 ", [("x", "Subdivision")])])),
         ("lt-730-no-a", "730 with no $a", _rec(
             "lt-730-no-a", extra=[F("730", "0 ", [("x", "Subdivision")])])),
+        ("lt-020-z-only", "020 with only $z (no $a)", _rec(
+            "lt-020-z-only", extra=[F("020", "  ", [("z", "123456")])])),
+        ("lt-022-z-only", "022 with only $z (no $a)", _rec(
+            "lt-022-z-only", extra=[F("022", "  ", [("z", "123456")])])),
+        ("lt-024-z-only", "024 with only $z (no $a)", _rec(
+            "lt-024-z-only", extra=[F("024", "  ", [("z", "123456")])])),
+        ("lt-028-b-only", "028 with only $b (no $a)", _rec(
+            "lt-028-b-only", extra=[F("028", "  ", [("b", "123456")])])),
+        ("lt-035-z-only", "035 with only $z (no $a)", _rec(
+            "lt-035-z-only", extra=[F("035", "  ", [("z", "123456")])])),
+        ("lt-074-z-only", "074 with only $z (no $a)", _rec(
+            "lt-074-z-only", extra=[F("074", "  ", [("z", "123456")])])),
+        ("lt-020-ws-a-and-z", "020 whitespace $a plus a real $z (repair leaves $z only)", _rec(
+            "lt-020-ws-a-and-z", extra=[F("020", "  ", [("a", " "), ("z", "9780000000002")])])),
         ("lt-dup100", "two 100 fields (non-repeatable)", _rec(
             "lt-dup100", extra=[F("100", "1 ", [("a", "Smith, Ann")]),
                                 F("100", "1 ", [("a", "Jones, Bob")])])),

@@ -1603,18 +1603,25 @@ class TestLoadabilitySplitCategories:
         assert cli._missing_a_category("removed =600  10$d1900") == plain
         assert cli._missing_a_category("removed =100  1 $d1900") == plain
 
-    def test_identifier_category_splits_020_from_the_rest(self):
+    def test_identifier_category_splits_035_from_the_rest(self):
         from marc_repair_lib import cli
-        assert cli._identifier_ws_category("removed =020  $a ") == "removed_020_whitespace_a"
-        assert cli._identifier_ws_category("removed =035  $a ") == "removed_identifier_whitespace_a"
+        plain = "removed_identifier_whitespace_a"
+        assert cli._identifier_ws_category("removed =035  $a ") == "removed_035_whitespace_a"
+        for tag in ("019", "020", "022", "024", "028", "074"):
+            assert cli._identifier_ws_category(f"removed ={tag}  $a ") == plain
+
+    def test_730_missing_a_is_not_the_failing_7xx_category(self):
+        from marc_repair_lib import cli
+        assert cli._missing_a_category("removed =711  2 $e") == "removed_7xx_missing_a"
+        assert cli._missing_a_category("removed =730  0 $x") == "field_removed_because_missing_a"
 
     def test_only_confirmed_failures_are_labelled_unloadable(self):
         from marc_repair_lib import report
         u = report._CHECK_UNLOADABLE
         assert {"added_default_245", "added_default_008", "invalid_tag",
-                "removed_010_whitespace_a", "removed_020_whitespace_a",
+                "removed_010_whitespace_a", "removed_identifier_whitespace_a",
                 "removed_7xx_missing_a"} <= u
         for loads in ("added_245_a_to_existing_245", "fixed_008_length",
                       "removed_non_repeatable_duplicate", "moved_duplicate_to_added_entry",
-                      "field_removed_because_missing_a", "removed_identifier_whitespace_a"):
+                      "field_removed_because_missing_a", "removed_035_whitespace_a"):
             assert loads not in u

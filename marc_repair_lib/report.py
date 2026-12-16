@@ -112,7 +112,7 @@ _INFORMATIONAL = {
     "fixed_marc8_b2_umlaut",
     "removed_010_whitespace_a",
     "removed_identifier_whitespace_a",
-    "removed_020_whitespace_a",
+    "removed_035_whitespace_a",
     "removed_whitespace_only_subfield",
     "punctuation_only_subfield",
     "fixed_008_length",
@@ -296,19 +296,19 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "record -- all but one copy removed.",
     "field_removed_because_missing_a": "A heading field other than a 7xx (or a holdings caption "
     "field) lacked a "
-    "non-empty, non-punctuation-only $a -- the whole field removed. (A 7xx is "
+    "non-empty, non-punctuation-only $a -- the whole field removed. (A 700, 710 or 711 is "
     "logged as removed_7xx_missing_a.)",
     "removed_7xx_missing_a": "A 7xx added-entry field (700, 710, 711) lacked a non-empty, non-"
     "punctuation-only $a -- the whole field removed.",
     "removed_010_whitespace_a": "A 010 (LCCN) field's $a was present but made up entirely of "
     "whitespace (e.g. a single space). Only the $a subfield is removed. Any $b or $z is "
     "retained.",
-    "removed_020_whitespace_a": "An 020 (ISBN) field's $a was present but made up entirely of "
-    "whitespace (e.g. a single space), which FOLIO rejects the whole record over. Only the $a "
-    "subfield is removed. Any other subfield ($q, $z, ...) is retained.",
-    "removed_identifier_whitespace_a": "An 019, 022, 024, 028, 035 or 074 field's $a was "
-    "present but made up entirely of whitespace (e.g. a single space). Only the $a subfield is "
-    "removed. Any other subfield ($z, $q, ...) is "
+    "removed_035_whitespace_a": "An 035 (system control number) field's $a was present but made "
+    "up entirely of whitespace (e.g. a single space). FOLIO loads such a record as delivered, so "
+    "this is a quality fix. Only the $a subfield is removed. Any other subfield is retained.",
+    "removed_identifier_whitespace_a": "An 019, 020, 022, 024, 028 or 074 field's $a was "
+    "present but made up entirely of whitespace (e.g. a single space), which FOLIO rejects the "
+    "whole record over. Only the $a subfield is removed. Any other subfield ($z, $q, ...) is "
     "retained.",
     "removed_whitespace_only_subfield": "A subfield (on any field) was present but made up "
     "entirely of whitespace, so it held no data. Only that subfield is removed; the rest of the "
@@ -635,7 +635,7 @@ _CHECK_UNLOADABLE: frozenset[str] = frozenset({
     "invalid_tag",
     "unfixed_non_numeric_tag",
     "removed_010_whitespace_a",
-    "removed_020_whitespace_a",
+    "removed_identifier_whitespace_a",
     "removed_7xx_missing_a",
     "record_identifier_required",   # Sierra: missing 907 $a
 })
@@ -650,7 +650,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "removed_7xx_missing_a": "POSSIBLE DATA LOSS",
     "removed_010_whitespace_a": "NO DATA LOSS",
     "removed_identifier_whitespace_a": "NO DATA LOSS",
-    "removed_020_whitespace_a": "NO DATA LOSS",
+    "removed_035_whitespace_a": "NO DATA LOSS",
     "removed_whitespace_only_subfield": "NO DATA LOSS",
     "punctuation_only_subfield": "NO DATA LOSS",
     "deduped_010_lccn": "NO DATA LOSS",

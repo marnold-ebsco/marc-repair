@@ -360,9 +360,10 @@ BIB_ROWS = [
         "`--no-recode-miscoded-subfields`",
     ),
     CategoryRow(
-        "019/020/022/024/028/035/074 (identifier fields) $a present but "
+        "019/020/022/024/028/074 (identifier fields) $a present but "
         "made up entirely of whitespace (e.g. a single space) -- FOLIO "
-        "rejects the whole record over it, as with 010",
+        "rejects the whole record over it, as with 010 (**unloadable "
+        "without remediation**)",
         "Removed only the $a subfield (any $z, $q, etc. is retained; the "
         "field itself is dropped only if nothing but that $a was there)",
         "Yes (`--no-remove-identifier-whitespace-a`)",
@@ -372,12 +373,12 @@ BIB_ROWS = [
         "`--no-remove-identifier-whitespace-a`",
     ),
     CategoryRow(
-        "020 (ISBN) $a present but made up entirely of whitespace -- logged "
-        "separately because FOLIO rejects the record over it (**unloadable "
-        "without remediation**), unlike the other identifier tags",
-        "Removed only the $a subfield (any $q or $z is retained)",
+        "035 (system control number) $a present but made up entirely of "
+        "whitespace -- logged separately because FOLIO loads such a record "
+        "as delivered (a quality fix), unlike the other identifier tags",
+        "Removed only the $a subfield (any other subfield is retained)",
         "Yes (`--no-remove-identifier-whitespace-a`)",
-        "`removed_020_whitespace_a`", "INFORMATIONAL",
+        "`removed_035_whitespace_a`", "INFORMATIONAL",
         "No -- INFORMATIONAL categories are never listed in full, "
         "not even via --log-full",
         "`--no-remove-identifier-whitespace-a`",
@@ -415,7 +416,7 @@ BIB_ROWS = [
     CategoryRow(
         "Missing-required-$a removal for a 7xx added entry (700/710/711) -- "
         "logged separately because FOLIO rejects the record over it "
-        "(**unloadable without remediation**); a 1xx/6xx with no $a loads",
+        "(**unloadable without remediation**); a 1xx, 6xx or 730 with no $a loads",
         "Removed field", "Yes (`--no-strip-missing-required-a`)",
         "`removed_7xx_missing_a`", "FIXED/REQUIRES ATTENTION", "**Yes**",
         "`--no-strip-missing-required-a`; `--required-a-tags-file`",

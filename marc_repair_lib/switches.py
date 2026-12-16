@@ -128,9 +128,9 @@ SWITCHES: tuple[Switch, ...] = (
        "removed_010_whitespace_a",
        help="remove an 010 $a made up entirely of whitespace"),
     _s("remove_identifier_whitespace_a", "remove-identifier-whitespace-a", True, "bib",
-       "removed_identifier_whitespace_a removed_020_whitespace_a",
+       "removed_identifier_whitespace_a removed_035_whitespace_a",
        help="remove a $a made up entirely of whitespace from an 019, 020, 022, 024, 028, 035 "
-       "or 074 (FOLIO rejects the whole record over it for 010 and 020; 035 loads)"),
+       "or 074 (FOLIO rejects the whole record over it for all but 035, which loads)"),
     _s("remove_whitespace_only_subfields", "remove-whitespace-only-subfields", True, "bib",
        "removed_whitespace_only_subfield punctuation_only_subfield",
        help="remove any subfield made up entirely of whitespace, on any field, and report "

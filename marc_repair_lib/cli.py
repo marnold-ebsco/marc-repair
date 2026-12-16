@@ -171,17 +171,20 @@ from .report import (
 _DROPPED_RE = re.compile(r"\bdropped\b")
 
 
+#: 700/710/711 with no $a fail FOLIO import; 730 and 1xx/6xx load.
+_FAILING_7XX = ("removed =700", "removed =710", "removed =711")
+
+
 def _missing_a_category(detail: str) -> str:
     """A 7xx removed for lacking $a fails FOLIO import as delivered; the other
     required-$a tags (1xx/6xx) load, so they log under the plain category."""
-    return "removed_7xx_missing_a" if detail.startswith("removed =7") else \
+    return "removed_7xx_missing_a" if detail.startswith(_FAILING_7XX) else \
         "field_removed_because_missing_a"
 
 
 def _identifier_ws_category(detail: str) -> str:
-    """020 with a whitespace-only $a fails FOLIO import; the other identifier
-    tags (035 tested) load."""
-    return "removed_020_whitespace_a" if detail.startswith("removed =020 ") else \
+    """035 with a whitespace-only $a loads in FOLIO; 019/020/022/024/028/074 fail."""
+    return "removed_035_whitespace_a" if detail.startswith("removed =035 ") else \
         "removed_identifier_whitespace_a"
 
 
@@ -3293,7 +3296,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         "trimmed_oversized_record", "bib_856_missing_u", "deleted_record",
     }
     if args.remove_identifier_whitespace_a:
-        active_categories.update(("removed_identifier_whitespace_a", "removed_020_whitespace_a"))
+        active_categories.update(("removed_identifier_whitespace_a", "removed_035_whitespace_a"))
     if args.remove_whitespace_only_subfields:
         active_categories.update(
             {"removed_whitespace_only_subfield", "punctuation_only_subfield"})
