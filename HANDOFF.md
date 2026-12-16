@@ -1677,3 +1677,23 @@ recovered before assuming the script itself is at fault.
   findings (missing `$a`, whitespace identifiers, etc.) have holdings equivalents. Build a one-defect-per-record
   holdings test file the way `tools/build_loadability_test.py` does for bibs, load it in FOLIO, and set labels from
   the results.
+
+## Repaired load-test files all load clean (2026-12-16)
+
+- Loaded on bugfest (tenant fs09000000), default "Create instance and SRS MARC Bib" profile, from the tool's
+  output (`--no-profile --source-system sierra`): part 1 repaired 191/191 created, part 2 repaired 384/384,
+  part 3 repaired 392/392 -- 967 records, 0 errors, 0 discarded (jobs 32376, 32383, 32382). The one record the
+  tool cannot repair (missing 907 $a, Sierra) is left out of part 1 on purpose and is untestable via plain Data Import.
+- Files: `sample_files/folio_load_part{1,2,3}_repaired.mrc` (+ PDF logs); raw sources
+  `folio_loadability_test.mrc`, `_part2.mrc`, `_part3.mrc`; `folio_loadability_all*.mrc` is the concatenation.
+  All `*.mrc` are git-ignored; rebuild with `tools/build_loadability_test.py`.
+- A single 967-record load stalled twice at 22% / 12 records with `NullPointerException ... "mappingParameters" is
+  null` (mod-source-record-manager) -- a bugfest server fault, not the data; the same 191-record file loaded clean
+  at other times. Load in the three parts, one job at a time.
+- Net: the `_CHECK_UNLOADABLE` labels, the `NAME_SUBFIELDS` rule, `removed_unusable_1xx_a` and the detect-only
+  `flagged_880_missing_6` are all confirmed by load results. Nothing outstanding on bibs except the Sierra 907 $a
+  check; next is the holdings load-test (see the TODO above).
+- Reading the tenant: `FolioClient` is now in `.venv` (`pip install folioclient`);
+  `/metadata-provider/jobExecutions` (sortBy `started_date,desc`) and `/metadata-provider/jobSummary/{id}` give
+  per-job created/error counts, `/metadata-provider/jobLogEntries/{id}?errorsOnly=true` the error text.
+
