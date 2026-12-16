@@ -29,7 +29,7 @@ LEADER = "00000nam a2200000 a 4500"
 GOOD_008 = "210101s2021    xxu           000 0 eng d"
 
 
-def _rec(rid: str, *, drop=(), extra=(), **replace) -> bytes:
+def _rec(rid: str, *, drop=(), extra=(), leader: str = LEADER, **replace) -> bytes:
     """A valid baseline record; `drop` removes tags, `replace` swaps a tag's
     field ("t245" -> Field_), `extra` appends more fields."""
     fields = {
@@ -43,7 +43,22 @@ def _rec(rid: str, *, drop=(), extra=(), **replace) -> bytes:
     for key, field in replace.items():
         fields[key[1:]] = field
     ordered = [fields[t] for t in sorted(fields)] + list(extra)
-    return m.assemble_marc(m.ParsedRecord(leader=LEADER, entries=[], fields=ordered))
+    return m.assemble_marc(m.ParsedRecord(leader=leader, entries=[], fields=ordered))
+
+
+def _standard_tags(lo: int, hi: int) -> list[str]:
+    """Standard data-field tags lo..hi from standard_marc_fields.txt."""
+    tags, in_standard = [], False
+    with open(os.path.join(ROOT, "standard_marc_fields.txt"), encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line.startswith("["):
+                in_standard = line == "[standard]"
+            elif in_standard and line and not line.startswith("#"):
+                tag = line.split("|")[0].strip()
+                if tag.isdigit() and lo <= int(tag) <= hi:
+                    tags.append(tag)
+    return tags
 
 
 def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
@@ -132,6 +147,41 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
         ("lt-no907a", "no 907 $a (Sierra only; has 001)", _rec(
             "lt-no907a", drop=("907",))),
     ]
+    F2 = m.Field_
+    have = {c[0] for c in cases}
+    # every standard 1xx/6xx/7xx/8xx tag with no $a (only an $x), skipping ones above
+    for tag in _standard_tags(100, 199) + _standard_tags(600, 899):
+        rid = f"lt-{tag}-no-a"
+        if rid not in have:
+            cases.append((rid, f"{tag} with no $a (sweep)", _rec(
+                rid, extra=[F2(tag, "  ", [("x", "Subdivision")])])))
+    more = [
+        ("lt-880-no-6", "880 with no $6", _rec(
+            "lt-880-no-6", extra=[F2("880", "  ", [("a", "Alternate text")])])),
+        ("lt-856-no-u", "856 with no $u (only $y)", _rec(
+            "lt-856-no-u", extra=[F2("856", "40", [("y", "Link text")])])),
+        ("lt-650-empty-a", "650 with an empty $a plus $x", _rec(
+            "lt-650-empty-a", extra=[F2("650", " 0", [("a", ""), ("x", "History")])])),
+        ("lt-020-empty-a", "020 with an empty $a", _rec(
+            "lt-020-empty-a", extra=[F2("020", "  ", [("a", "")])])),
+        ("lt-245-empty-a", "245 with an empty $a plus $c", _rec(
+            "lt-245-empty-a", t245=F2("245", "00", [("a", ""), ("c", "by X")]))),
+        ("lt-bad-indicator", "650 with a non-standard indicator (x)", _rec(
+            "lt-bad-indicator", extra=[F2("650", "x0", [("a", "Topic")])])),
+        ("lt-bad-biblevel", "leader/07 bibliographic level 'z'", _rec(
+            "lt-bad-biblevel", leader=LEADER[:7] + "z" + LEADER[8:])),
+        ("lt-bad-status", "leader/05 record status 'x'", _rec(
+            "lt-bad-status", leader=LEADER[:5] + "x" + LEADER[6:])),
+        ("lt-no001", "no 001 (has 907 $a)", _rec("lt-no001", drop=("001",))),
+        ("lt-dup001", "two 001 fields", _rec(
+            "lt-dup001", extra=[F2("001", None, None, content="lt-dup001-second")])),
+        ("lt-041-bad-lang", "041 $a with an invalid language code", _rec(
+            "lt-041-bad-lang", extra=[F2("041", "0 ", [("a", "abc")])])),
+        ("lt-008-bad-lang", "008 language code 'abc' (not a MARC code)", _rec(
+            "lt-008-bad-lang", t008=F2(
+                "008", None, None, content=GOOD_008[:35] + "abc" + GOOD_008[38:]))),
+    ]
+    cases.extend(more)
     big = m.assemble_marc(m.ParsedRecord(leader=LEADER, entries=[], fields=[
         F("001", None, None, content="lt-oversized"),
         F("008", None, None, content=GOOD_008),
