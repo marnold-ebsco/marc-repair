@@ -62,6 +62,11 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
             "lt-010-ws-a", extra=[F("010", "  ", [("a", " ")])])),
         ("lt-010-z-only", "010 with only $z (no $a at all)", _rec(
             "lt-010-z-only", extra=[F("010", "  ", [("z", "2001001234")])])),
+        ("lt-010-a-only", "010 with $a only (expected to load)", _rec(
+            "lt-010-a-only", extra=[F("010", "  ", [("a", "   2001001234")])])),
+        ("lt-010-a-and-z", "010 with $a and $z (expected to load)", _rec(
+            "lt-010-a-and-z", extra=[F("010", "  ", [("a", "   2001001234"),
+                                                      ("z", "   2001005678")])])),
         ("lt-020-ws-a", "020 with whitespace-only $a", _rec(
             "lt-020-ws-a", extra=[F("020", "  ", [("a", " ")])])),
         ("lt-035-ws-a", "035 with whitespace-only $a", _rec(
