@@ -85,7 +85,7 @@ checking the per-record job log, not by guessing from this tool's own
   * 010 (LCCN) whitespace-only `$a` stripped, or duplicate 010s merged
     (`removed_010_whitespace_a`, `deduped_010_lccn`)
   * a 6xx/7xx (or other required-`$a`) field removed for lacking `$a`
-    (`field_removed_because_missing_a`, `removed_880_missing_6`)
+    (`field_removed_because_missing_a`, `flagged_880_missing_6`)
 If a future FOLIO test turns up a category that genuinely does need
 diverting, add it to the curated set wherever `diverted_for_review` is
 raised in `marc_repair.py` and document it in this section too -- don't
@@ -482,12 +482,12 @@ BIB_ROWS = [
         "880 (Alternate Graphic Representation) with no $6 -- $6 is the "
         "only subfield an 880 requires (it links the 880 to the field it "
         "represents; $a is not required), so an 880 without one is "
-        "orphaned and removed. Definite DATA LOSS, not just possible",
-        "Removed field",
-        "Yes (`--no-remove-880-missing-6`)", "`removed_880_missing_6`",
-        "FIXED/REQUIRES ATTENTION",
+        "orphaned. Detect-only: the record loads in FOLIO with it, so the field is kept",
+        "Flagged only (nothing removed)",
+        "Yes (`--no-check-880-missing-6`)", "`flagged_880_missing_6`",
+        "FLAGGED, NOT CHANGED",
         "**Yes**",
-        "`--no-remove-880-missing-6`",
+        "`--no-check-880-missing-6`",
     ),
     CategoryRow(
         "Empty-field removal", "Removed field",

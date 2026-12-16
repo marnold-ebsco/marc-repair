@@ -57,7 +57,6 @@ _FIXED_REQUIRES_ATTENTION = {
     "holdings_852_duplicate_nr_subfield",
     "incomplete_852",
     "holdings_852_b_suspect_content",
-    "removed_880_missing_6",
     "removed_untranscodable_subfield",
     "unfixed_non_numeric_tag",
     "truncated_008",
@@ -135,6 +134,7 @@ _FLAGGED_NOT_CHANGED = {
     "doubled_proxy_url",
     "invalid_indicator_value",
     "missing_required_a_flagged",
+    "flagged_880_missing_6",
     "suspect_marc8_escape",
     "suspect_hex_encoded_marc8",
     "transcode_marc8_failed",
@@ -339,9 +339,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "(NUCMC control number -- rare, treated the same as $z) from every original 010 is "
     "carried onto the surviving field, de-duplicated -- except a $z matching the surviving "
     "$a, which is dropped as a contradiction.",
-    "removed_880_missing_6": "An 880 (Alternate Graphic Representation) field with no $6 (its only "
-    "required subfield: the link to the field it represents) -- the whole "
-    "field removed. An 880 without a $a is kept.",
+    "flagged_880_missing_6": "An 880 (Alternate Graphic Representation) field with no $6 (its only "
+    "required subfield: the link to the field it represents), so it is orphaned "
+    "from the field it mirrors. Detect-only: the field is kept, because FOLIO "
+    "loads the record with it. An 880 without a $a is not flagged.",
     "removed_invalid_subfield": "A subfield code that isn't a lowercase letter or digit -- the subfield "
     "removed.",
     "removed_untranscodable_subfield": "A subfield's MARC-8 content couldn't be transcoded to UTF-8 (genuinely "
@@ -667,7 +668,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "removed_whitespace_only_subfield": "NO DATA LOSS",
     "punctuation_only_subfield": "NO DATA LOSS",
     "deduped_010_lccn": "NO DATA LOSS",
-    "removed_880_missing_6": "DATA LOSS",
+    "flagged_880_missing_6": "NO DATA LOSS",
     "removed_invalid_subfield": "POSSIBLE DATA LOSS",
     "removed_untranscodable_subfield": "DATA LOSS",
     "recovered_untranscodable_subfield": "POSSIBLE DATA LOSS",
@@ -791,7 +792,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "removed_non_repeatable_duplicate",
     "field_removed_because_missing_a",
     "removed_7xx_missing_a",
-    "removed_880_missing_6",
+    "flagged_880_missing_6",
     "removed_invalid_subfield",
     "recovered_miscoded_subfield",
     "removed_untranscodable_subfield",

@@ -2485,8 +2485,8 @@ class TestDedupe010Fields:
 
 
 # ---------------------------------------------------------------------------
-# 880 (Alternate Graphic Representation) with no $6 -- strip_880_missing_6,
-# category removed_880_missing_6. $6 is the only required subfield; $a is not.
+# 880 (Alternate Graphic Representation) with no $6 -- flag_880_missing_6,
+# category flagged_880_missing_6. $6 is the only required subfield; $a is not.
 # ---------------------------------------------------------------------------
 
 def _rec880(*fields):
@@ -2494,10 +2494,10 @@ def _rec880(*fields):
 
 
 class TestStrip880Missing6:
-    def test_no_6_is_removed_and_logged(self):
+    def test_no_6_is_flagged_and_kept(self):
         parsed = _rec880(m.Field_("880", "0 ", [("a", "Αἰσχύλος.")]))
-        details = m.strip_880_missing_6(parsed)
-        assert parsed.fields == []
+        details = m.flag_880_missing_6(parsed)
+        assert len(parsed.fields) == 1
         assert len(details) == 1
         assert "880" in details[0]
         assert "missing required $6" in details[0]
@@ -2507,27 +2507,26 @@ class TestStrip880Missing6:
             m.Field_("880", "0 ", [("6", "  "), ("a", "x")]),
             m.Field_("880", "0 ", [("6", ""), ("a", "y")]),
         )
-        assert len(m.strip_880_missing_6(parsed)) == 2
-        assert parsed.fields == []
+        assert len(m.flag_880_missing_6(parsed)) == 2
+        assert len(parsed.fields) == 2
 
     def test_6_without_a_is_kept(self):
         parsed = _rec880(m.Field_("880", "0 ", [("6", "100-01/(S")]))
-        assert m.strip_880_missing_6(parsed) == []
+        assert m.flag_880_missing_6(parsed) == []
         assert len(parsed.fields) == 1
 
     def test_6_with_blank_a_is_kept(self):
         parsed = _rec880(m.Field_("880", "0 ", [("6", "100-01/(S"), ("a", "      ")]))
-        assert m.strip_880_missing_6(parsed) == []
+        assert m.flag_880_missing_6(parsed) == []
         assert len(parsed.fields) == 1
 
-    def test_entirely_empty_880_removed_silently(self):
+    def test_entirely_empty_880_not_reported(self):
         parsed = _rec880(m.Field_("880", "  ", [("a", "")]))
-        assert m.strip_880_missing_6(parsed) == []
-        assert parsed.fields == []
+        assert m.flag_880_missing_6(parsed) == []
 
     def test_other_tags_untouched(self):
         parsed = _rec880(m.Field_("245", "00", [("b", "no a, no 6")]))
-        assert m.strip_880_missing_6(parsed) == []
+        assert m.flag_880_missing_6(parsed) == []
         assert len(parsed.fields) == 1
 
     def _run(self, tmp_path, extra_args=()):
@@ -2553,17 +2552,15 @@ class TestStrip880Missing6:
 
     def test_bib_pipeline_logs_under_own_category(self, tmp_path):
         content, out_parsed = self._run(tmp_path)
-        assert "=== FIXED/REQUIRES ATTENTION: removed_880_missing_6 ===" in content
-        assert "DATA LOSS" in content
-        assert _detail_line_marker("removed_880_missing_6").search(content)
+        assert "=== FLAGGED, NOT CHANGED: flagged_880_missing_6 ===" in content
+        assert _detail_line_marker("flagged_880_missing_6").search(content)
         assert "orphan vernacular" in content
-        remaining = [f for f in out_parsed.fields if f.tag == "880"]
-        assert [f.subfields for f in remaining] == [[("6", "245-00/(S")]]
+        assert len([f for f in out_parsed.fields if f.tag == "880"]) == 2
 
-    def test_switch_off_keeps_orphan_880(self, tmp_path):
-        content, out_parsed = self._run(tmp_path, ["--no-remove-880-missing-6"])
-        assert "=== FIXED/REQUIRES ATTENTION: removed_880_missing_6 ===" not in content
-        assert not _detail_line_marker("removed_880_missing_6").search(content)
+    def test_switch_off_does_not_flag(self, tmp_path):
+        content, out_parsed = self._run(tmp_path, ["--no-check-880-missing-6"])
+        assert "=== FLAGGED, NOT CHANGED: flagged_880_missing_6 ===" not in content
+        assert not _detail_line_marker("flagged_880_missing_6").search(content)
         assert len([f for f in out_parsed.fields if f.tag == "880"]) == 2
 
 
@@ -7255,7 +7252,7 @@ class TestWhitespaceOnlySubfieldSweep:
         assert "=245" in findings[0][1] and "$c" in findings[0][1]
         assert parsed.fields[0].subfields == [("a", "T"), ("c", "/")]
 
-    def test_pipeline_blank_6_on_880_removes_the_880(self, tmp_path):
+    def test_pipeline_blank_6_on_880_drops_blank_6_and_keeps_the_880(self, tmp_path):
         parsed = self._rec(
             m.Field_("001", None, None, content="997"),
             m.Field_("008", None, None, content="x" * 40),
@@ -7269,7 +7266,8 @@ class TestWhitespaceOnlySubfieldSweep:
         log = tmp_path / "run.log"
         assert m.main([str(src), "-o", str(out), "--log", str(log)]) == 0
         rec = m.read_intact_record(out.read_bytes().decode("utf-8"))
-        assert not [f for f in rec.fields if f.tag == "880"]
+        f880 = [f for f in rec.fields if f.tag == "880"]
+        assert [f.subfields for f in f880] == [[("a", "vernacular")]]
         f245 = next(f for f in rec.fields if f.tag == "245")
         assert f245.subfields == [("a", "T"), ("c", "/")]
         content = _resolve_log(log).read_text(encoding="utf-8")

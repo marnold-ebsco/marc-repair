@@ -139,8 +139,8 @@ SWITCHES: tuple[Switch, ...] = (
        "(without changing) any made up only of punctuation"),
     _s("merge_duplicate_010", "merge-duplicate-010", True, "bib", "deduped_010_lccn",
        help="merge a record's several 010s (or several $a in one 010) into exactly one"),
-    _s("remove_880_missing_6", "remove-880-missing-6", True, "bib", "removed_880_missing_6",
-       help="remove an 880 with no $6 (its only required subfield)"),
+    _s("check_880_missing_6", "check-880-missing-6", True, "bib", "flagged_880_missing_6",
+       help="flag (do not remove) an 880 with no $6 (its only required subfield)"),
     _s("add_default_245", "add-default-245", True, "bib",
        "added_default_245 added_245_a_to_existing_245"),
     _s("fix_856_missing_u", "fix-856-missing-u", True, "bib", "bib_856_missing_u",
@@ -257,7 +257,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "heading-cleanup": (
         "recode_title_only_7xx", "recode_6xx_b_to_a", "recode_miscoded_subfields",
         "strip_missing_required_a",
-        "remove_880_missing_6",
+        "check_880_missing_6",
     ),
     "oversized": (
         "collapse_oversized_field_escapes", "truncate_oversized_field", "trim_oversized_record",

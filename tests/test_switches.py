@@ -232,7 +232,7 @@ SYNTHETIC = {  # switch dest -> category it should drive
     "recode_title_only_7xx": "recoded_title_only_7xx_to_730",
     "recode_6xx_b_to_a": "recoded_6xx_b_to_a",
     "recode_miscoded_subfields": "recovered_miscoded_subfield",
-    "remove_880_missing_6": "removed_880_missing_6",
+    "check_880_missing_6": "flagged_880_missing_6",
     "fix_856_missing_u": "bib_856_missing_u",
     "check_isbn_issn_checksum": "invalid_isbn_issn_checksum",
     "check_dangling_880_links": "dangling_880_link",

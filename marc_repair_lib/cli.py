@@ -151,7 +151,7 @@ from .patching import (
     strip_unusable_1xx_a,
     REMOVE_IF_MISSING_A_TAGS,
     strip_null_identifiers,
-    strip_880_missing_6,
+    flag_880_missing_6,
     strip_whitespace_only_010_a,
     strip_whitespace_only_identifier_a,
     load_field_hints,
@@ -2937,10 +2937,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     rec_id = record_identifier(parsed)
                     for detail in dedupe_010_fields(parsed):
                         log("deduped_010_lccn", True, i, rec_id, detail)
-                if args.remove_880_missing_6:
+                if args.check_880_missing_6:
                     rec_id = record_identifier(parsed)
-                    for detail in strip_880_missing_6(parsed):
-                        log("removed_880_missing_6", True, i, rec_id, detail)
+                    for detail in flag_880_missing_6(parsed):
+                        log("flagged_880_missing_6", False, i, rec_id, detail)
                 if args.strip_empty_fields:
                     strip_empty_fields(parsed)
                 if args.merge_duplicate_040:
@@ -3300,7 +3300,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         "unfixed_non_numeric_tag", "invalid_indicator_value", "invalid_bibliographic_level",
         "leader_entry_map_fixed", "oversized_sentinel_fixed", "duplicate_identifier",
         "removed_null_identifier", "suspect_marc8_escape", "suspect_hex_encoded_marc8",
-        "removed_010_whitespace_a", "removed_880_missing_6", "truncated_oversized_field",
+        "removed_010_whitespace_a", "flagged_880_missing_6", "truncated_oversized_field",
         "collapsed_oversized_field_escapes",
         "trimmed_oversized_record", "bib_856_missing_u", "deleted_record",
     }

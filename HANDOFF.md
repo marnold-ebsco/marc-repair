@@ -1664,3 +1664,16 @@ recovered before assuming the script itself is at fault.
   generated from the registry. NEW CHECKS MUST GET A SWITCH (see the docstring in switches.py).
 - Not exercised by a behavioural test (only parser-level): holdings leader/collapse/truncate/split-004, empty-field removal
   (unlogged), marc8 diacritic/corpus lookup, hex-encoded check.
+
+## 880 missing $6 is now detect-only; holdings need a load test (2026-12-16)
+
+- The 880-with-no-`$6` repair loaded fine WITHOUT removal in the FOLIO test, so it no longer removes. It is now
+  `flagged_880_missing_6` (FLAGGED, NOT CHANGED, NO DATA LOSS, no unloadable label); `flag_880_missing_6` in
+  `patching.py`; switch renamed `--remove-880-missing-6` -> `--check-880-missing-6` (default on). Older HANDOFF lines
+  above that mention `removed_880_missing_6` / `strip_880_missing_6` describe the retired behavior.
+- TODO: do MORE COMPREHENSIVE LOAD TESTING OF HOLDINGS RECORDS. Nothing in the holdings pipeline has been load
+  tested: `field_removed_because_missing_a` (holdings caption fields, label unverified and deliberately left
+  unlabeled for now), the 852/866-868 repairs, split/group holdings repairs, and whether the bib-side "unloadable"
+  findings (missing `$a`, whitespace identifiers, etc.) have holdings equivalents. Build a one-defect-per-record
+  holdings test file the way `tools/build_loadability_test.py` does for bibs, load it in FOLIO, and set labels from
+  the results.

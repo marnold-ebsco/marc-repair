@@ -2915,35 +2915,32 @@ def dedupe_010_fields(parsed: ParsedRecord) -> list[str]:
     return [detail]
 
 
-def strip_880_missing_6(parsed: ParsedRecord) -> list[str]:
-    """Remove every 880 (Alternate Graphic Representation) with no usable
-    $6. The $6 is the only subfield an 880 requires: it carries the
+def flag_880_missing_6(parsed: ParsedRecord) -> list[str]:
+    """Flag (detect-only, nothing is removed) every 880 (Alternate Graphic
+    Representation) with no usable $6. The $6 is the only subfield an 880 requires: it carries the
     linking data (tag-occurrence/script) tying the 880 to the field it
     represents, so an 880 without one is orphaned and cannot be used.
     $a is NOT required (an 880 mirrors whatever subfields its linked
     field has). A $6 that is empty or whitespace-only counts as missing.
 
-    A field with no non-empty subfield at all is removed silently;
-    otherwise a line describing what was discarded is returned (category
-    "removed_880_missing_6" -- see `main`) so it can be logged before the
-    content is gone. Definite DATA LOSS: the vernacular text is discarded.
+    A field with no non-empty subfield at all is not reported; otherwise a
+    line describing the field is returned (category "flagged_880_missing_6"
+    -- see `main`). The field is KEPT: a FOLIO load test showed the record
+    imports fine with an orphan 880, so removing it only loses the
+    vernacular text. NO DATA LOSS.
     """
     details = []
-    kept = []
     for f in parsed.fields:
         if f.is_control() or f.tag != "880":
-            kept.append(f)
             continue
         if any(code == "6" and data.strip() for code, data in f.subfields):
-            kept.append(f)
             continue
         if any(data for code, data in f.subfields):
             body = _log_preview("".join(f"${code}{data}" for code, data in f.subfields))
             details.append(
-                f"removed =880  {f.indicators}{body}	(missing required $6; "
-                "content discarded)"
+                f"=880  {f.indicators}{body}	(missing required $6; field kept -- "
+                "FOLIO loads it)"
             )
-    parsed.fields = kept
     return details
 
 
@@ -3488,7 +3485,7 @@ def strip_whitespace_only_subfields(parsed: ParsedRecord) -> list[str]:
     including $6/$8 (a blank linkage links nothing), so nothing is lost.
     Runs AFTER the tag-specific checks (010, the other identifier tags,
     ...) as a mop-up for whatever they did not cover, and BEFORE
-    `strip_880_missing_6` so an 880 whose only $6 was blank is then
+    `flag_880_missing_6` so an 880 whose only $6 was blank is then
     removed by that check. A field left with no subfield at all is
     dropped; one left with only empty subfields is left for
     `strip_empty_fields`. Returns one detail string per field changed
