@@ -43,7 +43,14 @@ CHANGED, kept; they load). 700/710/711/720 are removed (`removed_7xx_missing_a`,
 name-bearing subfield is left (`NAME_SUBFIELDS` in `patching.py`, measured per valid subfield on the 192-record
 load: 700 `bcdfgjklnpqtu`, 710 `bcdfgklnptu`, 711 `cdfgklnptu`, 720 none; fail alone: 700/710 `e m o r s x 0 4`,
 711 `e j q s x 0 4`); otherwise kept and flagged. `field_removed_because_missing_a`
-is now holdings-only (label unverified there). Fully tested. Punctuation-only 245 `$a` is still left alone.
+is now holdings-only (label unverified there). Fully tested.
+**Part 2 load (`folio_loadability_test_part2.mrc`, 384 records, 2026-12-16): no rule changes.** Loaded fine:
+100/110/111/130 with an empty `$a` plus any one valid subfield (incl. `$e`/`$0`/`$4`), 240/242/245/246/210/222/247
+likewise, and every standard 010-599 tag (except the already-swept ones) with no `$a`. Failed: every pairwise
+combination and the all-together field of the subfields that fail alone in 700/710/711, plus `$h $i $1 $2 $3 $5
+$6 $7 $8` each alone and all together. So the 7xx rule (keep only with a `NAME_SUBFIELDS` subfield) stands, and
+1xx/2xx need no removal or label. Still to load: `folio_loadability_test_REPAIRED.mrc` (current code) to confirm
+the repairs load. Punctuation-only 245 `$a` is still left alone.
 010 with only `$z` loads, so no check is needed.
 
 ### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)
