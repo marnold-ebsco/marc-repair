@@ -209,3 +209,21 @@ def test_pdf_embeds_unifont_for_cjk_and_has_no_missing_note(tmp_path):
     data = open(out, "rb").read()
     assert b"Unifont" in data or b"MRPdf-fb0" in data or b"/BaseFont" in data
     assert b"not available in the PDF" not in data
+
+
+def test_unloadable_line_is_written_once_and_parsed_by_the_pdf(tmp_path):
+    from marc_repair_lib import report
+    log = tmp_path / "u.log"
+    entries = [
+        report.LogEntry("added_default_245", True, "t", 0, "r1", "x"),
+        report.LogEntry("added_default_245", True, "t", 1, "r2", "y"),
+        report.LogEntry("doubled_proxy_url", True, "t", 2, "r3", "z"),
+    ]
+    report.write_log(str(log), entries, full_categories={"added_default_245"})
+    text = log.read_text(encoding="utf-8")
+    assert text.count("=== UNLOADABLE WITHOUT REMEDIATION ===") == 1   # not per detail line
+    idx = pdf_log._scan(str(log), pdf_log._Fonts())
+    flags = {s.category: s.unloadable for s in idx.sections}
+    assert flags == {"added_default_245": True, "doubled_proxy_url": False}
+    pdf, _ = pdf_log.write_pdf_log(str(log))
+    assert os.path.exists(pdf)

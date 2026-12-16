@@ -68,6 +68,7 @@ _SECTION_RE = re.compile(r"^=== ([A-Z][A-Z ,/]*[A-Z]): (.+) ===$")
 _NO_FINDINGS_RE = re.compile(r"^=== CHECKS PERFORMED WITH NO FINDINGS \((\d+)\) ===$")
 _COUNT_RE = re.compile(r"^\d+ (record|instance|identifier)")
 _LOSS_CALLS = ("DATA LOSS", "POSSIBLE DATA LOSS", "NO DATA LOSS")
+_UNLOADABLE_CALL = "UNLOADABLE WITHOUT REMEDIATION"
 _NO_FINDINGS_KIND = "CHECKS PERFORMED WITH NO FINDINGS"
 
 # Page geometry (US Letter, points).
@@ -89,6 +90,7 @@ _LOSS_COLORS = {
     "POSSIBLE DATA LOSS": (0.75, 0.42, 0.00),
     "NO DATA LOSS": (0.10, 0.42, 0.20),
 }
+_UNLOADABLE_COLOR = (0.45, 0.10, 0.55)
 _GREY = (0.40, 0.40, 0.40)
 _LINK = (0.05, 0.25, 0.60)
 _HINT = (0.80, 0.33, 0.00)
@@ -102,7 +104,7 @@ def kind_title(kind: str) -> str:
 
 def _events(path: str) -> Iterator[tuple]:
     """Yield the log as ("run", [lines]), ("section", kind, category),
-    ("nofind", n), ("desc", text), ("loss", text), ("count", text),
+    ("nofind", n), ("desc", text), ("loss", text), ("unloadable",), ("count", text),
     ("line", text) and ("blank",) events, in file order."""
     state = "run"            # run -> (header -> body)*
     run: list[str] = []
@@ -137,7 +139,9 @@ def _events(path: str) -> Iterator[tuple]:
                     text = line[3:].strip()
                     if text.endswith("==="):
                         text = text[:-3].strip()
-                    if text in _LOSS_CALLS:
+                    if text == _UNLOADABLE_CALL:
+                        yield ("unloadable",)
+                    elif text in _LOSS_CALLS:
                         yield ("loss", text)
                     elif _COUNT_RE.match(text):
                         yield ("count", text)
@@ -174,6 +178,7 @@ class _Section:
     key: str
     count: str = ""
     loss: str = ""
+    unloadable: bool = False
     desc: str = ""
 
 
@@ -337,7 +342,9 @@ INTRO_OPENING = (
     "load as they are. This log comes from a script built to ensure that as many records "
     "as possible will load. To meet that goal, some records have to be changed, and some "
     "of those changes can cause data loss. This log documents those changes. It also "
-    "reports other things about your records that you may want to know about."
+    "reports other things about your records that you may want to know about. A category "
+    "marked UNLOADABLE WITHOUT REMEDIATION covers a defect that, based on testing, keeps a "
+    "record from loading in FOLIO until it is corrected; this is separate from data loss."
 )
 INTRO_LEAD = "The sections below run from most to least urgent:"
 INTRO_SECTIONS = (
@@ -547,6 +554,8 @@ def _scan(path: str, fonts: _Fonts) -> _Index:
             cur.desc = (cur.desc + " " + ev[1]).strip()
         elif kind == "loss" and cur is not None:
             cur.loss = ev[1]
+        elif kind == "unloadable" and cur is not None:
+            cur.unloadable = True
         elif kind == "count" and cur is not None:
             cur.count = ev[1]
         elif kind == "line":
@@ -668,6 +677,10 @@ def _category_block(doc: _Doc, sec: _Section, level: int = 1) -> None:
         doc.set_font(f.sans_b, 8.5, _LOSS_COLORS.get(sec.loss, (0, 0, 0)))
         doc.text(x, doc.y - 8.5, sec.loss)
         x += f.pdfmetrics.stringWidth(sec.loss, f.sans_b, 8.5) + 10
+    if sec.unloadable:
+        doc.set_font(f.sans_b, 8.5, _UNLOADABLE_COLOR)
+        doc.text(x, doc.y - 8.5, _UNLOADABLE_CALL)
+        x += f.pdfmetrics.stringWidth(_UNLOADABLE_CALL, f.sans_b, 8.5) + 10
     doc.set_font(f.sans, 8.5, _GREY)
     doc.text(x, doc.y - 8.5, sec.count)
     doc.y -= 14
@@ -704,7 +717,7 @@ def _body(doc: _Doc, idx: _Index, path: str) -> None:
                 doc.mark(sec.key, None, 1)
                 doc.cont = kind_title(sec.kind)
             continue
-        if kind in ("nofind", "desc", "loss"):
+        if kind in ("nofind", "desc", "loss", "unloadable"):
             continue
         if kind == "count":
             if header_open and sec is not None:

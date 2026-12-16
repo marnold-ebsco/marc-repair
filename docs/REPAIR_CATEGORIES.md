@@ -13,6 +13,12 @@ count is zero**, and even when the category isn't listed in full below.
 A category left out of a run entirely (an off-by-default flag never
 passed) gets no header at all; there's nothing to report.
 
+A category whose header carries an extra `=== UNLOADABLE WITHOUT REMEDIATION ===`
+line covers a defect that keeps the record from loading in FOLIO Data Import as
+delivered (the record, not this tool's output). It is separate from the DATA LOSS
+call and printed once per category, never per detail line. The set lives in
+`_CHECK_UNLOADABLE` in `marc_repair_lib/report.py`.
+
 "Logged by default" below means *listed in full* (every matching record,
 not just the header + count): a small curated set of categories -- real
 data loss, or content problems (e.g. a broken URL) worth a cataloger's

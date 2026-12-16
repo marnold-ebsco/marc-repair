@@ -8,6 +8,19 @@ current state and open items.
 
 ## Current state
 
+### DONE (committed on `main`) -- "UNLOADABLE WITHOUT REMEDIATION" header line (2026-12-16)
+
+Per category (never per detail line), an extra isolated header line after the DATA LOSS call, when the
+defect keeps the record from loading in FOLIO as delivered. Set: `_CHECK_UNLOADABLE` in `report.py`
+(missing 245, 008 missing/short, non-numeric tag, 010/identifier whitespace `$a`, required-`$a` field
+(6xx/7xx), duplicate non-repeatable fields, Sierra missing 907 `$a`). PDF: own colour, own intro sentence.
+Basis: the user's live tests; 6xx/7xx, 008-length, 907, non-repeatable-dup were "pretty sure" -- re-verify
+with `sample_files/folio_loadability_test.mrc` (built by `tools/build_loadability_test.py`; manifest beside
+it; the oversized record is a separate file because it aborts the whole batch).
+**Gaps found building it:** no category fires for a 245 without `$a`, or an 010 with only `$z`
+(both would be unloadable per the user). `field_removed_because_missing_a` also covers holdings caption
+fields -- label unverified there. `unfixable` and `oversized_sentinel_fixed` are not labelled.
+
 ### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)
 
 Found via a Bucknell holdings record (001 3297290) with two 852 `$c`: `$cJournal Collection$cShelved as: Dun's Review`.

@@ -599,6 +599,33 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
 #: writes for every active category (see `write_log`), never folded
 #: into `_CHECK_DESCRIPTIONS`'s own text, so a reader can always find
 #: the call on its own line no matter how the description wraps.
+#: Header line printed (once per category, never per detail line) right
+#: after the data-loss call for every category in `_CHECK_UNLOADABLE`.
+UNLOADABLE_CALL = "UNLOADABLE WITHOUT REMEDIATION"
+
+#: Categories whose underlying defect keeps the record from loading in
+#: FOLIO Data Import as delivered (judged on the record BEFORE this tool
+#: touched it), so the repair/diversion is what makes it loadable. Set by
+#: the user from live import tests; the 6xx/7xx, 008-length, 907 $a and
+#: non-repeatable-duplicate entries are their strong belief, not yet
+#: re-verified. Independent of the DATA LOSS call. Add a category here
+#: to label it; keep docs/REPAIR_CATEGORIES.md and the PDF intro in step.
+_CHECK_UNLOADABLE: frozenset[str] = frozenset({
+    "added_default_245",
+    "diverted_for_review",          # missing 245 with the placeholder disabled
+    "added_default_008",
+    "fixed_008_length",
+    "invalid_tag",
+    "unfixed_non_numeric_tag",
+    "removed_010_whitespace_a",
+    "removed_identifier_whitespace_a",
+    "field_removed_because_missing_a",
+    "removed_non_repeatable_duplicate",
+    "moved_duplicate_to_added_entry",      # second 100/245 etc. recoded as 7xx/246
+    "moved_duplicate_dropped_subfield",
+    "record_identifier_required",   # Sierra: missing 907 $a
+})
+
 _CHECK_DATA_LOSS: dict[str, str] = {
     "unfixable": "DATA LOSS",
     "record_identifier_required": "DATA LOSS",
@@ -1134,6 +1161,8 @@ def write_log(
             data_loss_call = _CHECK_DATA_LOSS.get(category)
             if data_loss_call:
                 fh.write(f"=== {data_loss_call} ===\n")
+            if category in _CHECK_UNLOADABLE:
+                fh.write(f"=== {UNLOADABLE_CALL} ===\n")
             count_note = (count_notes or {}).get(category)
             n_instances = len(group)
             n_records = len({e.record_idx for e in group})

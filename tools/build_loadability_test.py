@@ -1,0 +1,113 @@
+"""Build a small FOLIO load-test file: one defect per record.
+
+Each record is otherwise valid (001, 907 $a, 008, 245), so a FOLIO Data Import
+failure points at exactly one defect. Used to confirm which defects keep a
+record from loading (the UNLOADABLE WITHOUT REMEDIATION label in the log).
+
+Outputs, in sample_files/:
+    folio_loadability_test.mrc          one defect per record, loads batch-safe
+    folio_loadability_test_oversized.mrc  record > 99999 bytes (leader sentinel);
+                                        kept apart because FOLIO aborts the
+                                        WHOLE batch on it
+    folio_loadability_test_manifest.txt  record id -> defect
+
+Run: .venv/bin/python tools/build_loadability_test.py
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import marc_repair as m  # noqa: E402
+
+OUT_DIR = os.path.join(ROOT, "sample_files")
+LEADER = "00000nam a2200000 a 4500"
+GOOD_008 = "210101s2021    xxu           000 0 eng d"
+
+
+def _rec(rid: str, *, drop=(), extra=(), **replace) -> bytes:
+    """A valid baseline record; `drop` removes tags, `replace` swaps a tag's
+    field ("t245" -> Field_), `extra` appends more fields."""
+    fields = {
+        "001": m.Field_("001", None, None, content=rid),
+        "008": m.Field_("008", None, None, content=GOOD_008),
+        "245": m.Field_("245", "00", [("a", f"Title of {rid}.")]),
+        "907": m.Field_("907", "  ", [("a", ".b" + str(abs(hash(rid)) % 10**7).zfill(7) + "x")]),
+    }
+    for tag in drop:
+        fields.pop(tag)
+    for key, field in replace.items():
+        fields[key[1:]] = field
+    ordered = [fields[t] for t in sorted(fields)] + list(extra)
+    return m.assemble_marc(m.ParsedRecord(leader=LEADER, entries=[], fields=ordered))
+
+
+def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
+    F = m.Field_
+    cases: list[tuple[str, str, bytes]] = [
+        ("lt-control", "no defect (control)", _rec("lt-control")),
+        ("lt-no245", "no 245", _rec("lt-no245", drop=("245",))),
+        ("lt-245-no-a", "245 present, no $a (only $b)",
+         _rec("lt-245-no-a", t245=F("245", "00", [("b", "Subtitle only")]))),
+        ("lt-no008", "no 008", _rec("lt-no008", drop=("008",))),
+        ("lt-short008", "008 only 30 characters", _rec(
+            "lt-short008", t008=F("008", None, None, content=GOOD_008[:30]))),
+        ("lt-badtag", "non-numeric tag (FMT)", _rec(
+            "lt-badtag", extra=[F("FMT", "00", [("a", "Odd tag")])])),
+        ("lt-010-ws-a", "010 with whitespace-only $a", _rec(
+            "lt-010-ws-a", extra=[F("010", "  ", [("a", " ")])])),
+        ("lt-010-z-only", "010 with only $z (no $a at all)", _rec(
+            "lt-010-z-only", extra=[F("010", "  ", [("z", "2001001234")])])),
+        ("lt-020-ws-a", "020 with whitespace-only $a", _rec(
+            "lt-020-ws-a", extra=[F("020", "  ", [("a", " ")])])),
+        ("lt-035-ws-a", "035 with whitespace-only $a", _rec(
+            "lt-035-ws-a", extra=[F("035", "  ", [("a", " ")])])),
+        ("lt-600-no-a", "600 with no $a", _rec(
+            "lt-600-no-a", extra=[F("600", "10", [("d", "1900-1980")])])),
+        ("lt-650-no-a", "650 with no $a", _rec(
+            "lt-650-no-a", extra=[F("650", " 0", [("x", "History")])])),
+        ("lt-700-no-a", "700 with no $a", _rec(
+            "lt-700-no-a", extra=[F("700", "1 ", [("e", "author")])])),
+        ("lt-710-no-a", "710 with no $a", _rec(
+            "lt-710-no-a", extra=[F("710", "2 ", [("e", "publisher")])])),
+        ("lt-dup100", "two 100 fields (non-repeatable)", _rec(
+            "lt-dup100", extra=[F("100", "1 ", [("a", "Smith, Ann")]),
+                                F("100", "1 ", [("a", "Jones, Bob")])])),
+        ("lt-dup245", "two 245 fields (non-repeatable)", _rec(
+            "lt-dup245", extra=[F("245", "00", [("a", "Second title.")])])),
+        ("lt-dup008", "two 008 fields (non-repeatable)", _rec(
+            "lt-dup008", extra=[F("008", None, None, content=GOOD_008)])),
+        ("lt-no907a", "no 907 $a (Sierra only; has 001)", _rec(
+            "lt-no907a", drop=("907",))),
+    ]
+    big = m.assemble_marc(m.ParsedRecord(leader=LEADER, entries=[], fields=[
+        F("001", None, None, content="lt-oversized"),
+        F("008", None, None, content=GOOD_008),
+        F("245", "00", [("a", "Oversized record.")]),
+        F("907", "  ", [("a", ".b9999999x")]),
+    ] + [F(f"5{i:02d}", "  ", [("a", "x" * 9000)]) for i in range(12)]))
+    return cases, big
+
+
+def main() -> None:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    cases, big = build()
+    with open(os.path.join(OUT_DIR, "folio_loadability_test.mrc"), "wb") as fh:
+        for _rid, _why, raw in cases:
+            fh.write(raw)
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_oversized.mrc"), "wb") as fh:
+        fh.write(big)
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_manifest.txt"), "w") as fh:
+        fh.write("record 001\tdefect\n")
+        for rid, why, _raw in cases:
+            fh.write(f"{rid}\t{why}\n")
+        fh.write("lt-oversized\tover 99999 bytes (separate file; aborts the whole batch)\n")
+    print(f"wrote {len(cases)} records + 1 oversized to {OUT_DIR}")
+
+
+if __name__ == "__main__":
+    main()
