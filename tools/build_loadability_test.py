@@ -202,6 +202,12 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
         ("lt-710-ws-a-e", "710 whitespace $a plus $e", _rec(
             "lt-710-ws-a-e", extra=[F2("710", "2 ", [('a', ' '), ('e', 'publisher')])])),
     ]
+    # 7xx with an empty $a plus exactly ONE other subfield: which ones count as a name?
+    for tag, (ind, codes) in {k: v for k, v in {'700': ('1 ', 'bcdqngfku04'), '710': ('2 ', 'bcdng'), '711': ('2 ', 'cdnqg')}.items()}.items():
+        for code in codes:
+            rid = f"lt-{tag}-empty-a-plus-{code}"
+            more.append((rid, f"{tag} empty $a plus only ${code}", _rec(
+                rid, extra=[F2(tag, ind, [("a", ""), (code, "Test")])])))
     cases.extend(more)
     big = m.assemble_marc(m.ParsedRecord(leader=LEADER, entries=[], fields=[
         F("001", None, None, content="lt-oversized"),
