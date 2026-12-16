@@ -1156,9 +1156,9 @@ class TestMissingSubfieldAPatchedInPlace:
         # default (added_default_008) are FIXED/REQUIRES ATTENTION,
         # listed in full by default
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "NEEDS REVIEW: added_default_245" in content
+        assert "NEEDS REVIEW: added_245_a_to_existing_245" in content
         assert "INFORMATIONAL: added_default_008" in content
-        assert _detail_line_marker("added_default_245").search(content)
+        assert _detail_line_marker("added_245_a_to_existing_245").search(content)
         # added_default_008 is summarised in the main log; the record list
         # lives in its own file
         assert "records were missing the required 008" in content
@@ -1591,3 +1591,30 @@ class TestLossSplitCategories:
         expected = [pdf_log.kind_title(k).lower() for k in kinds]
         got = [lead.rstrip(".").lower() for lead, _ in pdf_log.INTRO_SECTIONS]
         assert got == expected
+
+
+class TestLoadabilitySplitCategories:
+    """Categories split by what a live FOLIO import showed (2026-12-16)."""
+
+    def test_missing_a_category_splits_7xx_from_the_rest(self):
+        from marc_repair_lib import cli
+        assert cli._missing_a_category("removed =700  1 $eauthor") == "removed_7xx_missing_a"
+        plain = "field_removed_because_missing_a"
+        assert cli._missing_a_category("removed =600  10$d1900") == plain
+        assert cli._missing_a_category("removed =100  1 $d1900") == plain
+
+    def test_identifier_category_splits_020_from_the_rest(self):
+        from marc_repair_lib import cli
+        assert cli._identifier_ws_category("removed =020  $a ") == "removed_020_whitespace_a"
+        assert cli._identifier_ws_category("removed =035  $a ") == "removed_identifier_whitespace_a"
+
+    def test_only_confirmed_failures_are_labelled_unloadable(self):
+        from marc_repair_lib import report
+        u = report._CHECK_UNLOADABLE
+        assert {"added_default_245", "added_default_008", "invalid_tag",
+                "removed_010_whitespace_a", "removed_020_whitespace_a",
+                "removed_7xx_missing_a"} <= u
+        for loads in ("added_245_a_to_existing_245", "fixed_008_length",
+                      "removed_non_repeatable_duplicate", "moved_duplicate_to_added_entry",
+                      "field_removed_because_missing_a", "removed_identifier_whitespace_a"):
+            assert loads not in u

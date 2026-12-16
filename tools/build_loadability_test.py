@@ -86,6 +86,28 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
             "lt-700-no-a", extra=[F("700", "1 ", [("e", "author")])])),
         ("lt-710-no-a", "710 with no $a", _rec(
             "lt-710-no-a", extra=[F("710", "2 ", [("e", "publisher")])])),
+        ("lt-019-ws-a", "019 with whitespace-only $a", _rec(
+            "lt-019-ws-a", extra=[F("019", "  ", [("a", " ")])])),
+        ("lt-022-ws-a", "022 with whitespace-only $a", _rec(
+            "lt-022-ws-a", extra=[F("022", "  ", [("a", " ")])])),
+        ("lt-024-ws-a", "024 with whitespace-only $a", _rec(
+            "lt-024-ws-a", extra=[F("024", "  ", [("a", " ")])])),
+        ("lt-028-ws-a", "028 with whitespace-only $a", _rec(
+            "lt-028-ws-a", extra=[F("028", "  ", [("a", " ")])])),
+        ("lt-074-ws-a", "074 with whitespace-only $a", _rec(
+            "lt-074-ws-a", extra=[F("074", "  ", [("a", " ")])])),
+        ("lt-100-no-a", "100 with no $a", _rec(
+            "lt-100-no-a", extra=[F("100", "1 ", [("x", "Subdivision")])])),
+        ("lt-110-no-a", "110 with no $a", _rec(
+            "lt-110-no-a", extra=[F("110", "2 ", [("x", "Subdivision")])])),
+        ("lt-611-no-a", "611 with no $a", _rec(
+            "lt-611-no-a", extra=[F("611", "2 ", [("x", "Subdivision")])])),
+        ("lt-651-no-a", "651 with no $a", _rec(
+            "lt-651-no-a", extra=[F("651", " 0", [("x", "Subdivision")])])),
+        ("lt-711-no-a", "711 with no $a", _rec(
+            "lt-711-no-a", extra=[F("711", "2 ", [("x", "Subdivision")])])),
+        ("lt-730-no-a", "730 with no $a", _rec(
+            "lt-730-no-a", extra=[F("730", "0 ", [("x", "Subdivision")])])),
         ("lt-dup100", "two 100 fields (non-repeatable)", _rec(
             "lt-dup100", extra=[F("100", "1 ", [("a", "Smith, Ann")]),
                                 F("100", "1 ", [("a", "Jones, Bob")])])),

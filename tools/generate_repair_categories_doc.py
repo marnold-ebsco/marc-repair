@@ -372,6 +372,17 @@ BIB_ROWS = [
         "`--no-remove-identifier-whitespace-a`",
     ),
     CategoryRow(
+        "020 (ISBN) $a present but made up entirely of whitespace -- logged "
+        "separately because FOLIO rejects the record over it (**unloadable "
+        "without remediation**), unlike the other identifier tags",
+        "Removed only the $a subfield (any $q or $z is retained)",
+        "Yes (`--no-remove-identifier-whitespace-a`)",
+        "`removed_020_whitespace_a`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, "
+        "not even via --log-full",
+        "`--no-remove-identifier-whitespace-a`",
+    ),
+    CategoryRow(
         "Any other subfield, on any field, made up entirely of whitespace "
         "(the general sweep, run after the tag-specific checks above)",
         "Removed only that subfield (the field itself is dropped only if "
@@ -393,13 +404,21 @@ BIB_ROWS = [
         "`--no-remove-whitespace-only-subfields`",
     ),
     CategoryRow(
-        "Missing-required-$a field removal (also treats a punctuation-only "
+        "Missing-required-$a field removal, except 7xx (also treats a punctuation-only "
         '$a, e.g. "." or "--", as missing)', "Removed field",
         "Yes (`--no-strip-missing-required-a`)",
         "`field_removed_because_missing_a`", "FIXED/REQUIRES ATTENTION",
         "**Yes**",
         "`--no-strip-missing-required-a`; `--required-a-tags-file`. The "
         "logged content is cut to its first 40 characters",
+    ),
+    CategoryRow(
+        "Missing-required-$a removal for a 7xx added entry (700/710/711) -- "
+        "logged separately because FOLIO rejects the record over it "
+        "(**unloadable without remediation**); a 1xx/6xx with no $a loads",
+        "Removed field", "Yes (`--no-strip-missing-required-a`)",
+        "`removed_7xx_missing_a`", "FIXED/REQUIRES ATTENTION", "**Yes**",
+        "`--no-strip-missing-required-a`; `--required-a-tags-file`",
     ),
     CategoryRow(
         "010 (LCCN) $a present but made up entirely of whitespace (e.g. "
@@ -470,15 +489,23 @@ BIB_ROWS = [
         "not even via --log-full", "`--ensure-field`",
     ),
     CategoryRow(
-        "Missing 245 backfilled from 130/240/246/242/222/880, or "
-        "placeholder 245 added", "Added default field",
+        "No 245 field at all: title backfilled from 130/240/246/242/222/880, "
+        "or placeholder 245 added (**unloadable without remediation**)", "Added default field",
         "Yes (`--no-add-default-245`, `--guarantee-importable`)", "`added_default_245`",
         "NEEDS REVIEW", "**Yes**",
         "`--no-add-default-245`; `--guarantee-importable` (implies "
         "`--no-add-default-245`); `--ensure-field` (takes priority per-record)",
     ),
     CategoryRow(
-        "Missing 245, with `--no-add-default-245` (or `--guarantee-importable`, "
+        "245 present but with no usable $a (absent, empty or whitespace-only): "
+        "$a backfilled from 130/240/246/242/222/880 or a placeholder added. "
+        "A quality fix -- FOLIO loads such a record as delivered",
+        "Added subfield", "Yes (`--no-add-default-245`)",
+        "`added_245_a_to_existing_245`", "NEEDS REVIEW", "**Yes**",
+        "`--no-add-default-245`",
+    ),
+    CategoryRow(
+        "No 245 field, with `--no-add-default-245` (or `--guarantee-importable`, "
         "which implies it) set, so no placeholder/fallback title is invented",
         "Diverted to `<output>_needs_review.mrc`, unchanged",
         "n/a (only with `--no-add-default-245` or `--guarantee-importable`)",

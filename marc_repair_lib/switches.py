@@ -61,7 +61,7 @@ SWITCHES: tuple[Switch, ...] = (
        help="remove a subfield that has no data at all (e.g. a bare $8, or an empty $a), "
        "in any position in the field"),
     _s("strip_missing_required_a", "remove-fields-missing-required-a", True, "both",
-       "field_removed_because_missing_a", "--no-strip-missing-required-a"),
+       "field_removed_because_missing_a removed_7xx_missing_a", "--no-strip-missing-required-a"),
     _s("fix_invalid_tags", "fix-invalid-tags", True, "both", "invalid_tag"),
     _s("fix_misaligned_008", "fix-misaligned-008", True, "bib",
        "fixed_misaligned_008"),
@@ -128,9 +128,9 @@ SWITCHES: tuple[Switch, ...] = (
        "removed_010_whitespace_a",
        help="remove an 010 $a made up entirely of whitespace"),
     _s("remove_identifier_whitespace_a", "remove-identifier-whitespace-a", True, "bib",
-       "removed_identifier_whitespace_a",
+       "removed_identifier_whitespace_a removed_020_whitespace_a",
        help="remove a $a made up entirely of whitespace from an 019, 020, 022, 024, 028, 035 "
-       "or 074 (FOLIO rejects the whole record over it, as with 010)"),
+       "or 074 (FOLIO rejects the whole record over it for 010 and 020; 035 loads)"),
     _s("remove_whitespace_only_subfields", "remove-whitespace-only-subfields", True, "bib",
        "removed_whitespace_only_subfield punctuation_only_subfield",
        help="remove any subfield made up entirely of whitespace, on any field, and report "
@@ -139,7 +139,8 @@ SWITCHES: tuple[Switch, ...] = (
        help="merge a record's several 010s (or several $a in one 010) into exactly one"),
     _s("remove_880_missing_6", "remove-880-missing-6", True, "bib", "removed_880_missing_6",
        help="remove an 880 with no $6 (its only required subfield)"),
-    _s("add_default_245", "add-default-245", True, "bib", "added_default_245"),
+    _s("add_default_245", "add-default-245", True, "bib",
+       "added_default_245 added_245_a_to_existing_245"),
     _s("fix_856_missing_u", "fix-856-missing-u", True, "bib", "bib_856_missing_u",
        help="recode an unambiguous 856 $a/$z URL to $u, and flag the rest (an 856 with no $u)"),
     _s("reattach_orphaned_fields", "reattach-orphaned-fields", True, "bib",

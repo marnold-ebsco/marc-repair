@@ -126,7 +126,6 @@ from .patching import (
     recode_856_missing_u,
     recode_misfiled_duplicate_245,
     recode_title_only_7xx_to_730,
-    record_missing_245,
     count_008_languages,
     find_area_code_in_041,
     fix_language_code_case,
@@ -170,6 +169,20 @@ from .report import (
 
 
 _DROPPED_RE = re.compile(r"\bdropped\b")
+
+
+def _missing_a_category(detail: str) -> str:
+    """A 7xx removed for lacking $a fails FOLIO import as delivered; the other
+    required-$a tags (1xx/6xx) load, so they log under the plain category."""
+    return "removed_7xx_missing_a" if detail.startswith("removed =7") else \
+        "field_removed_because_missing_a"
+
+
+def _identifier_ws_category(detail: str) -> str:
+    """020 with a whitespace-only $a fails FOLIO import; the other identifier
+    tags (035 tested) load."""
+    return "removed_020_whitespace_a" if detail.startswith("removed =020 ") else \
+        "removed_identifier_whitespace_a"
 
 
 def _moved_category(detail: str) -> str:
@@ -2897,14 +2910,14 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                 if args.strip_missing_required_a:
                     rec_id = record_identifier(parsed)
                     for detail in strip_missing_required_a(parsed, required_a_tags):
-                        log("field_removed_because_missing_a", True, i, rec_id, detail)
+                        log(_missing_a_category(detail), True, i, rec_id, detail)
                 rec_id = record_identifier(parsed)
                 if args.remove_010_whitespace_a:
                     for detail in strip_whitespace_only_010_a(parsed):
                         log("removed_010_whitespace_a", True, i, rec_id, detail)
                 if args.remove_identifier_whitespace_a:
                     for detail in strip_whitespace_only_identifier_a(parsed):
-                        log("removed_identifier_whitespace_a", True, i, rec_id, detail)
+                        log(_identifier_ws_category(detail), True, i, rec_id, detail)
                 if args.remove_whitespace_only_subfields:
                     for detail in strip_whitespace_only_subfields(parsed):
                         log("removed_whitespace_only_subfield", True, i, rec_id, detail)
@@ -2951,9 +2964,13 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                         log("added_field", True, i, rec_id, f"added missing {tag} field")
                 if add_default_245_effective:
                     rec_id = record_identifier(parsed)
+                    had_245 = any(f.tag == "245" for f in parsed.fields)
                     for detail in add_default_245(parsed):
-                        log("added_default_245", True, i, rec_id, detail)
-                elif record_missing_245(parsed):
+                        log("added_245_a_to_existing_245" if had_245 else "added_default_245",
+                            True, i, rec_id, detail)
+                elif not any(f.tag == "245" for f in parsed.fields):
+                    # only a record with no 245 FIELD is diverted: a 245 that
+                    # merely lacks $a loads in FOLIO as delivered
                     rec_id = record_identifier(parsed)
                     try:
                         assemble_marc(parsed)
@@ -3276,7 +3293,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         "trimmed_oversized_record", "bib_856_missing_u", "deleted_record",
     }
     if args.remove_identifier_whitespace_a:
-        active_categories.add("removed_identifier_whitespace_a")
+        active_categories.update(("removed_identifier_whitespace_a", "removed_020_whitespace_a"))
     if args.remove_whitespace_only_subfields:
         active_categories.update(
             {"removed_whitespace_only_subfield", "punctuation_only_subfield"})
@@ -3320,7 +3337,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     if args.recode_miscoded_subfields:
         active_categories.add("recovered_miscoded_subfield")
     if args.strip_missing_required_a:
-        active_categories.add("field_removed_because_missing_a")
+        active_categories.update(("field_removed_because_missing_a", "removed_7xx_missing_a"))
     if (args.move_duplicate_100_to_700 or args.move_duplicate_245_to_246
             or args.recode_misfiled_duplicate_245 or args.move_duplicate_240_to_730):
         active_categories.update(("moved_duplicate_to_added_entry", "moved_duplicate_dropped_subfield"))
@@ -3331,7 +3348,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     if ensure_specs:
         active_categories.add("added_field")
     if add_default_245_effective:
-        active_categories.add("added_default_245")
+        active_categories.update(("added_default_245", "added_245_a_to_existing_245"))
     else:
         active_categories.add("diverted_for_review")
     if args.fix_misaligned_008:

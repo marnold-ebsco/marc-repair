@@ -51,6 +51,7 @@ _FIXED_REQUIRES_ATTENTION = {
     "trimmed_oversized_record",
     "removed_existing_002",
     "field_removed_because_missing_a",
+    "removed_7xx_missing_a",
     "removed_bad_call_number",
     "removed_extra_852_b",
     "holdings_852_duplicate_nr_subfield",
@@ -111,6 +112,7 @@ _INFORMATIONAL = {
     "fixed_marc8_b2_umlaut",
     "removed_010_whitespace_a",
     "removed_identifier_whitespace_a",
+    "removed_020_whitespace_a",
     "removed_whitespace_only_subfield",
     "punctuation_only_subfield",
     "fixed_008_length",
@@ -149,6 +151,7 @@ _FLAGGED_NOT_CHANGED = {
 #: everything else.
 _NEEDS_REVIEW = {
     "added_default_245",
+    "added_245_a_to_existing_245",
     "recovered_untranscodable_subfield",
     "recovered_miscoded_subfield",
     "added_missing_852_location",
@@ -291,14 +294,21 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "merged_duplicate_040_dropped_data instead.",
     "removed_non_repeatable_duplicate": "A non-repeatable field (e.g. 001/005/008) appeared more than once on one "
     "record -- all but one copy removed.",
-    "field_removed_because_missing_a": "A heading/added-entry field (or a holdings caption field) lacked a "
-    "non-empty, non-punctuation-only $a -- the whole field removed.",
+    "field_removed_because_missing_a": "A heading field other than a 7xx (or a holdings caption "
+    "field) lacked a "
+    "non-empty, non-punctuation-only $a -- the whole field removed. (A 7xx is "
+    "logged as removed_7xx_missing_a.)",
+    "removed_7xx_missing_a": "A 7xx added-entry field (700, 710, 711) lacked a non-empty, non-"
+    "punctuation-only $a -- the whole field removed.",
     "removed_010_whitespace_a": "A 010 (LCCN) field's $a was present but made up entirely of "
     "whitespace (e.g. a single space). Only the $a subfield is removed. Any $b or $z is "
     "retained.",
-    "removed_identifier_whitespace_a": "An 019, 020, 022, 024, 028, 035 or 074 field's $a was "
-    "present but made up entirely of whitespace (e.g. a single space), which FOLIO rejects the "
-    "whole record over. Only the $a subfield is removed. Any other subfield ($z, $q, ...) is "
+    "removed_020_whitespace_a": "An 020 (ISBN) field's $a was present but made up entirely of "
+    "whitespace (e.g. a single space), which FOLIO rejects the whole record over. Only the $a "
+    "subfield is removed. Any other subfield ($q, $z, ...) is retained.",
+    "removed_identifier_whitespace_a": "An 019, 022, 024, 028, 035 or 074 field's $a was "
+    "present but made up entirely of whitespace (e.g. a single space). Only the $a subfield is "
+    "removed. Any other subfield ($z, $q, ...) is "
     "retained.",
     "removed_whitespace_only_subfield": "A subfield (on any field) was present but made up "
     "entirely of whitespace, so it held no data. Only that subfield is removed; the rest of the "
@@ -423,7 +433,12 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "added_default_008": "Record had no 008 -- a fixed generic placeholder was inserted (a blank "
     "32-byte one for a holdings record; with --add-008-date-from-773, a bib record's date is "
     "taken from its 773 $d when that gives exactly one year).",
-    "added_default_245": 'Record had no 245 -- a placeholder ($a "No title") was inserted.',
+    "added_default_245": 'Record had no 245 field -- a title was taken from another field, '
+    'or a placeholder '
+    '($a "No title") was inserted.',
+    "added_245_a_to_existing_245": "A 245 existed but had no usable $a (absent, empty or only "
+    "whitespace) -- quality fix, FOLIO loads such a record as is. A $a was taken from another "
+    'title field when one exists, otherwise a placeholder ($a "No title") was inserted.',
     "moved_extra_852_c_to_z": "852 (Location) had more than one $c (Shelving location) -- only the first "
     "is read as the location, so each later $c was moved to a $z (Public note) rather than "
     "lost. The tool is guessing it is a note; check each (listed per record).",
@@ -606,23 +621,22 @@ UNLOADABLE_CALL = "UNLOADABLE WITHOUT REMEDIATION"
 #: Categories whose underlying defect keeps the record from loading in
 #: FOLIO Data Import as delivered (judged on the record BEFORE this tool
 #: touched it), so the repair/diversion is what makes it loadable. Set by
-#: the user from live import tests; the 6xx/7xx, 008-length, 907 $a and
-#: non-repeatable-duplicate entries are their strong belief, not yet
-#: re-verified. Independent of the DATA LOSS call. Add a category here
+#: the user from a live FOLIO import test on 2026-12-16 (one defect per
+#: record; see tools/build_loadability_test.py). That test showed these
+#: LOAD, so they are deliberately NOT here: a short 008, a 245 with no
+#: $a, a 1xx/6xx with no $a, an 010 $z-only, a whitespace 035 $a, and
+#: duplicate non-repeatable fields. 907 $a (Sierra) can't be tested with
+#: a plain Data Import. Independent of the DATA LOSS call. Add a category here
 #: to label it; keep docs/REPAIR_CATEGORIES.md and the PDF intro in step.
 _CHECK_UNLOADABLE: frozenset[str] = frozenset({
-    "added_default_245",
-    "diverted_for_review",          # missing 245 with the placeholder disabled
+    "added_default_245",            # no 245 field at all (a 245 with no $a loads)
+    "diverted_for_review",          # same, with the placeholder disabled
     "added_default_008",
-    "fixed_008_length",
     "invalid_tag",
     "unfixed_non_numeric_tag",
     "removed_010_whitespace_a",
-    "removed_identifier_whitespace_a",
-    "field_removed_because_missing_a",
-    "removed_non_repeatable_duplicate",
-    "moved_duplicate_to_added_entry",      # second 100/245 etc. recoded as 7xx/246
-    "moved_duplicate_dropped_subfield",
+    "removed_020_whitespace_a",
+    "removed_7xx_missing_a",
     "record_identifier_required",   # Sierra: missing 907 $a
 })
 
@@ -633,8 +647,10 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "duplicate_identifier": "POSSIBLE DATA LOSS",
     "removed_non_repeatable_duplicate": "POSSIBLE DATA LOSS",
     "field_removed_because_missing_a": "POSSIBLE DATA LOSS",
+    "removed_7xx_missing_a": "POSSIBLE DATA LOSS",
     "removed_010_whitespace_a": "NO DATA LOSS",
     "removed_identifier_whitespace_a": "NO DATA LOSS",
+    "removed_020_whitespace_a": "NO DATA LOSS",
     "removed_whitespace_only_subfield": "NO DATA LOSS",
     "punctuation_only_subfield": "NO DATA LOSS",
     "deduped_010_lccn": "NO DATA LOSS",
@@ -664,6 +680,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "removed_existing_002": "DATA LOSS",
     "added_default_008": "NO DATA LOSS",
     "added_default_245": "NO DATA LOSS",
+    "added_245_a_to_existing_245": "NO DATA LOSS",
     "added_missing_852c": "NO DATA LOSS",
     "moved_extra_852_c_to_z": "NO DATA LOSS",
     "normalized_subfield_9_to_0": "NO DATA LOSS",
@@ -760,6 +777,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "merged_duplicate_040",
     "removed_non_repeatable_duplicate",
     "field_removed_because_missing_a",
+    "removed_7xx_missing_a",
     "removed_880_missing_6",
     "removed_invalid_subfield",
     "recovered_miscoded_subfield",
@@ -784,6 +802,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "holdings_852_duplicate_nr_subfield",
     "added_missing_852_location",
     "added_default_245",
+    "added_245_a_to_existing_245",
     "added_default_008",
     "unfixed_non_numeric_tag",
     "invalid_bibliographic_level",

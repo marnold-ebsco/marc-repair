@@ -3517,13 +3517,14 @@ class TestRecordMissing245:
         assert m.record_missing_245(parsed) is False
 
     def test_true_when_245_a_is_whitespace_only(self):
+        # FOLIO loads this as is; it is fixed as a quality control only
         parsed = m.ParsedRecord(
             leader="0" * 24, entries=[],
             fields=[m.Field_("245", "00", [("a", "  "), ("c", "by X")])],
         )
         assert m.record_missing_245(parsed) is True
 
-    def test_whitespace_a_replaced_from_246_not_duplicated(self):
+    def test_blank_246_skipped_for_a_later_good_one(self):
         parsed = m.ParsedRecord(
             leader="0" * 24, entries=[],
             fields=[m.Field_("245", "00", [("a", " "), ("c", "by X")]),
@@ -6261,7 +6262,9 @@ class TestRecodePipeline:
             "--no-recode-title-only-7xx", "--no-recode-6xx-b-to-a",
         )
         assert "=== FIXED/REQUIRES ATTENTION: recoded_" not in content
-        assert self._count(content, "field_removed_because_missing_a") == 2
+        # the 650 and the 700 now log under separate categories (700 fails FOLIO import)
+        assert self._count(content, "field_removed_because_missing_a") == 1
+        assert self._count(content, "removed_7xx_missing_a") == 1
         tags = [f.tag for f in out.fields]
         assert "730" not in tags and "700" not in tags and "650" not in tags
 

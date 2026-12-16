@@ -11,19 +11,29 @@ current state and open items.
 ### DONE (committed on `main`) -- "UNLOADABLE WITHOUT REMEDIATION" header line (2026-12-16)
 
 Per category (never per detail line), an extra isolated header line after the DATA LOSS call, when the
-defect keeps the record from loading in FOLIO as delivered. Set: `_CHECK_UNLOADABLE` in `report.py`
-(missing 245, 008 missing/short, non-numeric tag, 010/identifier whitespace `$a`, required-`$a` field
-(6xx/7xx), duplicate non-repeatable fields, Sierra missing 907 `$a`). PDF: own colour, own intro sentence.
-Basis: the user's live tests; 6xx/7xx, 008-length, 907, non-repeatable-dup were "pretty sure" -- re-verify
-with `sample_files/folio_loadability_test.mrc` (built by `tools/build_loadability_test.py`; manifest beside
-it; the oversized record is a separate file because it aborts the whole batch).
-**Gaps found building it (corrected 2026-12-16):** a 245 with NO `$a` was already fixed by
-`add_default_245` (fallback order 130/240/246/242/222, then linked 880, then "No title"). Fixed now:
-whitespace-only 245 `$a` counts as missing, and the fallback checks every field of a tag, not just the
-first. STILL OPEN: punctuation-only 245 `$a` (e.g. ".") is left alone (documented, regression-tested
-behavior; ask the user), and an 010 with only `$z` (user: unloadable) has no category.
-User's 010 test results pending: `$a` only and `$a`+`$z` expected to load. `field_removed_because_missing_a` also covers holdings caption
-fields -- label unverified there. `unfixable` and `oversized_sentinel_fixed` are not labelled.
+defect keeps the record from loading in FOLIO Data Import as delivered. Set: `_CHECK_UNLOADABLE` in
+`report.py`. PDF: own colour, own intro sentence. Basis: the user's live FOLIO import of
+`sample_files/folio_loadability_test.mrc` (one defect per record, built by
+`tools/build_loadability_test.py`, manifest beside it; oversized record is a separate file because it
+aborts the whole batch).
+
+**Failed to load:** no 245 field, no 008, non-numeric tag, 010 whitespace `$a`, 020 whitespace `$a`,
+700/710 with no `$a`. **Loaded fine:** 245 without `$a` (`$b` only, whitespace, ".", `$c` only), short 008,
+010 `$z`-only / `$a`-only / `$a`+`$z`, 035 whitespace `$a`, 600/650 no `$a`, duplicate 100/245/008.
+907 `$a` (Sierra) can't be tested by plain Data Import; `record_identifier_required` stays labelled on the
+user's word.
+
+Categories split by outcome (same switch as the original): `added_default_245` (no 245 field, labelled) /
+`added_245_a_to_existing_245` (quality fix, NOT labelled; whitespace-only `$a` counts as missing);
+`removed_7xx_missing_a` (labelled) / `field_removed_because_missing_a` (1xx/6xx/holdings);
+`removed_020_whitespace_a` (labelled) / `removed_identifier_whitespace_a` (other tags).
+`--no-add-default-245` / `--guarantee-importable` now divert only a record with no 245 FIELD.
+Labels removed from: `fixed_008_length`, duplicate non-repeatable categories.
+
+**Next:** user to load the 34-record file again -- new records test whitespace `$a` in 019/022/024/028/074
+and no-`$a` 100/110/611/651/711/730. Then label/split further per result. `field_removed_because_missing_a`
+also covers holdings caption fields (unverified). Punctuation-only 245 `$a` is still left alone.
+010 with only `$z` loads, so no check is needed.
 
 ### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)
 
