@@ -3516,6 +3516,25 @@ class TestRecordMissing245:
         )
         assert m.record_missing_245(parsed) is False
 
+    def test_true_when_245_a_is_whitespace_only(self):
+        parsed = m.ParsedRecord(
+            leader="0" * 24, entries=[],
+            fields=[m.Field_("245", "00", [("a", "  "), ("c", "by X")])],
+        )
+        assert m.record_missing_245(parsed) is True
+
+    def test_whitespace_a_replaced_from_246_not_duplicated(self):
+        parsed = m.ParsedRecord(
+            leader="0" * 24, entries=[],
+            fields=[m.Field_("245", "00", [("a", " "), ("c", "by X")]),
+                    m.Field_("246", "3 ", [("a", " ")]),
+                    m.Field_("246", "3 ", [("a", "Varying title")])],
+        )
+        details = m.add_default_245(parsed)
+        assert details == ["populated missing 245 from 246: $a'Varying title'"]
+        f245 = next(f for f in parsed.fields if f.tag == "245")
+        assert f245.subfields == [("a", "Varying title"), ("c", "by X")]
+
 
 class TestAddDefault245:
     def test_inserts_placeholder_when_missing(self):

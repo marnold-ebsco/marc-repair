@@ -53,6 +53,13 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
         ("lt-no245", "no 245", _rec("lt-no245", drop=("245",))),
         ("lt-245-no-a", "245 present, no $a (only $b)",
          _rec("lt-245-no-a", t245=F("245", "00", [("b", "Subtitle only")]))),
+        ("lt-245-ws-a", "245 with whitespace-only $a",
+         _rec("lt-245-ws-a", t245=F("245", "00", [("a", " "), ("c", "by X")]))),
+        ("lt-245-punct-a", "245 with punctuation-only $a (not yet detected)",
+         _rec("lt-245-punct-a", t245=F("245", "00", [("a", ".")]))),
+        ("lt-245-no-a-has-246", "245 with no $a, usable 246 exists (fallback)",
+         _rec("lt-245-no-a-has-246", t245=F("245", "00", [("c", "by X")]),
+              extra=[F("246", "3 ", [("a", "Varying title")])])),
         ("lt-no008", "no 008", _rec("lt-no008", drop=("008",))),
         ("lt-short008", "008 only 30 characters", _rec(
             "lt-short008", t008=F("008", None, None, content=GOOD_008[:30]))),

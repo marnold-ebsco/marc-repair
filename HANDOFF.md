@@ -17,8 +17,12 @@ defect keeps the record from loading in FOLIO as delivered. Set: `_CHECK_UNLOADA
 Basis: the user's live tests; 6xx/7xx, 008-length, 907, non-repeatable-dup were "pretty sure" -- re-verify
 with `sample_files/folio_loadability_test.mrc` (built by `tools/build_loadability_test.py`; manifest beside
 it; the oversized record is a separate file because it aborts the whole batch).
-**Gaps found building it:** no category fires for a 245 without `$a`, or an 010 with only `$z`
-(both would be unloadable per the user). `field_removed_because_missing_a` also covers holdings caption
+**Gaps found building it (corrected 2026-12-16):** a 245 with NO `$a` was already fixed by
+`add_default_245` (fallback order 130/240/246/242/222, then linked 880, then "No title"). Fixed now:
+whitespace-only 245 `$a` counts as missing, and the fallback checks every field of a tag, not just the
+first. STILL OPEN: punctuation-only 245 `$a` (e.g. ".") is left alone (documented, regression-tested
+behavior; ask the user), and an 010 with only `$z` (user: unloadable) has no category.
+User's 010 test results pending: `$a` only and `$a`+`$z` expected to load. `field_removed_because_missing_a` also covers holdings caption
 fields -- label unverified there. `unfixable` and `oversized_sentinel_fixed` are not labelled.
 
 ### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)

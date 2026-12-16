@@ -1119,12 +1119,12 @@ def resolve_245_fallback(parsed: ParsedRecord) -> tuple[str, list[tuple[str, str
     Returns None if nothing usable was found either way.
     """
     for tag in _245_FALLBACK_TAGS:
-        field = next((f for f in parsed.fields if f.tag == tag and not f.is_control()), None)
-        if field is None:
-            continue
-        value = next((d for c, d in field.subfields if c == "a" and d), None)
-        if value:
-            return tag, [("a", value)]
+        for field in parsed.fields:
+            if field.tag != tag or field.is_control():
+                continue
+            value = next((d for c, d in field.subfields if c == "a" and d.strip()), None)
+            if value:
+                return tag, [("a", value)]
 
     for tag in ("245",) + _245_FALLBACK_TAGS:
         prefix = f"{tag}-"
@@ -1133,7 +1133,7 @@ def resolve_245_fallback(parsed: ParsedRecord) -> tuple[str, list[tuple[str, str
                 continue
             if not any(c == "6" and d.startswith(prefix) for c, d in f.subfields):
                 continue
-            value = next((d for c, d in f.subfields if c == "a" and d), None)
+            value = next((d for c, d in f.subfields if c == "a" and d.strip()), None)
             if value:
                 return f"880 linked to {tag}", [("a", value)]
     return None
@@ -1175,7 +1175,8 @@ def looks_like_abandoned_record(parsed: ParsedRecord) -> bool:
 
 
 def record_missing_245(parsed: ParsedRecord) -> bool:
-    """True if `parsed` has no 245 field, or a 245 with no non-empty $a --
+    """True if `parsed` has no 245 field, or a 245 with no non-blank $a
+    (absent, empty or whitespace-only; punctuation-only is still left alone) --
     the same condition `add_default_245` itself fixes. Pulled out as its
     own predicate so a caller that wants to know *whether* a record would
     need fixing, without actually fixing it (e.g. --no-add-default-245
@@ -1184,7 +1185,7 @@ def record_missing_245(parsed: ParsedRecord) -> bool:
     `main`'s bib loop."""
     field245 = next((f for f in parsed.fields if f.tag == "245"), None)
     return field245 is None or not any(
-        code == "a" and data for code, data in field245.subfields
+        code == "a" and data.strip() for code, data in field245.subfields
     )
 
 
@@ -1225,7 +1226,7 @@ def add_default_245(parsed: ParsedRecord) -> list[str]:
             # drop any $a that's present but empty, so the new $a doesn't
             # end up alongside a second, empty $a
             other_subfields = [
-                (c, d) for c, d in field245.subfields if not (c == "a" and not d)
+                (c, d) for c, d in field245.subfields if not (c == "a" and not d.strip())
             ]
             field245.subfields = list(subfields) + other_subfields
 
