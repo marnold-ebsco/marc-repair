@@ -278,6 +278,35 @@ def build_part2() -> list[tuple[str, str, bytes]]:
     return cases
 
 
+#: Part 3: the SAME subfield matrices with $a ABSENT, whitespace-only and punctuation-only
+#: (part 2 only used an empty $a), for 1xx/2xx, plus 7xx with $a absent.
+_MATRIX3_7XX = {
+    "700": ("1 ", "bcdeqngfjklmoprstux04" + "hi1235678"),
+    "710": ("2 ", "bcdefgklmnoprstux04" + "hi1235678"),
+    "711": ("2 ", "cdefgjklnpqstux04" + "i1235678"),
+}
+
+
+def build_part3() -> list[tuple[str, str, bytes]]:
+    F = m.Field_
+    cases: list[tuple[str, str, bytes]] = []
+    variants = (("absent", None), ("ws", " "), ("punct", "."))
+    for tag, (ind, codes) in _MATRIX2.items():
+        for vname, aval in variants:
+            for code in codes:
+                subs = ([] if aval is None else [("a", aval)]) + [(code, "Test")]
+                rid = f"lt3-{tag}-a-{vname}-plus-{code}"
+                fld = F(tag, ind, subs)
+                raw = _rec(rid, t245=fld) if tag == "245" else _rec(rid, extra=[fld])
+                cases.append((rid, f"{tag} $a {vname} plus only ${code}", raw))
+    for tag, (ind, codes) in _MATRIX3_7XX.items():
+        for code in codes:
+            rid = f"lt3-{tag}-a-absent-plus-{code}"
+            cases.append((rid, f"{tag} $a absent plus only ${code}", _rec(
+                rid, extra=[F(tag, ind, [(code, "Test")])])))
+    return cases
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     cases, big = build()
@@ -299,7 +328,16 @@ def main() -> None:
         fh.write("record 001\tdefect\n")
         for rid, why, _raw in part2:
             fh.write(f"{rid}\t{why}\n")
-    print(f"wrote {len(cases)} records + 1 oversized + {len(part2)} part-2 records to {OUT_DIR}")
+    part3 = build_part3()
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part3.mrc"), "wb") as fh:
+        for _rid, _why, raw in part3:
+            fh.write(raw)
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part3_manifest.txt"), "w") as fh:
+        fh.write("record 001\tdefect\n")
+        for rid, why, _raw in part3:
+            fh.write(f"{rid}\t{why}\n")
+    print(f"wrote {len(cases)} + {len(part2)} (part 2) + {len(part3)} (part 3) records "
+          f"+ 1 oversized to {OUT_DIR}")
 
 
 if __name__ == "__main__":
