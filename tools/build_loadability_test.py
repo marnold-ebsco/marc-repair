@@ -261,6 +261,20 @@ def build_part2() -> list[tuple[str, str, bytes]]:
             subs = [("a", "")] + [(c, "Test") for c in grp]
             cases.append((rid, f"{tag} empty $a plus ${' $'.join(grp)} (each fails alone)",
                           _rec(rid, extra=[F(tag, ind, subs)])))
+    # more subfields not in the first matrix ($h $i and the control/link ones 1 2 3 5 6 7 8),
+    # one at a time, then ALL non-name candidates together (if that loads, bisect it)
+    more_codes = {"700": ("1 ", "hi1235678"), "710": ("2 ", "hi1235678"),
+                  "711": ("2 ", "i1235678")}
+    for tag, (ind, codes) in more_codes.items():
+        for code in codes:
+            rid = f"lt2-{tag}-empty-a-plus-{code}"
+            cases.append((rid, f"{tag} empty $a plus only ${code}", _rec(
+                rid, extra=[F(tag, ind, [("a", ""), (code, "Test")])])))
+        everything = fail_alone[tag][1] + codes
+        rid = f"lt2-{tag}-empty-a-ALL-non-name"
+        subs = [("a", "")] + [(c, "Test") for c in everything]
+        cases.append((rid, f"{tag} empty $a plus every non-name subfield: {everything}",
+                      _rec(rid, extra=[F(tag, ind, subs)])))
     return cases
 
 
