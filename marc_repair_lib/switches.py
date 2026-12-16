@@ -62,7 +62,8 @@ SWITCHES: tuple[Switch, ...] = (
        "in any position in the field"),
     _s("strip_missing_required_a", "remove-fields-missing-required-a", True, "both",
        "field_removed_because_missing_a removed_7xx_missing_a "
-       "missing_required_a_flagged", "--no-strip-missing-required-a"),
+       "missing_required_a_flagged removed_unusable_1xx_a",
+       "--no-strip-missing-required-a"),
     _s("fix_invalid_tags", "fix-invalid-tags", True, "both", "invalid_tag"),
     _s("fix_misaligned_008", "fix-misaligned-008", True, "bib",
        "fixed_misaligned_008"),

@@ -422,6 +422,15 @@ BIB_ROWS = [
         "`--no-strip-missing-required-a`; `--required-a-tags-file`",
     ),
     CategoryRow(
+        "100/110/111 whose $a is only punctuation (or whitespace) with no other name "
+        "subfield -- FOLIO rejects the record over it (**unloadable without "
+        "remediation**); with the $a absent or empty it loads",
+        "Removed only the junk $a subfield", "Yes (`--no-strip-missing-required-a`)",
+        "`removed_unusable_1xx_a`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, not even via --log-full",
+        "`--no-strip-missing-required-a`",
+    ),
+    CategoryRow(
         "Missing-required-$a removal for a 700/710/711/720 with no other name subfield "
         "(e.g. only $e/$x/$0/$4, or $m/$o/$r/$s; see `NAME_SUBFIELDS`) -- logged "
         "separately because FOLIO rejects the "

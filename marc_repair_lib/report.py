@@ -113,6 +113,7 @@ _INFORMATIONAL = {
     "removed_010_whitespace_a",
     "removed_identifier_whitespace_a",
     "removed_035_whitespace_a",
+    "removed_unusable_1xx_a",
     "removed_whitespace_only_subfield",
     "punctuation_only_subfield",
     "fixed_008_length",
@@ -298,6 +299,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "field_removed_because_missing_a": "A holdings heading or caption field lacked a non-empty, "
     "non-punctuation-only $a -- the whole field removed. (Bib 1xx/6xx are only flagged, see "
     "missing_required_a_flagged; a bib 700/710/711/720 is logged as removed_7xx_missing_a.)",
+    "removed_unusable_1xx_a": "A 100, 110 or 111 had a $a that was only punctuation (or only "
+    "whitespace) and no other name subfield, which FOLIO rejects the record over. Only that "
+    "$a is removed; the rest of the field stays (it then has no $a, which loads, and is "
+    "flagged as missing_required_a_flagged).",
     "missing_required_a_flagged": "A heading field (1xx, 6xx, a 700/710/711 with another "
     "name subfield, or any other tag in required_a_tags.txt) lacked a non-empty, "
     "non-punctuation-only $a. "
@@ -642,6 +647,7 @@ _CHECK_UNLOADABLE: frozenset[str] = frozenset({
     "removed_010_whitespace_a",
     "removed_identifier_whitespace_a",
     "removed_7xx_missing_a",
+    "removed_unusable_1xx_a",
     "record_identifier_required",   # Sierra: missing 907 $a
 })
 
@@ -654,6 +660,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "field_removed_because_missing_a": "POSSIBLE DATA LOSS",
     "removed_7xx_missing_a": "POSSIBLE DATA LOSS",
     "missing_required_a_flagged": "NO DATA LOSS",
+    "removed_unusable_1xx_a": "NO DATA LOSS",
     "removed_010_whitespace_a": "NO DATA LOSS",
     "removed_identifier_whitespace_a": "NO DATA LOSS",
     "removed_035_whitespace_a": "NO DATA LOSS",

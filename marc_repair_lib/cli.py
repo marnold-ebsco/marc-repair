@@ -148,6 +148,7 @@ from .patching import (
     strip_invalid_subfield_codes,
     strip_missing_required_a,
     flag_missing_required_a,
+    strip_unusable_1xx_a,
     REMOVE_IF_MISSING_A_TAGS,
     strip_null_identifiers,
     strip_880_missing_6,
@@ -2918,6 +2919,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                             parsed, required_a_tags & REMOVE_IF_MISSING_A_TAGS,
                             keep_with_name_text=True):
                         log(_missing_a_category(detail), True, i, rec_id, detail)
+                    for detail in strip_unusable_1xx_a(parsed):
+                        log("removed_unusable_1xx_a", True, i, rec_id, detail)
                     for detail in flag_missing_required_a(parsed, required_a_tags):
                         log("missing_required_a_flagged", False, i, rec_id, detail)
                 rec_id = record_identifier(parsed)
@@ -3347,7 +3350,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("recovered_miscoded_subfield")
     if args.strip_missing_required_a:
         active_categories.update(("field_removed_because_missing_a", "removed_7xx_missing_a",
-                                  "missing_required_a_flagged"))
+                                  "missing_required_a_flagged", "removed_unusable_1xx_a"))
     if (args.move_duplicate_100_to_700 or args.move_duplicate_245_to_246
             or args.recode_misfiled_duplicate_245 or args.move_duplicate_240_to_730):
         active_categories.update(("moved_duplicate_to_added_entry", "moved_duplicate_dropped_subfield"))

@@ -51,7 +51,11 @@ combination and the all-together field of the subfields that fail alone in 700/7
 $6 $7 $8` each alone and all together. So the 7xx rule (keep only with a `NAME_SUBFIELDS` subfield) stands, and
 1xx/2xx need no removal or label. `folio_loadability_test_REPAIRED.mrc` (191 records, current code) loaded with NO
 errors (2026-12-16): the repairs make every failing record loadable. Still to load: part 3
-(`folio_loadability_test_part3.mrc`: 1xx/2xx matrices with `$a` absent/whitespace/"." and 7xx with `$a` absent). Punctuation-only 245 `$a` is still left alone.
+(`folio_loadability_test_part3.mrc`) results: `$a` ABSENT or EMPTY loads for every 1xx/2xx/7xx-name pattern
+EXCEPT 7xx (needs name text); a 100/110/111 with a whitespace- or punctuation-only `$a` and no name subfield
+FAILS (100/110 + only e/0/4; 111 + only e/j/q/0/4); 130/24x/245/246/21x/22x/247 never fail. Fix:
+`strip_unusable_1xx_a` removes just the junk `$a` (`removed_unusable_1xx_a`, INFORMATIONAL, labelled); whitespace was
+already stripped by the general sweep, so the real gap was punctuation-only. 7xx with `$a` absent = empty (rule stands). Punctuation-only 245 `$a` is still left alone.
 010 with only `$z` loads, so no check is needed.
 
 ### DONE (committed on `main`, not pushed: `36b6b9e`) -- extra 852 `$c` moved to `$z`, `--move-extra-852-c-to-z` (2026-12-16)

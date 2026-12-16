@@ -3048,6 +3048,10 @@ NAME_SUBFIELDS = {
     "710": frozenset("bcdfgklnptu"),
     "711": frozenset("cdfgklnptu"),
     "720": frozenset(),
+    # 100/110/111 with a whitespace/punctuation-only $a fail the same way (live test 2026-12-16)
+    "100": frozenset("bcdfgjklnpqtu"),
+    "110": frozenset("bcdfgklnptu"),
+    "111": frozenset("cdfgklnptu"),
 }
 
 
@@ -3057,6 +3061,30 @@ def _has_name_text(f: Field_) -> bool:
         code in codes and data and not _is_punctuation_only(data)
         for code, data in f.subfields
     )
+
+
+def strip_unusable_1xx_a(
+    parsed: ParsedRecord, tags: frozenset[str] = frozenset({"100", "110", "111"})
+) -> list[str]:
+    """FOLIO rejects a 100/110/111 whose $a is present but only whitespace or
+    punctuation (it tries to build a contributor name from it) unless another
+    name-bearing subfield is there (`NAME_SUBFIELDS`); with the $a absent or
+    empty the field loads. Remove just that junk $a, keep the rest of the field
+    (category "removed_unusable_1xx_a"; nothing of value is lost)."""
+    details = []
+    for f in parsed.fields:
+        if f.is_control() or f.tag not in tags or _has_real_a(f) or _has_name_text(f):
+            continue
+        junk = [(code, data) for code, data in f.subfields
+                if code == "a" and data and (not data.strip() or _is_punctuation_only(data))]
+        if not junk:
+            continue
+        body = _log_preview("".join(f"${code}{data}" for code, data in f.subfields))
+        f.subfields = [sf for sf in f.subfields if sf not in junk]
+        details.append(
+            f"=={f.tag}  {f.indicators}{body}\t(unusable $a {junk[0][1]!r} removed; no other "
+            "name subfield, FOLIO rejects the field otherwise)")
+    return details
 
 
 def flag_missing_required_a(parsed: ParsedRecord, tags: set[str]) -> list[str]:

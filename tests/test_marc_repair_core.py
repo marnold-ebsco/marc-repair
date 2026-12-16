@@ -1680,3 +1680,27 @@ class TestSevenXXNameSubfields:
         assert set(NAME_SUBFIELDS["711"]) == set("cdfgklnptu")
         assert "j" in NAME_SUBFIELDS["700"] and "j" not in NAME_SUBFIELDS["711"]
         assert "q" in NAME_SUBFIELDS["700"] and "q" not in NAME_SUBFIELDS["711"]
+
+
+class TestUnusable1xxA:
+    @staticmethod
+    def _rec(*fields):
+        return m.ParsedRecord(leader="0" * 24, entries=[], fields=list(fields))
+
+    def test_punctuation_a_with_only_relator_is_removed_but_field_kept(self):
+        r = self._rec(m.Field_("100", "1 ", [("a", "."), ("e", "author")]))
+        out = m.strip_unusable_1xx_a(r)
+        assert len(out) == 1
+        assert r.fields[0].subfields == [("e", "author")]
+
+    def test_kept_when_a_name_subfield_is_present(self):
+        r = self._rec(m.Field_("100", "1 ", [("a", "."), ("d", "1900-")]))
+        assert m.strip_unusable_1xx_a(r) == []
+        assert r.fields[0].subfields == [("a", "."), ("d", "1900-")]
+
+    def test_real_a_and_empty_a_untouched_and_111_j_q_do_not_count(self):
+        r = self._rec(m.Field_("100", "1 ", [("a", "Smith"), ("e", "author")]),
+                      m.Field_("110", "2 ", [("a", ""), ("e", "author")]),
+                      m.Field_("111", "2 ", [("a", "."), ("j", "x"), ("q", "y")]))
+        out = m.strip_unusable_1xx_a(r)
+        assert len(out) == 1 and out[0].startswith("==111")
