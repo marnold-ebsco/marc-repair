@@ -191,7 +191,8 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
         ("lt-700-empty-a-e", "700 empty $a plus $e", _rec(
             "lt-700-empty-a-e", extra=[F2("700", "1 ", [('a', ''), ('e', 'author')])])),
         ("lt-700-ws-a-de", "700 whitespace $a plus $d and $e", _rec(
-            "lt-700-ws-a-de", extra=[F2("700", "1 ", [('a', ' '), ('d', '1900-'), ('e', 'author')])])),
+            "lt-700-ws-a-de", extra=[F2(
+                "700", "1 ", [('a', ' '), ('d', '1900-'), ('e', 'author')])])),
         ("lt-700-empty-a-t", "700 empty $a plus $t (title)", _rec(
             "lt-700-empty-a-t", extra=[F2("700", "1 ", [('a', ''), ('t', 'A title')])])),
         ("lt-700-punct-a-e", "700 punctuation-only $a plus $e", _rec(
