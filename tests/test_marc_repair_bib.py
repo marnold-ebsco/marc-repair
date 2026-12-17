@@ -1261,6 +1261,27 @@ class TestFindSuspectHexEncodedMarc8:
         assert "POSSIBLE DATA LOSS" in detail
         assert "recovered" not in detail
 
+    def test_preview_has_no_stray_leading_byte_and_restores_active_cjk_escape(self):
+        # Every real decoded run starts with a stray 0xA8 (shown as "·"),
+        # and a run that starts inside EACC text lost its "\x1b$1" (so its
+        # first characters printed as "!Ct!5.!=u"). Real .b11227394 $c.
+        raw = (
+            "\x1b$1!0}!>C"
+            "{a82143}{742135}{2e213d}{751b28}{422028}{49616e}{204d2e}"
+            "{204475}{677569}{642920}{1b2431}"
+            "!UN\x1b(B ; \x1b$1!\\l!Iw!:g!YF\x1b(B."
+        )
+        detail = m.find_suspect_hex_encoded_marc8(self._record(raw))[0][1]
+        assert "\u00b7" not in detail
+        assert "!Ct" not in detail
+        assert "(Ian M. Duguid)" in detail
+
+    def test_unconvertible_decode_with_escape_is_not_recoverable(self):
+        pytest.importorskip("pymarc")
+        # an escape in the decoded bytes used to be enough to call it recovered
+        assert m._hex_brace_decode_looks_recoverable(b"abc \x1b$1oO", True) is False
+        assert m._hex_brace_decode_looks_recoverable(b"plain readable text", True) is True
+
     def test_does_not_flag_plain_text_without_brace_hex_pattern(self):
         parsed = self._record("\x1b$1oWIoKOoLp\x1b(B plain text, no braces")
         assert m.find_suspect_hex_encoded_marc8(parsed) == []

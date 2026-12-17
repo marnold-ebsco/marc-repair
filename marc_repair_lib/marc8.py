@@ -1362,10 +1362,68 @@ def _hex_brace_decode_looks_recoverable(decoded: bytes, clean: bool) -> bool:
     text = decoded.decode("latin-1")
     if "{" in text or "}" in text:
         return False
-    if "\x1b" in text:
-        return True  # a MARC-8 escape sequence survived the decode
-    printable = sum(1 for c in text if c.isprintable() or c in "\t\n")
-    return printable / len(text) >= 0.9
+    try:
+        preview = _marc8_preview_strict(decoded)
+    except ImportError:
+        # No converter to check against: judge the raw bytes the old way.
+        if "\x1b" in text:
+            return True
+        printable = sum(1 for c in text if c.isprintable() or c in "\t\n")
+        return printable / len(text) >= 0.9
+    # Recovered means the bytes really convert to clean text: the converter
+    # raised no warning and no escape, control byte or brace survived.
+    if preview is None or not preview.strip():
+        return False
+    if "{" in preview or "}" in preview:
+        return False
+    if any(ord(c) < 32 and c not in "\t\n" for c in preview):
+        return False
+    printable = sum(1 for c in preview if c.isprintable() or c in "\t\n")
+    return printable / len(preview) >= 0.9
+
+
+#: A stray 0xA8 byte leads every decoded hex run seen in real data
+#: (WTS_bibs_2026-12-15: .b11165406, .b11227394, .b11077347, .b11188236,
+#: .b11257982) -- it belongs to the hex wrapper, not to the text, and
+#: showed up as a "·" before every recovered preview.
+_STRAY_LEAD_BYTE = 0xA8
+
+_ACTIVE_ESCAPE_RE = re.compile(r"\x1b(?:\$1|\([BS2NQ]|[pgs])")
+
+
+def _clean_decoded_run(decoded: bytes, field_text: str, run_start: int) -> bytes:
+    """Tidy the bytes decoded from one hex run before previewing them:
+    drop the stray leading 0xA8, trailing NULs and a trailing escape that
+    opens nothing; and, when the run starts inside text that was already in
+    the 3-byte CJK (EACC) character set, put that set's escape back in
+    front so the run's first characters convert instead of printing as
+    ASCII punctuation."""
+    if decoded[:1] == bytes([_STRAY_LEAD_BYTE]):
+        decoded = decoded[1:]
+    decoded = decoded.rstrip(b"\x00")
+    for dangling in (b"\x1b$1", b"\x1b(B"):
+        if decoded.endswith(dangling):
+            decoded = decoded[:-len(dangling)]
+    if decoded and not decoded.startswith(b"\x1b"):
+        active = _ACTIVE_ESCAPE_RE.findall(field_text[:run_start])
+        if active and active[-1] == "\x1b$1":
+            decoded = b"\x1b$1" + decoded
+    return decoded
+
+
+def _marc8_preview_strict(decoded: bytes) -> str | None:
+    """Like `_marc8_bytes_to_readable_preview` but None instead of a
+    fallback when the converter objects. ImportError if pymarc is missing."""
+    from pymarc.marc8 import marc8_to_unicode
+    try:
+        captured_stderr = io.StringIO()
+        with redirect_stderr(captured_stderr):
+            result = marc8_to_unicode(decoded, hide_utf8_warnings=True)
+        if captured_stderr.getvalue():
+            return None
+        return str(result)
+    except Exception:
+        return None
 
 
 def _marc8_bytes_to_readable_preview(decoded: bytes) -> str:
@@ -1497,10 +1555,11 @@ def find_suspect_hex_encoded_marc8(
                 run = match.group()
                 n_groups += len(_HEX_BRACE_GROUP_RE.findall(run))
                 decoded, layers, clean = _decode_hex_brace_run(run)
+                decoded = _clean_decoded_run(decoded, text, match.start())
                 max_layers = max(max_layers, layers)
                 recoverable = _hex_brace_decode_looks_recoverable(decoded, clean)
                 if recoverable:
-                    previews.append(_marc8_bytes_to_readable_preview(decoded))
+                    previews.append(_marc8_bytes_to_readable_preview(decoded).strip())
                 else:
                     all_recoverable = False
                     previews.append(decoded.decode("latin-1"))

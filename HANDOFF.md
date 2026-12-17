@@ -1710,6 +1710,9 @@ recovered before assuming the script itself is at fault.
   (`HEX_DAMAGED_CUT_OFF`, category `cut_off_in_hex_field`, handled in `cli.py`): the converted text is kept as
   received and a note is appended to the hex entry (`HEX_CUT_OFF_NOTE`). If the hex check is off it falls back to
   `recovered_untranscodable_subfield`. Cut-offs with no hex runs are unchanged except the readable-tail/LoC wording.
-- Open: previews start with a stray `·` / `!Df`-style prefix (boundary-shifted leading byte of the decode), and the
-  505-09 preview still has raw `\x1b` junk although classed "recovered". Not fixed; worth a look before catalogers
-  see it. Tests: 1090 pass, flake8 clean (used `venv/`, no `.venv` in this checkout).
+- Follow-up fixes: every decoded hex run starts with a stray 0xA8 (was shown as `·`) -- stripped in
+  `_clean_decoded_run`, which also drops trailing NULs/dangling escapes and restores the active `ESC $1` when a run
+  starts inside CJK text (so `!Ct!5.!=u` now reads `杜古德 (Ian M. Duguid)`). `_hex_brace_decode_looks_recoverable`
+  now requires the bytes to convert cleanly (no converter warning, no ESC/control/brace left) instead of accepting any
+  decode containing an escape, so 505-09 of `.b11165406` is now POSSIBLE DATA LOSS. Known blemish: the raw preview of a
+  non-recoverable run can show an added leading `ESC $1`. 1092 tests pass, flake8 clean (used `venv/`, no `.venv`).
