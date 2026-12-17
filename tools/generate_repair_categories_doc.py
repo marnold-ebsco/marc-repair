@@ -169,7 +169,8 @@ BIB_ROWS = [
         "subfield ending in a multi-byte MARC-8 (CJK) character whose bytes "
         "were cut off keeps its readable text, with the cut-off character "
         "replaced by U+FFFD",
-        "Replaced the cut-off character with U+FFFD",
+        "Replaced the cut-off character with U+FFFD (not in hex-garbled text: "
+        "noted under `suspect_hex_encoded_marc8`, no marker added)",
         "n/a (only if it occurs)", "`recovered_untranscodable_subfield`",
         "NEEDS REVIEW", "**Yes**",
         "`--no-transcode-marc8` (skips this entirely)",

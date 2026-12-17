@@ -63,6 +63,9 @@ from .core import (
 )
 from .marc8 import (
     DEFAULT_B2_LEXICON_PATH,
+    HEX_CUT_OFF_NOTE,
+    HEX_DAMAGED_CUT_OFF,
+    cut_off_label,
     build_marc8_corpus_index,
     find_suspect_hex_encoded_marc8,
     find_suspect_marc8_escapes,
@@ -211,6 +214,8 @@ def _untranscodable_category(detail: str) -> str:
     character is a guess to review."""
     if "; dropped " in detail:
         return "removed_untranscodable_subfield"
+    if HEX_DAMAGED_CUT_OFF in detail:
+        return "cut_off_in_hex_field"
     return "recovered_untranscodable_subfield"
 
 
@@ -2857,7 +2862,23 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     else:
                         rec_id = record_identifier(parsed)
                         for detail in removed_untranscodable:
-                            log(_untranscodable_category(detail), True, i, rec_id, detail)
+                            category = _untranscodable_category(detail)
+                            if category == "cut_off_in_hex_field":
+                                # The hex finding for this very subfield is
+                                # the one entry to look at: note the
+                                # cut-off there instead of listing it twice.
+                                label = cut_off_label(detail)
+                                host = next((
+                                    e for e in reversed(log_entries)
+                                    if e.record_idx == i
+                                    and e.category == "suspect_hex_encoded_marc8"
+                                    and e.detail.startswith(label + ":")
+                                ), None)
+                                if host is not None:
+                                    host.detail += HEX_CUT_OFF_NOTE
+                                    continue
+                                category = "recovered_untranscodable_subfield"
+                            log(category, True, i, rec_id, detail)
                         if transcoded:
                             log("transcoded_marc8", True, i, rec_id, "transcoded MARC-8 -> UTF-8")
                 if args.fix_mojibake:

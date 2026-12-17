@@ -93,9 +93,10 @@ class _Marc8Recovered(RuntimeError):
     """A subfield whose last multi-byte character was cut off: `text` is
     the readable part, with the cut-off character replaced by U+FFFD."""
 
-    def __init__(self, message: str, text: str) -> None:
+    def __init__(self, message: str, text: str, hex_damaged: bool = False) -> None:
         super().__init__(message)
         self.text = text
+        self.hex_damaged = hex_damaged
 
 
 #: Stands in for a character whose bytes were cut off (Unicode "unknown character").
@@ -1394,70 +1395,139 @@ def _marc8_bytes_to_readable_preview(decoded: bytes) -> str:
         return decoded.decode("latin-1")
 
 
-def find_suspect_hex_encoded_marc8(parsed: ParsedRecord) -> list[tuple[str, str]]:
+#: What a cataloger is told to do about a recovered or damaged field.
+CHECK_AUTHORITATIVE_SOURCE = "compare against an authoritative source (e.g. LoC)"
+
+#: Note appended to a hex finding when the same subfield also ended in a
+#: cut-off multi-byte character (see `transcode_marc8_to_utf8`).
+HEX_DAMAGED_CUT_OFF = "hex-damaged field, text kept as received (see suspect_hex_encoded_marc8)"
+
+HEX_CUT_OFF_NOTE = (
+    "; this subfield also ends in a cut-off character -- left as received, "
+    "no replacement marker added"
+)
+
+_TITLE_MAX_CHARS = 50
+
+
+def cut_off_label(detail: str) -> str:
+    """The field label at the front of a cut-off detail line (everything
+    before " (MARC-8 encoding expected"), for matching it to a finding."""
+    return detail.split(" (MARC-8 encoding expected", 1)[0]
+
+
+def _record_title(parsed: ParsedRecord) -> str:
+    """The record's 245 $a as readable text (trimmed of trailing ISBD
+    punctuation and shortened), or "" if there isn't one -- context for a
+    log line so a cataloger can tell which item it is. MARC-8 records are
+    run through the same preview conversion the hex findings use."""
+    for f in parsed.fields:
+        if f.tag != "245" or f.is_control():
+            continue
+        for code, text in f.subfields:
+            if code != "a" or not text:
+                continue
+            if parsed.leader[9:10] != UNICODE_ENCODING_BYTE:
+                try:
+                    text = _marc8_bytes_to_readable_preview(text.encode("latin-1"))
+                except UnicodeEncodeError:
+                    pass
+            text = text.strip().rstrip(" /:;,=").strip()
+            if len(text) > _TITLE_MAX_CHARS:
+                text = text[:_TITLE_MAX_CHARS].rstrip() + "..."
+            return text
+        return ""
+    return ""
+
+
+def field_label(parsed: ParsedRecord, f, code: str = "", *, title_cache: list | None = None) -> str:
+    """How a log line names a field: "=880 $a (paired with 246-02) in
+    "Title"". The $6 link says which field an 880 stands in for; the
+    title says which item it is. `title_cache` (a one-item list) lets a
+    caller compute the title at most once per record."""
+    label = f"={f.tag}" + (f" ${code}" if code else "")
+    if not f.is_control():
+        for c, v in f.subfields:
+            if c == "6" and v:
+                label += f" (paired with {v.split('/', 1)[0]})"
+                break
+    if title_cache is None:
+        title = _record_title(parsed)
+    else:
+        if not title_cache:
+            title_cache.append(_record_title(parsed))
+        title = title_cache[0]
+    if title:
+        label += f' in "{title}"'
+    return label
+
+
+def find_suspect_hex_encoded_marc8(
+    parsed: ParsedRecord, verbose: bool = False,
+) -> list[tuple[str, str]]:
     """Flag a run of "{xxxxxx}" (6 hex-digit characters in literal
     curly braces) in any field's content -- see the module-level
     comment above `_HEX_BRACE_GROUP_RE` for what actually produces
-    this and how it's confirmed to decode. Each finding includes the
-    decoded preview -- rendered as readable Unicode text via
-    `_marc8_bytes_to_readable_preview` when the decode looks
-    recoverable, or the raw latin-1 bytes otherwise -- followed by an
-    explicit data-loss call (see `_hex_brace_decode_looks_recoverable`)
-    and a succinct description of the hex-brace run itself. Original
-    surrounding context -- up to 10 characters immediately before and
-    after the run, never the run itself, which can be very long -- is
-    only appended when the decode is NOT recoverable; once the real
-    text has been recovered, showing where the raw "{xxxxxx}" run sat
-    in the field adds nothing a reviewer needs. Detect-only -- never
-    auto-fixed.
+    this and how it's confirmed to decode.
+
+    One finding per damaged subfield (several runs in one subfield are
+    combined), named by `field_label` (tag, subfield, $6 link, record
+    title). Each shows the decoded preview -- rendered as readable
+    Unicode via `_marc8_bytes_to_readable_preview` when every run looks
+    recoverable (see `_hex_brace_decode_looks_recoverable`), or the raw
+    latin-1 bytes plus up to 10 characters of surrounding context when
+    not -- and tells the reader to check an authoritative source.
+    The group/layer counts are developer detail, shown only when
+    `verbose`. Detect-only -- never auto-fixed.
     """
     findings: list[tuple[str, str]] = []
-    _CONTEXT_CHARS = 10
+    context_chars = 10
+    title_cache: list = []
     for f in parsed.fields:
         texts = [("", f.content)] if f.is_control() else list(f.subfields)
         for code, text in texts:
             if not text or "{" not in text:
                 continue
+            previews: list[str] = []
+            contexts: list[str] = []
+            all_recoverable = True
+            n_groups = 0
+            max_layers = 0
             for match in _HEX_BRACE_RUN_RE.finditer(text):
                 run = match.group()
-                n_groups = len(_HEX_BRACE_GROUP_RE.findall(run))
+                n_groups += len(_HEX_BRACE_GROUP_RE.findall(run))
                 decoded, layers, clean = _decode_hex_brace_run(run)
+                max_layers = max(max_layers, layers)
                 recoverable = _hex_brace_decode_looks_recoverable(decoded, clean)
-                preview = (
-                    _marc8_bytes_to_readable_preview(decoded)
-                    if recoverable else decoded.decode("latin-1")
-                )
-                # Original context only earns its keep when the decode
-                # isn't recoverable -- if we already recovered the real
-                # text, showing where the "{xxxxxx}" run sat in the raw
-                # field adds nothing a reviewer needs. Even then, show
-                # only up to 10 characters on each side of the run, not
-                # the run itself -- it's already summarized above by
-                # n_groups/layers and can be very long (many groups).
-                context_suffix = ""
-                if not recoverable:
-                    before = text[max(0, match.start() - _CONTEXT_CHARS):match.start()]
-                    after = text[match.end():match.end() + _CONTEXT_CHARS]
-                    context_suffix = f"; context: {before!r}...{after!r}"
-                subfield_label = f" ${code}" if code else ""
-                counts = (
-                    f"{n_groups} group{'s' if n_groups != 1 else ''}, "
-                    f"{layers} layer{'s' if layers != 1 else ''}"
-                )
                 if recoverable:
-                    body = (
-                        f"recovered {preview!r} ({counts}); "
-                        "verify against source"
-                    )
+                    previews.append(_marc8_bytes_to_readable_preview(decoded))
                 else:
-                    body = (
-                        f"POSSIBLE DATA LOSS, doesn't decode: {preview!r} "
-                        f"({counts}){context_suffix}"
-                    )
-                findings.append((
-                    "suspect_hex_encoded_marc8",
-                    f"={f.tag}{subfield_label}: {body}",
-                ))
+                    all_recoverable = False
+                    previews.append(decoded.decode("latin-1"))
+                    before = text[max(0, match.start() - context_chars):match.start()]
+                    after = text[match.end():match.end() + context_chars]
+                    contexts.append(f"{before!r}...{after!r}")
+            if not previews:
+                continue
+            label = field_label(parsed, f, code, title_cache=title_cache)
+            preview = " ... ".join(previews)
+            if all_recoverable:
+                body = (
+                    "the text was stored in a garbled form; "
+                    f"recovered {preview!r}; {CHECK_AUTHORITATIVE_SOURCE}"
+                )
+            else:
+                body = (
+                    "POSSIBLE DATA LOSS -- the text was stored in a garbled form "
+                    f"and could not be fully read back: {preview!r}; "
+                    f"context: {'; '.join(contexts)}; {CHECK_AUTHORITATIVE_SOURCE}"
+                )
+            if verbose:
+                body += (
+                    f" [{n_groups} group{'s' if n_groups != 1 else ''}, "
+                    f"{max_layers} layer{'s' if max_layers != 1 else ''}]"
+                )
+            findings.append(("suspect_hex_encoded_marc8", f"{label}: {body}"))
     return findings
 
 
@@ -1566,7 +1636,7 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
             raise RuntimeError(warning.strip())
         return result
 
-    def convert_labeled(text: str, label: str) -> str:
+    def convert_labeled(text: str, label) -> str:
         # Wraps `convert` to re-raise with `label` (e.g. "=500 $a")
         # and ~10 characters of context before / ~20 after the actual
         # error position -- a bare UnicodeDecodeError only names a byte
@@ -1576,6 +1646,7 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
         try:
             return convert(text)
         except UnicodeDecodeError as exc:
+            label = label() if callable(label) else label
             before = text[max(0, exc.start - 10):exc.start]
             bad = text[exc.start:exc.end]
             after = text[exc.end:exc.end + 20]
@@ -1583,6 +1654,7 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
                 f"{label} ({exc.reason}); context: {before!r} >>> {bad!r} <<< {after!r}"
             ) from exc
         except _Marc8MultibyteTruncated as exc:
+            label = label() if callable(label) else label
             raw = text.encode("latin-1")
             start = max(0, exc.byte_pos - 10)
             # `end` is always exactly `len(raw)` here -- `exc.byte_pos`
@@ -1613,6 +1685,11 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
             partial = exc.partial
             if partial.endswith(" "):
                 partial = partial[:-1]
+            if _HEX_BRACE_RUN_RE.search(text):
+                # The cut-off character is part of text that was already
+                # hex-garbled upstream (suspect_hex_encoded_marc8 owns the
+                # finding): keep what converted, add no marker.
+                raise _Marc8Recovered(message, partial, hex_damaged=True) from exc
             raise _Marc8Recovered(message, partial + CUT_OFF_MARKER) from exc
 
     # Compute every field's converted value BEFORE mutating `parsed` at
@@ -1622,6 +1699,7 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
     # before this function could isolate a data-field failure. A *data*
     # field subfield that fails is instead recorded in `removed_details`/
     # `drop_field` below and never raises past this point.
+    title_cache: list = []
     new_control_content = {}
     new_subfields = {}
     drop_field = set()
@@ -1635,12 +1713,19 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
         whole_field_broken = False
         for code, data in f.subfields:
             try:
-                converted = convert_labeled(data, f"={f.tag} ${code}")
-            except _Marc8Recovered as exc:
-                removed_details.append(
-                    f"{exc}; kept the readable text, cut-off character replaced "
-                    f"with U+FFFD (check it)"
+                converted = convert_labeled(
+                    data,
+                    lambda f=f, code=code: field_label(parsed, f, code, title_cache=title_cache),
                 )
+            except _Marc8Recovered as exc:
+                if exc.hex_damaged:
+                    removed_details.append(f"{exc}; {HEX_DAMAGED_CUT_OFF}")
+                else:
+                    tail = exc.text[-30:]
+                    removed_details.append(
+                        f"{exc}; kept the readable text (now ending {tail!r}), cut-off "
+                        f"character replaced with U+FFFD; {CHECK_AUTHORITATIVE_SOURCE}"
+                    )
                 kept_subfields.append((code, exc.text))
                 continue
             except RuntimeError as exc:

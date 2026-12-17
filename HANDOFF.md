@@ -1697,3 +1697,19 @@ recovered before assuming the script itself is at fault.
   `/metadata-provider/jobExecutions` (sortBy `started_date,desc`) and `/metadata-provider/jobSummary/{id}` give
   per-job created/error counts, `/metadata-provider/jobLogEntries/{id}?errorsOnly=true` the error text.
 
+
+## Hex-garbled / cut-off 880 log entries merged and made readable (2026-12-17)
+
+- Prompted by the WTS_bibs_2026-12-15 log: `recovered_untranscodable_subfield` and `suspect_hex_encoded_marc8`
+  reported the same damaged 880 subfields twice (115316 `.b11165406`, 120652 `.b11227394`).
+- `suspect_hex_encoded_marc8` is now ONE entry per damaged subfield, named `=880 $a (paired with 246-02) in "Title"`
+  (`field_label`/`_record_title` in `marc8.py`). Group/layer counts moved out of the log (`verbose=True` on
+  `find_suspect_hex_encoded_marc8`, no CLI flag). Wording is plain: "stored in a garbled form; recovered '...';
+  compare against an authoritative source (e.g. LoC)" -- replaces every "verify against source".
+- A cut-off character inside a hex-flagged subfield no longer gets U+FFFD and no longer has its own entry
+  (`HEX_DAMAGED_CUT_OFF`, category `cut_off_in_hex_field`, handled in `cli.py`): the converted text is kept as
+  received and a note is appended to the hex entry (`HEX_CUT_OFF_NOTE`). If the hex check is off it falls back to
+  `recovered_untranscodable_subfield`. Cut-offs with no hex runs are unchanged except the readable-tail/LoC wording.
+- Open: previews start with a stray `·` / `!Df`-style prefix (boundary-shifted leading byte of the decode), and the
+  505-09 preview still has raw `\x1b` junk although classed "recovered". Not fixed; worth a look before catalogers
+  see it. Tests: 1090 pass, flake8 clean (used `venv/`, no `.venv` in this checkout).

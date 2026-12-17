@@ -1204,7 +1204,10 @@ class TestFindSuspectHexEncodedMarc8:
         category, detail = findings[0]
         assert category == "suspect_hex_encoded_marc8"
         assert "=880 $a" in detail
-        assert "2 layers" in detail
+        assert "layer" not in detail  # developer detail, verbose only
+        assert "2 layers" in m.find_suspect_hex_encoded_marc8(parsed, verbose=True)[0][1]
+        assert "compare against an authoritative source (e.g. LoC)" in detail
+        assert "verify against source" not in detail
         assert "마가복음" in detail
         assert "recovered" in detail
         # Recovered (not just "possible data loss") -- original context
@@ -1225,7 +1228,7 @@ class TestFindSuspectHexEncodedMarc8:
         findings = m.find_suspect_hex_encoded_marc8(parsed)
         assert len(findings) == 1
         detail = findings[0][1]
-        assert "1 layer)" in detail
+        assert "1 layer]" in m.find_suspect_hex_encoded_marc8(parsed, verbose=True)[0][1]
         assert "Ian M. Duguid" in detail
         assert "recovered" in detail
 
@@ -1511,11 +1514,12 @@ class TestTranscodeMarc8:
         changed, removed = m.transcode_marc8_to_utf8(parsed)
         assert changed is True
         assert parsed.leader[9] == "a"
-        # a cut-off last character is recovered: the 880 stays, $a ends in U+FFFD
+        # a cut-off last character in a hex-garbled field: the 880 stays and
+        # keeps what converted, but gets no U+FFFD (the hex finding owns it)
         assert [f.tag for f in parsed.fields] == ["100", "880"]
         assert parsed.fields[0].subfields == [("a", "Clean name")]
         assert parsed.fields[1].subfields[0] == ("6", "246-02/(S")
-        assert parsed.fields[1].subfields[1][1].endswith("�")
+        assert "�" not in parsed.fields[1].subfields[1][1]
         assert len(removed) == 1
         assert "=880 $a" in removed[0]
         assert "MARC-8 encoding expected" in removed[0]
@@ -1523,8 +1527,29 @@ class TestTranscodeMarc8:
         assert "<escape>" in removed[0]
         assert "\\x1b" not in removed[0]
         assert "field ends here" in removed[0]
-        assert "kept the readable text" in removed[0]
+        assert "hex-damaged" in removed[0]
+        assert "(paired with 246-02)" in removed[0]
         assert "dropped" not in removed[0]
+        assert m._untranscodable_category(removed[0]) == "cut_off_in_hex_field"
+
+    def test_cut_off_without_hex_keeps_text_and_marks_gap(self):
+        pytest.importorskip("pymarc")
+        leader = list(_SYNTHETIC_LEADER)
+        leader[9] = " "
+        parsed = m.ParsedRecord(
+            leader="".join(leader),
+            entries=[],
+            fields=[
+                m.Field_("245", "00", [("a", "Real title /")]),
+                m.Field_("880", "00", [("6", "246-02/$1"), ("a", "\x1b$1!0X!1")]),
+            ],
+        )
+        changed, removed = m.transcode_marc8_to_utf8(parsed)
+        assert parsed.fields[1].subfields[1][1].endswith("�")
+        assert len(removed) == 1
+        assert '=880 $a (paired with 246-02) in "Real title"' in removed[0]
+        assert "compare against an authoritative source (e.g. LoC)" in removed[0]
+        assert "(check it)" not in removed[0]
         assert m._untranscodable_category(removed[0]) == "recovered_untranscodable_subfield"
 
     def test_undecodable_a_subfield_still_drops_whole_field(self, monkeypatch):
@@ -1587,7 +1612,7 @@ class TestTranscodeMarc8:
             ("6", "245-01/(S"), ("a", "Clean title"), ("b", "Clean subtitle"),
         ]
         assert field880.subfields[3][0] == "c"
-        assert field880.subfields[3][1].endswith("�")
+        assert "�" not in field880.subfields[3][1]  # hex-damaged: no marker added
         assert len(removed) == 1
         assert "=880 $c" in removed[0]
         assert "MARC-8 encoding expected" in removed[0]
@@ -1595,7 +1620,7 @@ class TestTranscodeMarc8:
         assert "<escape>" in removed[0]
         assert "\\x1b" not in removed[0]
         assert "field ends here" in removed[0]
-        assert "kept the readable text" in removed[0]
+        assert "hex-damaged" in removed[0]
 
     def test_other_hex_corrupted_records_from_corpus_unaffected(self):
         # Regression guard: `hex_encoded_marc8_no_throw.mrc` holds the 3
@@ -1653,8 +1678,11 @@ class TestTranscodeMarc8:
         rc = m.main([str(src), "-o", str(out), "--log", str(log)])
         assert rc == 0
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "=== NEEDS REVIEW: recovered_untranscodable_subfield ===" in content
-        assert _detail_line_marker("recovered_untranscodable_subfield").search(content)
+        # the cut-off lives inside hex-garbled text: reported once, under the
+        # hex finding, with a note -- not a second entry
+        assert "also ends in a cut-off character" in content
+        assert "=== NEEDS REVIEW: recovered_untranscodable_subfield ===" not in content
+        assert not _detail_line_marker("recovered_untranscodable_subfield").search(content)
         assert not _detail_line_marker("removed_untranscodable_subfield").search(content)
         assert not _detail_line_marker("transcode_marc8_failed").search(content)
         out_parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))

@@ -351,7 +351,9 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "record still transcodes normally.",
     "recovered_untranscodable_subfield": "A subfield ended in a multi-byte MARC-8 character that was cut off. "
     "The readable text was kept and the cut-off character replaced with U+FFFD "
-    "(the replacement character); check the text.",
+    "(the replacement character); compare against an authoritative source "
+    "(e.g. LoC). A cut-off inside text that is already hex-garbled is reported "
+    "under suspect_hex_encoded_marc8 instead, with a note, and gets no marker.",
     "removed_bad_call_number": "An 852 $h (call number) that was unusable (e.g. punctuation-only) -- "
     "removed.",
     "removed_extra_852_b": "An 852 had more than one $b (Sublocation) after the first was already "
@@ -390,7 +392,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "says whether its decoded preview looks recovered or shows POSSIBLE DATA "
     "LOSS (doesn't decode to valid MARC-8/text; may be truncated or "
     "boundary-shifted). A recovered preview's byte alignment is not "
-    "guaranteed, hence \"verify against source\". Detect-only, though, "
+    "guaranteed, hence \"compare against an authoritative source (e.g. LoC)\". "
+    "One entry per damaged subfield, naming its $6 link and the record's title. "
+    "A subfield that also ends in a cut-off character is noted here, not listed "
+    "twice. Detect-only, though, "
     "so this tool never makes it worse: it's reporting damage that already "
     "happened upstream, before the file ever reached this tool.",
     "holdings_852_b_suspect_content": "An 852 $b (Sublocation) looks like data from a prior system migration that "
