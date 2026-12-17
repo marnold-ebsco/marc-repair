@@ -382,7 +382,9 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "letters with no word boundary -- almost certainly a miskeyed accented "
     "letter (e.g. ö, é, ñ, ü) already present in the source records, not something this migration "
     "introduced, and not real embedded foreign-script text; never auto-fixed, "
-    "since there's no safe way to guess the intended character.",
+    "since there's no safe way to guess the intended character. One entry per "
+    "affected subfield, naming its $6 link and the record's title; each lost "
+    "character shows as [?].",
     "suspect_hex_encoded_marc8": 'A field (in practice, always an 880) contains one or more "{xxxxxx}" runs '
     "-- 6 ASCII hex-digit characters wrapped in literal curly braces -- "
     "consistent with real MARC-8 content that got hex-encoded and brace-wrapped "

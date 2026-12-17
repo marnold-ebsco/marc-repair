@@ -976,8 +976,8 @@ def find_suspect_marc8_escapes(
     at a word boundary reads as a miskeyed apostrophe (e.g. "who's");
     anything else is framed as a likely lost accented letter in the
     surrounding word (e.g. "Schrodinger", "Leonidas"), with a prompt
-    to verify against another edition or an authority record rather
-    than an invented replacement -- unless `corpus_index` (see
+    to check an authoritative source rather than an invented
+    replacement -- unless `corpus_index` (see
     `build_marc8_corpus_index`) resolves the surrounding fragment to
     exactly one word already spelled correctly elsewhere in this same
     file, in which case the suggestion names that word specifically.
@@ -988,30 +988,37 @@ def find_suspect_marc8_escapes(
     attempt to reach, so `_record_lccn`/`_record_oclc` surface
     whatever identifier the record already carries instead.
 
-    All findings for one record are merged into a single (category,
-    detail) entry, not one per occurrence: the same broken word often
-    repeats verbatim across more than one field in the same record
-    (e.g. a name in both 100 and 245, or a series title duplicated in
-    245 and 830) -- these collapse onto one line listing every tag it
-    appears in, rather than repeating the full line per tag. The
-    merged detail always has the same two-part shape: a header line
-    (the record's own column in `LogEntry.render`) followed by one
-    indented bullet line per distinct occurrence. When every distinct
-    defect in the record carries the same suggestion, that suggestion
-    (and the record's LCCN/OCLC) is stated once in the header and the
-    bullets stay bare; otherwise the header holds just the LCCN/OCLC
-    (if any) and each bullet states its own suggestion.
+    One finding per damaged subfield (several defects in one subfield
+    are combined), named by `field_label` (tag, subfield, $6 link,
+    record title) -- the same shape as `find_suspect_hex_encoded_marc8`.
+    Each shows an excerpt with every lost character as "[?]", a count
+    of the places, the hint(s) above, and the same "compare against an
+    authoritative source (e.g. LoC)" advice; the record's LCCN/OCLC,
+    if any, end the line.
     """
     if parsed.leader[9:10] == UNICODE_ENCODING_BYTE:
         return []  # already UTF-8 -- no raw MARC-8 escapes to find
     _CONTEXT_CHARS = 25
-    occurrences: list[tuple[str, str, str]] = []  # (window, suggestion, tag)
+    identifier_parts = []
+    lccn = _record_lccn(parsed)
+    if lccn:
+        identifier_parts.append(f"LCCN: {lccn}")
+    oclc = _record_oclc(parsed)
+    if oclc:
+        identifier_parts.append(f"OCLC: {oclc}")
+    identifiers = ". ".join(identifier_parts)
+
+    findings: list[tuple[str, str]] = []
+    title_cache: list = []
     for f in parsed.fields:
-        texts = [f.content] if f.is_control() else [d for _, d in f.subfields]
-        for text in texts:
+        texts = [("", f.content)] if f.is_control() else list(f.subfields)
+        for code, text in texts:
             if not text or "\x1b" not in text:
                 continue
             clusters = _marc8_escape_run_clusters(text)
+            windows: list[tuple[int, int]] = []
+            hints: list[str] = []
+            n_defects = 0
             for match in _MARC8_SCRIPT_ESCAPE.finditer(text):
                 bytes_per_char, charset_name = _MARC8_SCRIPT_CHARSETS[match.group(2)]
                 span_start = match.end()
@@ -1047,31 +1054,27 @@ def find_suspect_marc8_escapes(
                 # (Schrodinger, Leonidas).
                 resolved_word = None
                 if word_after == "s" and not next_char.isalpha():
-                    suggestion = (
-                        f"likely a miskeyed apostrophe, probably "
-                        f"\"{word_before}'s\""
-                    )
+                    hint = f"likely \"{word_before}'s\" (a miskeyed apostrophe)"
                 else:
                     if corpus_index is not None:
                         resolved_word = lookup_marc8_corpus_word(
                             corpus_index, charset_name, word_before, word_after,
                         )
                     if resolved_word is not None:
-                        suggestion = (
+                        hint = (
                             f"likely {resolved_word!r} (found spelled "
                             "correctly elsewhere in this file)"
                         )
                     elif charset_name == "CJK/EACC":
-                        suggestion = (
-                            "likely an accented letter and the letter "
-                            "right after it; verify against another "
-                            "source"
+                        hint = (
+                            "an accented letter (e.g. ö, é, ñ) and the letter "
+                            "right after it were lost"
                         )
                     else:
-                        suggestion = (
-                            "likely a miskeyed accented letter; verify "
-                            "against another source"
-                        )
+                        hint = "an accented letter (e.g. ö, é, ñ) was lost"
+                n_defects += 1
+                if hint not in hints:
+                    hints.append(hint)
                 window_start = max(0, region_start - _CONTEXT_CHARS)
                 window_end = min(len(text), region_end + _CONTEXT_CHARS)
                 # a fixed-width window can cut a *neighboring* escape
@@ -1085,63 +1088,36 @@ def find_suspect_marc8_escapes(
                 if window_end > 0:
                     _, cluster_end = _cluster_containing(clusters, window_end - 1)
                     window_end = max(window_end, cluster_end)
-                window = (
-                    _mask_marc8_escapes(text[window_start:region_start])
-                    + "[?]"
-                    + _mask_marc8_escapes(text[region_end:window_end])
-                )
-                occurrences.append((window, suggestion, f.tag))
-    if not occurrences:
-        return []
+                windows.append((window_start, window_end))
+            if not n_defects:
+                continue
 
-    merged: dict[tuple[str, str], list[str]] = {}
-    order: list[tuple[str, str]] = []
-    for window, suggestion, tag in occurrences:
-        key = (window, suggestion)
-        if key not in merged:
-            merged[key] = []
-            order.append(key)
-        if tag not in merged[key]:
-            merged[key].append(tag)
-
-    identifier_parts = []
-    lccn = _record_lccn(parsed)
-    if lccn:
-        identifier_parts.append(f"LCCN: {lccn}")
-    oclc = _record_oclc(parsed)
-    if oclc:
-        identifier_parts.append(f"OCLC: {oclc}")
-    identifiers = ". ".join(identifier_parts)
-
-    defect_lines = []
-    for window, suggestion in order:
-        tags = merged[(window, suggestion)]
-        tag_label = ", ".join(f"={t}" for t in tags)
-        defect_lines.append((f"{tag_label}: {window!r}", suggestion))
-
-    # Header line states whatever is common to every occurrence --
-    # the shared suggestion (if all occurrences agree) and the
-    # record's LCCN/OCLC (if known) -- so a reader gets the gist
-    # without opening every bullet. Each occurrence then gets its own
-    # indented bullet (two tabs deeper than the header's own leading
-    # tab in `LogEntry.render`, so a multi-occurrence record's bullets
-    # can never be mistaken for the next record's own header line),
-    # repeating the suggestion on the bullet only when it isn't
-    # already stated once in the header.
-    distinct_suggestions = {s for _, s in defect_lines}
-    header_parts = []
-    if len(distinct_suggestions) == 1:
-        header_parts.append(next(iter(distinct_suggestions)))
-    if identifiers:
-        header_parts.append(identifiers)
-    lines = [". ".join(header_parts)]
-    for body, suggestion in defect_lines:
-        bullet = f"\t\t- {body}"
-        if len(distinct_suggestions) > 1:
-            bullet += f" -- {suggestion}"
-        lines.append(bullet)
-    detail = "\n".join(lines)
-    return [("suspect_marc8_escape", detail)]
+            # Overlapping windows (several defects close together, e.g.
+            # one romanized title full of them) become one excerpt;
+            # separate stretches are joined with " ... ", as the hex
+            # findings do. Every lost character -- the defects and any
+            # other escape noise nearby -- shows as the same "[?]".
+            windows.sort()
+            merged_windows = [windows[0]]
+            for start, end in windows[1:]:
+                last_start, last_end = merged_windows[-1]
+                if start <= last_end:
+                    merged_windows[-1] = (last_start, max(last_end, end))
+                else:
+                    merged_windows.append((start, end))
+            excerpt = " ... ".join(
+                _mask_marc8_escapes(text[start:end]) for start, end in merged_windows
+            )
+            label = field_label(parsed, f, code, title_cache=title_cache)
+            places = "1 place" if n_defects == 1 else f"{n_defects} places"
+            body = (
+                f"{label}: text was lost at {places} (shown as [?]): {excerpt!r}; "
+                f"{'; '.join(hints)}; {CHECK_AUTHORITATIVE_SOURCE}"
+            )
+            if identifiers:
+                body += f". {identifiers}"
+            findings.append(("suspect_marc8_escape", body))
+    return findings
 
 
 #: (ascii_before, ascii_after) -> set of resolved words, where

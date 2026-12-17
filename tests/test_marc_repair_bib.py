@@ -904,8 +904,11 @@ class TestFindSuspectMarc8Escapes:
         assert len(findings) == 1
         category, detail = findings[0]
         assert category == "suspect_marc8_escape"
-        assert "likely an accented letter and the letter right after it" in detail
+        assert "the letter right after it were lost" in detail
         assert "Schr[?]inger" in detail
+        assert "compare against an authoritative source (e.g. LoC)" in detail
+        assert "verify against another source" not in detail
+        assert detail.startswith('=880 $a: text was lost at 1 place (shown as [?])')
 
     def test_flags_single_greek_char_welded_to_ascii_letters_single_byte_wording(self):
         # 1-byte charset (not CJK/EACC) hitting the generic branch --
@@ -915,7 +918,7 @@ class TestFindSuspectMarc8Escapes:
         findings = m.find_suspect_marc8_escapes(parsed)
         assert len(findings) == 1
         detail = findings[0][1]
-        assert "likely a miskeyed accented letter" in detail
+        assert "an accented letter (e.g. ö, é, ñ) was lost" in detail
         assert "Le[?]onidas" in detail
 
     def test_flags_single_cyrillic_char_welded_to_ascii_letters(self):
@@ -925,7 +928,7 @@ class TestFindSuspectMarc8Escapes:
         findings = m.find_suspect_marc8_escapes(parsed)
         assert len(findings) == 1
         detail = findings[0][1]
-        assert "likely a miskeyed apostrophe" in detail
+        assert "a miskeyed apostrophe" in detail
         assert "who's" in detail
 
     def test_does_not_flag_genuine_multi_character_cjk(self):
@@ -977,7 +980,7 @@ class TestFindSuspectMarc8Escapes:
         parsed = self._record("T\x1b$1abc\x1b(Bingen")
         findings = m.find_suspect_marc8_escapes(parsed, corpus_index=corpus_index)
         detail = findings[0][1]
-        assert "likely an accented letter and the letter right after it" in detail
+        assert "the letter right after it were lost" in detail
         assert "found spelled correctly elsewhere" not in detail
 
     def test_corpus_ambiguous_match_keeps_generic_hint(self):
@@ -987,7 +990,7 @@ class TestFindSuspectMarc8Escapes:
         parsed = self._record("T\x1b$1abc\x1b(Bingen")
         findings = m.find_suspect_marc8_escapes(parsed, corpus_index=corpus_index)
         detail = findings[0][1]
-        assert "likely an accented letter and the letter right after it" in detail
+        assert "the letter right after it were lost" in detail
         assert "found spelled correctly elsewhere" not in detail
 
     def test_no_op_when_already_unicode(self):
@@ -998,62 +1001,59 @@ class TestFindSuspectMarc8Escapes:
         )
         assert m.find_suspect_marc8_escapes(parsed) == []
 
-    def test_identical_defect_in_two_tags_merges_into_one_line(self):
-        # Real production pattern: a series title duplicated verbatim
-        # across 245 and 830 carries the same corruption in both --
-        # one merged line listing both tags, not two separate lines
-        # repeating the same context and suggestion.
+    def test_one_entry_per_damaged_subfield(self):
+        # Same corruption in 245 and 830 -> one entry each, named by
+        # its own field (same shape as the hex findings).
         raw = "Schr\x1b$1)36\x1b(Binger"
         parsed = self._record(
             raw,
             fields=[m.Field_("245", "10", [("a", raw)]), m.Field_("830", "0 ", [("a", raw)])],
         )
         findings = m.find_suspect_marc8_escapes(parsed)
-        assert len(findings) == 1
-        detail = findings[0][1]
-        assert "=245, =830:" in detail
-        assert detail.count("Schr[?]inger") == 1
+        assert len(findings) == 2
+        assert findings[0][1].startswith("=245 $a")
+        assert findings[1][1].startswith("=830 $a")
 
-    def test_distinct_defects_in_same_record_share_hoisted_suggestion(self):
-        # Two different broken words in the same record, both hitting
-        # the same generic suggestion -- stated once as a header, not
-        # repeated on every defect line (real example: GTU_bibs.mrc,
-        # .b10000094, "Hauréau"/"Barthélemy" in the same 100 field).
+    def test_several_defects_in_one_subfield_make_one_entry(self):
         parsed = self._record(
             "x",
             fields=[
                 m.Field_(
                     "100", "1 ",
-                    [("a", "Haure\x1b(QB\x1b(Bau, B."), ("q", "Barthe\x1b(QB\x1b(Blemy)")],
+                    [("a", "Haure\x1b(QB\x1b(Bau, B. Barthe\x1b(QB\x1b(Blemy")],
                 ),
             ],
         )
         findings = m.find_suspect_marc8_escapes(parsed)
         assert len(findings) == 1
         detail = findings[0][1]
-        lines = detail.splitlines()
-        assert len(lines) == 3  # header + 2 defect lines
-        assert lines[0].startswith("likely a miskeyed accented letter")
-        assert detail.count("likely a miskeyed accented letter") == 1
-        assert "Haure[?]au, B." in detail
-        assert "Barthe[?]lemy)" in detail
+        assert "text was lost at 2 places" in detail
+        assert detail.count("an accented letter (e.g. ö, é, ñ) was lost") == 1
+        assert "Haure[?]au" in detail
+        assert "Barthe[?]lemy" in detail
 
-    def test_mixed_suggestions_in_same_record_stay_per_line(self):
-        # One defect resolves via the apostrophe heuristic, the other
-        # doesn't -- the messages differ, so each defect line keeps
-        # its own suggestion instead of hoisting either one.
+    def test_mixed_hints_in_one_subfield_are_listed_together(self):
+        parsed = self._record(
+            "x",
+            fields=[m.Field_(
+                "100", "1 ",
+                [("a", "Haure\x1b(QB\x1b(Bau, who\x1b(QS\x1b(Bs ever")],
+            )],
+        )
+        detail = m.find_suspect_marc8_escapes(parsed)[0][1]
+        assert "a miskeyed apostrophe" in detail
+        assert "was lost" in detail
+
+    def test_field_label_names_the_title(self):
         parsed = self._record(
             "x",
             fields=[
-                m.Field_("100", "1 ", [("a", "Haure\x1b(QB\x1b(Bau, B.")]),
-                m.Field_("490", "0 ", [("a", "who\x1b(QS\x1b(Bs ever")]),
+                m.Field_("245", "10", [("a", "My title /")]),
+                m.Field_("500", "  ", [("a", "Haure\x1b(QB\x1b(Bau")]),
             ],
         )
-        findings = m.find_suspect_marc8_escapes(parsed)
-        assert len(findings) == 1
-        detail = findings[0][1]
-        assert "-- likely a miskeyed accented letter" in detail
-        assert "-- likely a miskeyed apostrophe" in detail
+        detail = m.find_suspect_marc8_escapes(parsed)[0][1]
+        assert detail.startswith('=500 $a in "My title":')
 
     def test_appends_lccn_and_oclc_when_present(self):
         parsed = self._record(
@@ -1168,8 +1168,7 @@ class TestMarc8CorpusLookupCli:
         content = _resolve_log(log).read_text(encoding="utf-8")
         assert "found spelled correctly elsewhere" not in content
         assert (
-            "likely an accented letter and the letter "
-            "right after it" in content
+            "the letter right after it were lost" in content
         )
 
 

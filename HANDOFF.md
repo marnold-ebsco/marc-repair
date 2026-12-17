@@ -1716,3 +1716,11 @@ recovered before assuming the script itself is at fault.
   now requires the bytes to convert cleanly (no converter warning, no ESC/control/brace left) instead of accepting any
   decode containing an escape, so 505-09 of `.b11165406` is now POSSIBLE DATA LOSS. Known blemish: the raw preview of a
   non-recoverable run can show an added leading `ESC $1`. 1092 tests pass, flake8 clean (used `venv/`, no `.venv`).
+
+## suspect_marc8_escape log entries reshaped like the hex ones (2026-12-17)
+
+- One entry per damaged subfield, named `=245 $a in "Title"` (`field_label`), excerpt with every lost character as
+  `[?]`, "text was lost at N places", plain hint ("an accented letter (e.g. ö, é, ñ) [and the letter right after it]
+  were lost" / likely word / miskeyed apostrophe), then "compare against an authoritative source (e.g. LoC)". LCCN/OCLC
+  end the line. Replaces the merged header+bullets layout and "verify against another source".
+- Kept as a separate category from `suspect_hex_encoded_marc8` (different cause and data-loss label); not merged.
