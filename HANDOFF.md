@@ -64,6 +64,23 @@ Token estimates are rough guesses, most important first:**
    U+0080-U+009F a Latin-1 decode gives (emoji bytes 9F 98 80). Fixed by mapping those too (`_MOJIBAKE_CHAR_TO_BYTE`,
    `_mojibake_class`). Items 2 and 3 share the same root (per-FILE encoding decision); a per-RECORD decision would be the
    real fix but touches byte offsets in the parser.
+   **SCOPE for the per-record encoding fix (items 2+3; scoped 2026-12-18, nothing built; token figures are guesses):**
+   Part A (~115-185k): (1) `core.py` streaming `fill()` and `_read_text_with_encoding` split raw bytes on 0x1D (never inside
+   a multibyte char) with a carry buffer for a record cut by a chunk boundary, then decode each record on its own: leader/09
+   `a` + valid UTF-8 -> UTF-8; blank leader + non-ASCII + valid UTF-8 -> UTF-8 and flip the leader to `a`; else Latin-1
+   as now. (2) Each record must remember its encoding: 14 sites in `cli.py` write raw `rec_text` back using the file-level
+   `encoding_used` (review/error/deleted/sample files), so use a small `str` subclass. (3) `core.py` already measures field
+   lengths by leader/09 (lines ~513, 1458, 1569), so mixed files reuse the normal UTF-8 path. (4) New switch + log
+   category + registry/group/docs/tests for the blank-leader-UTF-8 heuristic. (5) Fix existing tests that assume a
+   file-level encoding; check speed on a 91 MB / 48k-record file (smart-char step was 40% of runtime once).
+   Part B: honest log only (~20-30k): flag a dropped trailing combining mark as DATA LOSS instead of NO DATA LOSS.
+   Real Latin-1 detection/conversion (~40-70k more) only if a real file needs it; leans on `marc8_corpus_lookup`.
+   **Measured on `working/GTU_bibs.mrc` (404,956 bibs, all blank leader/09):** 371,803 ASCII-only; 20,067 non-ASCII and
+   NOT valid UTF-8 (genuine MARC-8, unchanged by Part A); **13,086 (3.2%) non-ASCII and VALID UTF-8** -- the records Part A
+   would reclassify. Six sampled read as real text as UTF-8 (`©` `æ` `ø` `¡`) and as nonsense as ANSEL (C3 B8 = "©" +
+   dotless i), and today they come out with different characters after the MARC-8 transcode while the log says NO DATA
+   LOSS. Review ~50 of the 13,086 before trusting the heuristic. Also: GTU has no leader/09 `a` records, so the emoji-class
+   fix does not touch it.
 6. (~40-60k) Symbol subfield codes (e.g. `$!`): marc4j throws "Invalid code: !" and damages the DI job log. Not yet
    tested against marc_repair; first find out what it does now. Repro record: `lt-struct-650-code-sym` in `malformed.mrc`.
 Items 1+2 about 100-140k; all six about 220-360k.
