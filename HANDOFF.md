@@ -44,6 +44,7 @@ updated, c9965f7.) The technical report is still run1-only (needs run1 `log_bund
 Not traced (no budget): which damage types make DI reject the whole file or drop log entries (`malformed.mrc` rejected
 outright on both tenants; the encoding file's logs are incomplete every time).
 
+**BRANCH eature/per-record-encoding (2026-12-18, NOT merged, NOT pushed) builds items 2+3 (per-record encoding: relabel UTF-8 bytes under a MARC-8 leader, honest log for a dangling accent) and item 5. Its HANDOFF.md section next to item 5 has the full notes. Merge only after the held ~50-record GTU review.**\n
 **TO DO -- marc_repair fixes (none started; each new check needs a registry switch, group, gating, docs, tests).
 Token estimates are rough guesses, most important first:**
 1. DONE (2026-12-18, committed): NUL (0x00) and ESC (0x1b) inside subfield text are stripped and logged as INFORMATIONAL
