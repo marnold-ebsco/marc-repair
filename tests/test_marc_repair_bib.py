@@ -4709,6 +4709,51 @@ class TestNormalizeSubfield9To0:
 # normalize_smart_characters -- typographic Unicode -> plain ASCII
 # ---------------------------------------------------------------------------
 
+class TestAuthorityGuard:
+    def _file(self, tmp_path):
+        def rec(rid, rtype, title):
+            leader = _SYNTHETIC_LEADER[:6] + rtype + _SYNTHETIC_LEADER[7:]
+            return m.assemble_marc(m.ParsedRecord(
+                leader=leader, entries=[],
+                fields=[
+                    m.Field_("001", None, None, content=rid),
+                    m.Field_("008", None, None, content="x" * 40),
+                    m.Field_("245", "10", [("a", title)]),
+                ],
+            ))
+        src = tmp_path / "mixed.mrc"
+        auth = rec("auth1", "z", "Authority heading")
+        src.write_bytes(rec("bib1", "a", "A bib title") + auth)
+        return src, auth
+
+    def test_authority_record_set_aside_unchanged(self, tmp_path):
+        src, auth = self._file(tmp_path)
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "r.log"
+        assert m.main([str(src), "-o", str(out), "--log", str(log)]) == 0
+        assert b"auth1" not in out.read_bytes()
+        assert open(m._authority_output_path(str(out)), "rb").read() == auth
+        assert not os.path.exists(m._error_output_path(str(out)))
+        assert "authority_record_not_repaired" in _resolve_log(log).read_text(encoding="utf-8")
+
+    def test_split_bib_holdings_writes_authority_file(self, tmp_path):
+        src, auth = self._file(tmp_path)
+        counts = m.split_bib_holdings(
+            str(src), str(tmp_path / "b.mrc"), str(tmp_path / "h.mrc"), str(tmp_path / "u.mrc"),
+            authority_path=str(tmp_path / "a.mrc"),
+        )
+        assert counts == {"bib": 1, "holdings": 0, "unclassified": 0, "authority": 1}
+        assert (tmp_path / "a.mrc").read_bytes() == auth
+        assert not (tmp_path / "u.mrc").exists()
+
+    def test_switch_off_restores_old_behaviour(self, tmp_path):
+        src, auth = self._file(tmp_path)
+        out = tmp_path / "out.mrc"
+        assert m.main([str(src), "-o", str(out), "--no-check-authority-records",
+                       "--log", str(tmp_path / "r.log")]) == 0
+        assert b"auth1" in out.read_bytes()
+
+
 class TestStripControlChars:
     def _parsed(self, text):
         return m.ParsedRecord(

@@ -49,6 +49,7 @@ SWITCHES: tuple[Switch, ...] = (
     _s("fix_mojibake", "fix-mojibake", True, "both", "fixed_mojibake"),
     _s("fix_invalid_leader_bytes", "fix-invalid-leader-bytes", True, "both",
        "leader_byte_defaulted holdings_leader_byte_defaulted"),
+    _s("check_authority_records", "check-authority-records", True, "bib", "authority_record_not_repaired"),
     _s("strip_control_chars", "remove-control-chars", True, "both", "stripped_control_chars",
        "--strip-control-chars --no-strip-control-chars"),
     _s("normalize_subfield_9", "normalize-subfield-9", True, "both", "normalized_subfield_9_to_0"),

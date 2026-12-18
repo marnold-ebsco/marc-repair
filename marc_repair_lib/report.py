@@ -263,6 +263,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "but known to abort FOLIO Data Import's entire batch with no job log, so "
     "it's diverted here instead of the main output too, unless --allow-"
     "oversized-sentinel is given.",
+    "authority_record_not_repaired": "An authority record (leader/06 z). This tool repairs "
+    "bibliographic and holdings records only, and the bib repairs would damage it, so it is "
+    "written unchanged to its own _authority file instead of the main output. Authority records "
+    "are not handled yet.",
     "record_identifier_required": "Bib record has no identifier for its --source-system: "
     "Sierra/iii migrations require a 907 $a (no fallback to 001), any other "
     "system requires a 001. A record without one cannot be loaded -- written "
@@ -677,6 +681,7 @@ _CHECK_UNLOADABLE: frozenset[str] = frozenset({
 _CHECK_DATA_LOSS: dict[str, str] = {
     "unfixable": "DATA LOSS",
     "record_identifier_required": "DATA LOSS",
+    "authority_record_not_repaired": "NO DATA LOSS",
     "diverted_for_review": "DATA LOSS",
     "duplicate_identifier": "POSSIBLE DATA LOSS",
     "removed_non_repeatable_duplicate": "POSSIBLE DATA LOSS",
@@ -809,6 +814,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "fixed_misaligned_008",
     "unfixable",
     "record_identifier_required",
+    "authority_record_not_repaired",
     "diverted_for_review",
     "duplicate_identifier",
     "moved_duplicate_to_added_entry",

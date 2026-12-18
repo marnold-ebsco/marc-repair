@@ -45,6 +45,16 @@ Not traced (no budget): which damage types make DI reject the whole file or drop
 outright on both tenants; the encoding file's logs are incomplete every time).
 
 **BRANCH `feature/per-record-encoding` (2026-12-18, NOT merged, NOT pushed) builds items 2+3 (per-record encoding: relabel UTF-8 bytes under a MARC-8 leader; honest log for a dangling accent) and item 5. Its HANDOFF.md section next to item 5 has the full notes. Merge only after the held ~50-record GTU review.**
+**TO DO LATER -- AUTHORITY RECORDS (2026-12-18).** Found by comparing against the old `marcfix` script: `marc_repair` ran
+authority records (leader/06 `z`) through the BIB repairs (changed leader/07, added a placeholder `No title` 245). Guard now
+added (switch `--check-authority-records`, on by default; `--no-check-authority-records` restores the old behaviour):
+authority records are written UNCHANGED to `<output>_authority.mrc` (repair run) or `<input>_authority.mrc`
+(`--split-bib-holdings`, was `_unclassified`), logged as `authority_record_not_repaired`, not counted as errors. Nothing
+repairs them yet. To decide later: what an authority load needs (marcfix added a default authority 008 when missing:
+`780615|| |||||aa||          |n aaa      `), which of the bib repairs are valid for them, a FOLIO authority-load test.
+Holdings pipeline (`repair_holdings_records`) not guarded. Also from the marcfix comparison, NOT done: tab/newline/CR inside
+text are left as is (marcfix turned them into spaces); a NUL inside a control field (001/008) is not removed.
+
 **TO DO -- marc_repair fixes (none started; each new check needs a registry switch, group, gating, docs, tests).
 Token estimates are rough guesses, most important first:**
 1. DONE (2026-12-18, committed): NUL (0x00) and ESC (0x1b) inside subfield text are stripped and logged as INFORMATIONAL

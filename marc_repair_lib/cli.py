@@ -348,6 +348,14 @@ def _deleted_output_path(out_path: str) -> str:
     return f"{base}_deleted{ext}"
 
 
+def _authority_output_path(out_path: str) -> str:
+    """"bib_repaired.mrc" -> "bib_repaired_authority.mrc". Authority records (leader/06 z)
+    are copied here byte-for-byte unchanged and left out of the repaired file: this tool
+    repairs bibliographic and holdings records only. Created lazily (see `_LazyBinaryWriter`)."""
+    base, ext = os.path.splitext(out_path)
+    return f"{base}_authority{ext}"
+
+
 def _deleted_list_path(deleted_path: str) -> str:
     """"x_deleted.mrc" -> "x_deleted_list.txt" """
     return f"{os.path.splitext(deleted_path)[0]}_list.txt"
@@ -2325,6 +2333,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         bib_path = f"{base}_bib{ext}"
         holdings_path = f"{base}_holdings{ext}"
         unclassified_path = f"{base}_unclassified{ext}"
+        authority_split_path = f"{base}_authority{ext}"
         split_start = time.perf_counter()
         split_progress = ProgressReporter(total_bytes=os.path.getsize(args.input))
         counts = split_bib_holdings(
@@ -2332,12 +2341,18 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             bib_path,
             holdings_path,
             unclassified_path,
+            authority_path=authority_split_path,
             on_progress=split_progress.on_progress,
             on_record=split_progress.maybe_print,
         )
         split_progress.finish()
         print(f"{counts['bib']} bib record(s) written to {bib_path}")
         print(f"{counts['holdings']} holdings record(s) written to {holdings_path}")
+        if counts.get("authority"):
+            print(
+                f"{counts['authority']} authority record(s) written, unchanged, to "
+                f"{authority_split_path} (authority records are not repaired yet)"
+            )
         if counts["unclassified"]:
             print(
                 f"{counts['unclassified']} record(s) could not be classified as "
@@ -2663,8 +2678,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     error_path = _error_output_path(out_path)
     review_path = _needs_review_output_path(out_path)
     deleted_path = _deleted_output_path(out_path)
+    authority_path = _authority_output_path(out_path)
     remove_deleted = bool(args.remove_deleted_records)
     n_deleted = 0
+    n_authority = 0
     # Only accumulated until the one-time early estimate fires (see
     # ProgressReporter.maybe_print_estimate) -- cheap to compute (just
     # len() on text already in hand) but no reason to keep paying it for
@@ -2699,6 +2716,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             _LazyBinaryWriter(error_path) as error_fh, \
             _LazyBinaryWriter(review_path) as review_fh, \
             _LazyBinaryWriter(deleted_path) as deleted_fh, \
+            _LazyBinaryWriter(authority_path) as authority_fh, \
             (
                 _LazyBinaryWriter(sample_problems_path)
                 if sample_problems_path else _null_writer()
@@ -2769,6 +2787,22 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                         f"=DELETED  (removed; copied to {os.path.basename(deleted_path)})\n\n"
                     )
                 n_deleted += 1
+            elif args.check_authority_records and parsed.leader[6:7] == "z":
+                # Authority record (leader/06 z). This tool repairs bibliographic and
+                # holdings records only; run through the bib repairs it would be damaged
+                # (leader/07 changed, a placeholder 245 added). Set aside unchanged.
+                # TO DO: decide how authority records should be handled.
+                log(
+                    "authority_record_not_repaired", False, i, record_identifier(parsed),
+                    f"authority record (leader/06 z): this tool repairs bibliographic and "
+                    f"holdings records only -- written to {authority_path} unchanged",
+                )
+                authority_fh.write(rec_text.encode(encoding_used, errors="surrogateescape"))
+                if mrk_fh:
+                    mrk_fh.write(
+                        f"=AUTHORITY  (written to {os.path.basename(authority_path)} instead)\n\n"
+                    )
+                n_authority += 1
             elif (id_reason := missing_identifier_reason(parsed, source_system)):
                 # No usable identifier for this source system (907 $a for
                 # Sierra, 001 otherwise): the record can't be loaded --
@@ -3331,7 +3365,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     # category left out here because its flag is off must genuinely
     # never be logged this run (see each `log(...)` call site above).
     active_categories = {
-        "unfixable", "record_identifier_required", "added_default_008", "doubled_proxy_url", "removed_invalid_subfield",
+        "unfixable", "record_identifier_required", "authority_record_not_repaired",
+        "added_default_008", "doubled_proxy_url", "removed_invalid_subfield",
         "unfixed_non_numeric_tag", "invalid_indicator_value", "invalid_bibliographic_level",
         "leader_entry_map_fixed", "oversized_sentinel_fixed", "duplicate_identifier",
         "removed_null_identifier", "suspect_marc8_escape", "suspect_hex_encoded_marc8",
@@ -3444,7 +3479,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         args.input, out_path,
         error_path if os.path.exists(error_path) else None,
         source_count=n_total,
-        repaired_count=n_total - n_unfixable - n_diverted_review - n_deleted,
+        repaired_count=n_total - n_unfixable - n_diverted_review - n_deleted - n_authority,
         problem_count=n_unfixable,
         review_path=review_path if os.path.exists(review_path) else None,
         review_count=n_diverted_review,
@@ -3546,13 +3581,19 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     )
 
     elapsed = time.perf_counter() - start_time
-    n_clean = n_total - n_unfixable - n_diverted_review - n_deleted
+    n_clean = n_total - n_unfixable - n_diverted_review - n_deleted - n_authority
     print(f"Wrote {n_clean}/{n_total} record(s) to {out_path} in {elapsed:.2f}s")
     if n_deleted:
         list_path = write_deleted_list(deleted_path)
         print(
             f"{n_deleted} deleted record(s) (LDR/05 = 'd') removed from {out_path}; "
             f"copied unchanged to {deleted_path}; list (001, 245) in {list_path}",
+            file=sys.stderr,
+        )
+    if n_authority:
+        print(
+            f"{n_authority} authority record(s) (leader/06 z) set aside, byte-for-byte unchanged, "
+            f"in {authority_path} instead of {out_path}; authority records are not handled yet.",
             file=sys.stderr,
         )
     if sample_problems_path:
