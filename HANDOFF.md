@@ -6,6 +6,44 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## START HERE -- picking up after 2026-12-18 (written when the user stopped for the weekend)
+
+**Where things are.** Repo `/home/marnold/scratch/marc_repair`, checked out on `main`. Everything below is COMMITTED LOCALLY;
+NOTHING WAS PUSHED (remote `origin`). Untracked `sample_files/` and some `loadability_tests/runs/...` logs are deliberate
+leftovers, not part of any commit. Run everything in WSL (the Windows `require-wsl.ps1` hook was fixed today to use a literal
+path; running `claude` from an Ubuntu terminal inside the repo is the surest way to avoid Windows-shell mistakes).
+
+**Done today (all on `main` except the last):**
+- `--remove-control-chars` (aliases `--strip-control-chars`): NUL and ESC stripped from subfield text; INFORMATIONAL
+  `stripped_control_chars`. Verified on `loadability_tests/records/6_encoding.mrc`, NOT yet loaded into FOLIO.
+- Emoji double-encoding fixed (C1 control characters added to the mojibake table).
+- Authority records (leader/06 `z`) set aside unchanged in `<output>_authority.mrc`; `--no-check-authority-records` undoes it.
+  Authority handling itself is NOT done (see "TO DO LATER -- AUTHORITY RECORDS" below).
+- Branch `feature/per-record-encoding` (NOT merged): relabel UTF-8 bytes under a MARC-8 leader (`--fix-record-encoding`),
+  and the honest log for a dangling accent (`--check-dangling-marc8-accent`). 1477 tests pass on it; `main` has 1471
+  (it lacks the encoding branch). The branch does not yet contain the authority guard commit; merge `main` into it first.
+
+**NEXT WEEK, in this order:**
+1. **Find out what FOLIO does with tab, newline, carriage return and the other control characters -- with test records.**
+   Build records (add a `build_part6()`-style builder in `loadability_tests/build_parts.py`, same one-defect-per-record
+   style and `lt-` ids as parts 1-5) with TAB (0x09), LF (0x0A), CR (0x0D), the other C0 controls 0x01-0x1F, and DEL (0x7F)
+   inside ordinary text in several fields (245 `$a`, 100 `$a`, 020 `$a`, 500 `$a`, 650 `$a`) and one inside a control field
+   (008). Include a control character in the MIDDLE of a title, not only blank-only values (part 4 already showed that a
+   value made ONLY of characters <= U+0020 fails the blank check; embedded ones are untested). Load on both bugfest
+   tenants (trillium, sunflower; the user uploads in the Data Import UI and says when each job is done, you read the logs --
+   see "Reading the tenant" in this file) and record what loads, what fails, and how the text is stored. THEN decide what to
+   build: probably extend `strip_control_chars` to tab/LF/CR -> space, but let the FOLIO result decide.
+2. **Load the NUL/ESC test records and the encoding test records** (`6_encoding.mrc`, repaired by the current code) into
+   FOLIO to confirm the NUL record now loads and the relabelled UTF-8 record shows `e-acute` correctly. Can ride along with
+   step 1's upload.
+3. **Hold-over review before merging `feature/per-record-encoding`:** pull ~50 of the 12,365 GTU records it relabels
+   (`working/GTU_bibs.mrc`; run takes ~3.5 min) and read each as UTF-8 vs MARC-8; also explain the ~721 of 13,086 candidates
+   that were NOT relabelled. Merge only if the sample is clean.
+4. Remaining items in the TO DO list below: item 4 (invalid UTF-8 bytes -> NEEDS REVIEW), item 6 (symbol subfield codes
+   like `$!`), and the Latin-1 `e9`-under-a-blank-leader conversion (the log is honest about it now, the character is still
+   lost).
+5. Authority records: decide handling (see below). Lower priority.
+
 ## Current state
 
 ### DONE (2026-12-18, pushed through 3353c73) -- `loadability_tests/` suite built and run on sunflower + trillium
