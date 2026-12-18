@@ -21,17 +21,20 @@ tenant `fs09000000`, `folio`/`folio`; `/metadata-provider/jobLogEntries/{id}`).
   non-numeric tag (1 each; the last fails in SRS, not in mapping). Errors name an array slot
   (`contributors[0].name`, `identifiers[2].value`), not the tag.
 - **Part 4 findings:** "blank" = Java trim (<= U+0020: space, tab, newline, controls), NOT Unicode whitespace; no-break,
-  ideographic and zero-width space LOAD. Contributor names lose trailing `. ,` before the empty check (confirmed;
-  `; : / = +` assumed, untested), so `.`/`,` fail but `-`, `()`, digits load. 035 and 245 never fail. An empty
+  ideographic and zero-width space LOAD. Contributor names lose ONE trailing `.` `,` or `\` before the empty check (part 5),
+  so a sole `.`/`,`/`\` fails but `..`, `.,`, `-`, `()`, `; : / = +`, digits load. Control chars <= U+0020
+  fail, DEL loads. 035 and 245 never fail. An empty
   (zero-length) `$a` loads in every identifier tag. Oddity: 024 `$a`(space) + real `$z` loads (others fail), cause unknown.
 - **Code:** `_WHITESPACE_ONLY_RE` is now `[\x00-\x20]+\Z`; new `_folio_name_unusable()` / `_has_folio_name_a()` used by
   `_has_name_text`, `strip_unusable_1xx_a` and `strip_missing_required_a(keep_with_name_text=True)`. The shared
   `_is_punctuation_only` is unchanged (holdings, 852, title-only 7xx recode still use it). Tests:
   `tests/test_folio_blank_rules.py`. Category docs/descriptions (`report.py`, `tools/generate_repair_categories_doc.py`,
   regenerated `docs/REPAIR_CATEGORIES.md`) reworded. `tools/build_loadability_test.py` gained `build_part4()`.
-- **Open:** control characters other than tab/newline (e.g. U+0001) fail in FOLIO by the trim rule but were not loaded;
-  the 024 `$z` oddity; the other trailing-punctuation characters. A part 5 load would settle them. The 907 `$a` in the
-  builder comes from Python's per-run `hash()`, so rebuilding changes it (defects identical).
+- **Part 5 (job 32415, 143 records, 58 failed):** settled control chars and the punctuation set; the 024 oddity is
+  decided by first indicator and companion subfield (024 ws `$a`+`$z` fails only for ind1 1/2; 020/024/028 with
+  `$q/$c/$d/$b` load; see the report addendum). Repair is always safe; the UNLOADABLE label is per category, so
+  those loadable cases are over-labelled (left as is). `_FOLIO_NAME_*` now strips one trailing char.
+- **Open:** nothing outstanding from these loads. Builder's 907 `$a` is now a CRC of the record id (deterministic).
 
 
 ### DONE (committed on `main`) -- "UNLOADABLE WITHOUT REMEDIATION" header line (2026-12-16)

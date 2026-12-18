@@ -300,7 +300,7 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "non-punctuation-only $a -- the whole field removed. (Bib 1xx/6xx are only flagged, see "
     "missing_required_a_flagged; a bib 700/710/711/720 is logged as removed_7xx_missing_a.)",
     "removed_unusable_1xx_a": "A 100, 110 or 111 had a $a that FOLIO cannot build a name from (only blank characters, "
-    "tab/newline included, or only trailing punctuation such as . or ,) and no other name "
+    "tab/newline included, or just one . , or \\ left after trimming) and no other name "
     "subfield, which FOLIO rejects the record over. A $a of - or () or a no-break space "
     "loads, so it is left alone. Only that "
     "$a is removed; the rest of the field stays (it then has no $a, which loads, and is "

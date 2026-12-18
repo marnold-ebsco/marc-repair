@@ -19,6 +19,7 @@ from __future__ import annotations
 import itertools
 import os
 import sys
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -37,7 +38,7 @@ def _rec(rid: str, *, drop=(), extra=(), leader: str = LEADER, **replace) -> byt
         "001": m.Field_("001", None, None, content=rid),
         "008": m.Field_("008", None, None, content=GOOD_008),
         "245": m.Field_("245", "00", [("a", f"Title of {rid}.")]),
-        "907": m.Field_("907", "  ", [("a", ".b" + str(abs(hash(rid)) % 10**7).zfill(7) + "x")]),
+        "907": m.Field_("907", "  ", [("a", ".b" + str(zlib.crc32(rid.encode()) % 10**7).zfill(7) + "x")]),
     }
     for tag in drop:
         fields.pop(tag)
@@ -362,6 +363,61 @@ def build_part4() -> list[tuple[str, str, bytes]]:
     return cases
 
 
+#: Control characters safe inside a MARC subfield (not the 1D/1E/1F delimiters, NUL
+#: or ESC). FOLIO's trim() removes everything <= U+0020; DEL (U+007F) is above it.
+_CONTROLS = {"soh": "\x01", "bs": "\x08", "vt": "\x0b", "ff": "\x0c", "cr": "\x0d",
+             "dle": "\x10", "del": "\x7f"}
+#: Trailing punctuation for the contributor-name strip test ("." and "," are known).
+_PUNCT = {"semicolon": ";", "colon": ":", "slash": "/", "equals": "=", "plus": "+",
+          "bang": "!", "question": "?", "rparen": ")", "lparen": "(", "rbracket": "]",
+          "lbracket": "[", "dquote": '"', "squote": "'", "star": "*", "amp": "&",
+          "at": "@", "hash": "#", "percent": "%", "tilde": "~", "underscore": "_",
+          "pipe": "|", "backslash": "\\", "lt": "<", "gt": ">", "caret": "^",
+          "dollar": "$", "backtick": "`", "dot-dot": "..", "dot-comma": ".,",
+          "dot-space-comma": ". ,", "dash-dot": "-.", "space-comma-space": " , "}
+
+
+def build_part5() -> list[tuple[str, str, bytes]]:
+    """Open items from the part 4 load: control characters other than tab/newline,
+    the 024 `$a`(space)+`$z` oddity, and which trailing punctuation FOLIO strips."""
+    F = m.Field_
+    cases: list[tuple[str, str, bytes]] = []
+
+    def add(rid: str, why: str, fld) -> None:
+        cases.append((rid, why, _rec(rid, extra=[fld])))
+
+    for tag, ind in (("010", "  "), ("020", "  "), ("024", "8 "), ("100", "1 "),
+                     ("700", "1 "), ("720", "1 ")):
+        for name, ch in _CONTROLS.items():
+            add(f"lt5-{tag}-{name}-a", f"{tag} $a only control char {name}",
+                F(tag, ind, [("a", ch)]))
+        add(f"lt5-{tag}-space-soh-a", f"{tag} $a only space + control char soh",
+            F(tag, ind, [("a", " \x01 ")]))
+    # 024: space-only $a + $z loaded in part 4 while 010/019/020/022/028/074 failed
+    for i1 in "01234578":
+        sub2 = [("2", "ismn")] if i1 == "7" else []
+        add(f"lt5-024-i{i1}-ws-a-z", f"024 ind1={i1} space-only $a plus real $z",
+            F("024", i1 + " ", [("a", " "), ("z", "123")] + sub2))
+        add(f"lt5-024-i{i1}-ws-a", f"024 ind1={i1} space-only $a alone",
+            F("024", i1 + " ", [("a", " ")] + sub2))
+    for code in "cdq":
+        add(f"lt5-024-ws-a-{code}", f"024 space-only $a plus ${code}",
+            F("024", "8 ", [("a", " "), (code, "Test")]))
+    for tag, code in (("020", "q"), ("020", "c"), ("022", "y"), ("028", "b"),
+                      ("028", "q"), ("010", "b"), ("074", "z")):
+        add(f"lt5-{tag}-ws-a-{code}", f"{tag} space-only $a plus ${code}",
+            F(tag, "  ", [("a", " "), (code, "123")]))
+    for tag, ind in (("100", "1 "), ("700", "1 ")):
+        for name, ch in _PUNCT.items():
+            add(f"lt5-{tag}-a-{name}", f"{tag} $a only '{ch}' ({name})",
+                F(tag, ind, [("a", ch)]))
+    for name, ch in (("semicolon", ";"), ("colon", ":"), ("slash", "/"), ("equals", "="),
+                     ("plus", "+")):
+        add(f"lt5-700-d-{name}", f"700 no $a, $d only '{ch}' ({name})",
+            F("700", "1 ", [("d", ch)]))
+    return cases
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     cases, big = build()
@@ -399,7 +455,15 @@ def main() -> None:
         fh.write("record 001\tdefect\n")
         for rid, why, _raw in part4:
             fh.write(f"{rid}\t{why}\n")
-    print(f"wrote {len(part4)} (part 4) records")
+    part5 = build_part5()
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part5.mrc"), "wb") as fh:
+        for _rid, _why, raw in part5:
+            fh.write(raw)
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part5_manifest.txt"), "w") as fh:
+        fh.write("record 001\tdefect\n")
+        for rid, why, _raw in part5:
+            fh.write(f"{rid}\t{why}\n")
+    print(f"wrote {len(part4)} (part 4) + {len(part5)} (part 5) records")
     print(f"wrote {len(cases)} + {len(part2)} (part 2) + {len(part3)} (part 3) records "
           f"+ 1 oversized to {OUT_DIR}")
 

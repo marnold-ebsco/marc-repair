@@ -2556,18 +2556,20 @@ def _is_punctuation_only(data: str) -> bool:
 #: part 4), so Python's Unicode `\s` is deliberately not used.
 _WHITESPACE_ONLY_RE = re.compile(r"[\x00-\x20]+\Z")
 
-#: Trailing characters FOLIO's contributor-name clean-up strips before it checks
-#: the name is non-empty. "." and "," are confirmed by live test (2026-12-18); the
-#: rest of the set is FOLIO's usual ending-punctuation list, untested. "-", "()" and
-#: digits are NOT stripped and load.
-_FOLIO_NAME_STRIP_RE = re.compile(r"[\x00-\x20.,;:/=+]+\Z")
-_FOLIO_NAME_LEAD_RE = re.compile(r"\A[\x00-\x20]+")
+#: FOLIO's contributor-name clean-up removes exactly ONE trailing "." "," or "\\" after
+#: trimming (live tests 2026-12-18, parts 4-5). ".." ".," ". ," "-." keep a character and
+#: load; "; : / = + - ( )" and the rest of the punctuation are not stripped and load.
+_FOLIO_NAME_END_CHARS = ".,\\"
+_FOLIO_NAME_TRIM = "".join(chr(c) for c in range(0x21))
 
 
 def _folio_name_unusable(data: str) -> bool:
     """True if `data` leaves FOLIO no contributor-name text: trimmed
-    (<= U+0020) and with trailing . , ; : / = + removed, nothing is left."""
-    return not _FOLIO_NAME_STRIP_RE.sub("", _FOLIO_NAME_LEAD_RE.sub("", data))
+    (<= U+0020), then ONE trailing . , or backslash removed, nothing is left."""
+    s = data.strip(_FOLIO_NAME_TRIM)
+    if s and s[-1] in _FOLIO_NAME_END_CHARS:
+        s = s[:-1].strip(_FOLIO_NAME_TRIM)
+    return not s
 
 
 def strip_whitespace_only_010_a(parsed: ParsedRecord) -> list[str]:

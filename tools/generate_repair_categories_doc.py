@@ -425,7 +425,8 @@ BIB_ROWS = [
     ),
     CategoryRow(
         "100/110/111 whose $a is only blank characters (space, tab, newline) or only trailing "
-        "punctuation FOLIO strips (. or ,), with no other name subfield; `-`, `()`, "
+        "a single . , or \\ (FOLIO strips one trailing such character), with no other name "
+        "subfield; `-`, `()`, `;`, `..`, "
         "digits and a no-break space load -- FOLIO rejects the record over it (**unloadable without "
         "remediation**); with the $a absent or empty it loads",
         "Removed only the junk $a subfield", "Yes (`--no-strip-missing-required-a`)",

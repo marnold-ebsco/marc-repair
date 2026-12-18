@@ -45,39 +45,44 @@ class TestIdentifierBlank:
 
 
 class TestFolioNameUnusable:
-    @pytest.mark.parametrize("val", BLANK + [".", ",", " . ", ".,", "; :", "/", "=+"])
+    @pytest.mark.parametrize("val", BLANK + [".", ",", "\\", " . ", " , ", " \\ "])
     def test_unusable(self, val):
         assert m._folio_name_unusable(val)
 
     @pytest.mark.parametrize("val", ["-", "()", "0", "1", "x", "Smith", "\u00a0",
-                                     "\u3000", "\u200b", "-."])
+                                     "\u3000", "\u200b", "-.", "..", ".,", ". ,", "\x7f",
+                                     ";", ":", "/", "=", "+", "!", "?", "*", "&", "#", "%",
+                                     "~", "_", "|", "<", ">", "^", "$", "`", '"', "'", "[", "]"])
     def test_usable(self, val):
+        # live loads 2026-12-18 (part 5): only ONE trailing . , or \\ is stripped
         assert not m._folio_name_unusable(val)
 
 
 class TestContributorRules:
     @pytest.mark.parametrize("tag", ["100", "110", "111"])
-    @pytest.mark.parametrize("val", BLANK + [".", ","])
+    @pytest.mark.parametrize("val", BLANK + [".", ",", "\\", " , "])
     def test_1xx_junk_a_removed(self, tag, val):
         parsed = _rec(m.Field_(tag, "1 ", [("a", val)]))
         assert len(m.strip_unusable_1xx_a(parsed)) == 1
         assert parsed.fields[0].subfields == []
 
     @pytest.mark.parametrize("tag", ["100", "110", "111"])
-    @pytest.mark.parametrize("val", ["-", "()", "1", "\u00a0", "\u3000", "\u200b", ""])
+    @pytest.mark.parametrize("val", ["-", "()", "1", "\u00a0", "\u3000", "\u200b", "", ";",
+                                     "/", "=", "+", "..", ".,", ". ,", "-.", "\x7f"])
     def test_1xx_loadable_a_untouched(self, tag, val):
         parsed = _rec(m.Field_(tag, "1 ", [("a", val)]))
         assert m.strip_unusable_1xx_a(parsed) == []
 
     @pytest.mark.parametrize("tag", ["700", "710", "711", "720"])
-    @pytest.mark.parametrize("val", [",", "\t", " ", "."])
+    @pytest.mark.parametrize("val", [",", "\t", " ", ".", "\\", " , ", "\x01"])
     def test_7xx_junk_a_alone_removed(self, tag, val):
         parsed = _rec(m.Field_(tag, "1 ", [("a", val)]))
         assert len(m.strip_missing_required_a(parsed, {tag}, keep_with_name_text=True)) == 1
         assert parsed.fields == []
 
     @pytest.mark.parametrize("tag", ["700", "710", "711", "720"])
-    @pytest.mark.parametrize("val", ["-", "()", "0", "1", "x", "\u00a0", "\u200b"])
+    @pytest.mark.parametrize("val", ["-", "()", "0", "1", "x", "\u00a0", "\u200b", ";", ":",
+                                     "/", "=", "+", "..", ".,", ". ,", "-.", "\x7f"])
     def test_7xx_loadable_a_kept(self, tag, val):
         parsed = _rec(m.Field_(tag, "1 ", [("a", val)]))
         assert m.strip_missing_required_a(parsed, {tag}, keep_with_name_text=True) == []
@@ -85,7 +90,8 @@ class TestContributorRules:
 
     @pytest.mark.parametrize("tag,code", [("700", "d"), ("710", "b"), ("711", "c")])
     def test_7xx_name_subfield_text_rule(self, tag, code):
-        for val, kept in (("1", True), ("\u00a0", True), (".", False), (" ", False)):
+        for val, kept in (("1", True), ("\u00a0", True), (".", False), (" ", False),
+                          ("\\", False), (";", True), ("+", True), ("..", True)):
             parsed = _rec(m.Field_(tag, "1 ", [(code, val)]))
             m.strip_missing_required_a(parsed, {tag}, keep_with_name_text=True)
             assert bool(parsed.fields) is kept, (tag, val)
