@@ -4873,6 +4873,37 @@ class TestNormalizeSmartCharacters:
 # find_and_fix_mojibake -- double-encoded UTF-8
 # ---------------------------------------------------------------------------
 
+class TestMojibakeLatin1ControlChars:
+    def test_four_byte_emoji_read_as_latin1_is_repaired(self):
+        latin1_form = "\u00f0\u009f\u0098\u0080"  # F0 9F 98 80 as Latin-1
+        assert m._fix_mojibake("Title " + latin1_form) == "Title \U0001F600"
+
+    def test_cp1252_form_still_repaired(self):
+        assert m._fix_mojibake("\u00f0\u0178\u02dc\u20ac") == "\U0001F600"
+
+    def test_valid_emoji_untouched(self):
+        assert m._fix_mojibake("Title \U0001F600") is None
+
+    def test_file_with_invalid_utf8_record_keeps_emoji(self, tmp_path):
+        def rec(rid, title):
+            return m.ParsedRecord(
+                leader=_SYNTHETIC_LEADER, entries=[],
+                fields=[
+                    m.Field_("001", None, None, content=rid),
+                    m.Field_("008", None, None, content="x" * 40),
+                    m.Field_("245", "10", [("a", title)]),
+                ],
+            )
+        src = tmp_path / "mixed.mrc"
+        src.write_bytes(
+            m.assemble_marc(rec("bad1", "Bad \udcffbyte"))
+            + m.assemble_marc(rec("emo1", "Emoji \U0001F600"))
+        )
+        out = tmp_path / "out.mrc"
+        assert m.main([str(src), "-o", str(out), "--log", str(tmp_path / "r.log")]) == 0
+        assert "Emoji \U0001F600".encode("utf-8") in out.read_bytes()
+
+
 class TestFindAndFixMojibake:
     def _record(self, data, leader9="a"):
         leader = list(_SYNTHETIC_LEADER)

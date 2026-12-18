@@ -58,7 +58,12 @@ Token estimates are rough guesses, most important first:**
 3. (~40-70k) Leader/09 blank with a Latin-1 byte (e9) silently drops the character while the log says NO DATA LOSS.
    At minimum make the log honest; better, convert the byte properly.
 4. (~20-40k) Invalid UTF-8 bytes become mojibake text (loadable, but a guess). Add a NEEDS REVIEW log entry.
-5. (~30-50k) A valid 4-byte UTF-8 emoji is double-encoded by `fixed_mojibake` (false positive on valid UTF-8).
+5. DONE (2026-12-18): the emoji was NOT a `fixed_mojibake` false positive. Cause: `detect_encoding` reads the WHOLE file
+   as Latin-1 if the first 4 MB has any invalid UTF-8 (here the badutf8/latin1 test records), which double-encodes every
+   valid UTF-8 record in it; `fixed_mojibake` undoes that, but its table only knew cp1252 characters, not the C1 controls
+   U+0080-U+009F a Latin-1 decode gives (emoji bytes 9F 98 80). Fixed by mapping those too (`_MOJIBAKE_CHAR_TO_BYTE`,
+   `_mojibake_class`). Items 2 and 3 share the same root (per-FILE encoding decision); a per-RECORD decision would be the
+   real fix but touches byte offsets in the parser.
 6. (~40-60k) Symbol subfield codes (e.g. `$!`): marc4j throws "Invalid code: !" and damages the DI job log. Not yet
    tested against marc_repair; first find out what it does now. Repro record: `lt-struct-650-code-sym` in `malformed.mrc`.
 Items 1+2 about 100-140k; all six about 220-360k.

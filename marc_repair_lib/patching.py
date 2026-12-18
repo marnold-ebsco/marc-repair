@@ -4417,10 +4417,20 @@ def _sloppy_cp1252_char(byte: int) -> str:
 
 _MOJIBAKE_BYTE_TO_CHAR = {b: _sloppy_cp1252_char(b) for b in range(0x80, 0x100)}
 _MOJIBAKE_CHAR_TO_BYTE = {c: b for b, c in _MOJIBAKE_BYTE_TO_CHAR.items()}
+#: Bytes 0x80-0x9F also arrive as the C1 control characters U+0080-U+009F
+#: when a file was read as Latin-1 (see `detect_encoding`) rather than shown
+#: through cp1252 -- e.g. a 4-byte emoji F0 9F 98 80. Genuine C1 controls
+#: essentially never occur in real text, so mapping them back is safe.
+_MOJIBAKE_CHAR_TO_BYTE.update({chr(b): b for b in range(0x80, 0xA0)})
 
 
 def _mojibake_class(lo: int, hi: int) -> str:
-    return "[" + "".join(re.escape(_MOJIBAKE_BYTE_TO_CHAR[b]) for b in range(lo, hi + 1)) + "]"
+    chars = []
+    for b in range(lo, hi + 1):
+        chars.append(_MOJIBAKE_BYTE_TO_CHAR[b])
+        if b < 0xA0 and chr(b) != _MOJIBAKE_BYTE_TO_CHAR[b]:
+            chars.append(chr(b))
+    return "[" + "".join(re.escape(c) for c in chars) + "]"
 
 
 _MOJIBAKE_CONT = _mojibake_class(0x80, 0xBF)
