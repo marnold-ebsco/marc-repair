@@ -299,8 +299,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "field_removed_because_missing_a": "A holdings heading or caption field lacked a non-empty, "
     "non-punctuation-only $a -- the whole field removed. (Bib 1xx/6xx are only flagged, see "
     "missing_required_a_flagged; a bib 700/710/711/720 is logged as removed_7xx_missing_a.)",
-    "removed_unusable_1xx_a": "A 100, 110 or 111 had a $a that was only punctuation (or only "
-    "whitespace) and no other name subfield, which FOLIO rejects the record over. Only that "
+    "removed_unusable_1xx_a": "A 100, 110 or 111 had a $a that FOLIO cannot build a name from (only blank characters, "
+    "tab/newline included, or only trailing punctuation such as . or ,) and no other name "
+    "subfield, which FOLIO rejects the record over. A $a of - or () or a no-break space "
+    "loads, so it is left alone. Only that "
     "$a is removed; the rest of the field stays (it then has no $a, which loads, and is "
     "flagged as missing_required_a_flagged).",
     "missing_required_a_flagged": "A heading field (1xx, 6xx, a 700/710/711 with another "
@@ -311,13 +313,14 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "name-bearing subfield (only $e, $0, $4, etc.) -- the whole field removed. One that still "
     "has a name subfield (e.g. $d) loads, so it is only flagged (missing_required_a_flagged).",
     "removed_010_whitespace_a": "A 010 (LCCN) field's $a was present but made up entirely of "
-    "whitespace (e.g. a single space). Only the $a subfield is removed. Any $b or $z is "
-    "retained.",
+    "blank characters (space, tab, newline; a no-break space is not blank to FOLIO). "
+    "Only the $a subfield is removed. Any $b or $z is retained.",
     "removed_035_whitespace_a": "An 035 (system control number) field's $a was present but made "
     "up entirely of whitespace (e.g. a single space). FOLIO loads such a record as delivered, so "
     "this is a quality fix. Only the $a subfield is removed. Any other subfield is retained.",
     "removed_identifier_whitespace_a": "An 019, 020, 022, 024, 028 or 074 field's $a was "
-    "present but made up entirely of whitespace (e.g. a single space), which FOLIO rejects the "
+    "present but made up entirely of blank characters (space, tab, newline; a zero-length $a "
+    "and a no-break space load), which FOLIO rejects the "
     "whole record over. Only the $a subfield is removed. Any other subfield ($z, $q, ...) is "
     "retained.",
     "removed_whitespace_only_subfield": "A subfield (on any field) was present but made up "

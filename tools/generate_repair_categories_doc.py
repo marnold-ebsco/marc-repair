@@ -362,7 +362,8 @@ BIB_ROWS = [
     ),
     CategoryRow(
         "019/020/022/024/028/074 (identifier fields) $a present but "
-        "made up entirely of whitespace (e.g. a single space) -- FOLIO "
+        "made up entirely of blank characters (space, tab, newline; zero-length and "
+        "no-break space load) -- FOLIO "
         "rejects the whole record over it, as with 010 (**unloadable "
         "without remediation**)",
         "Removed only the $a subfield (any $z, $q, etc. is retained; the "
@@ -423,8 +424,9 @@ BIB_ROWS = [
         "`--no-strip-missing-required-a`; `--required-a-tags-file`",
     ),
     CategoryRow(
-        "100/110/111 whose $a is only punctuation (or whitespace) with no other name "
-        "subfield -- FOLIO rejects the record over it (**unloadable without "
+        "100/110/111 whose $a is only blank characters (space, tab, newline) or only trailing "
+        "punctuation FOLIO strips (. or ,), with no other name subfield; `-`, `()`, "
+        "digits and a no-break space load -- FOLIO rejects the record over it (**unloadable without "
         "remediation**); with the $a absent or empty it loads",
         "Removed only the junk $a subfield", "Yes (`--no-strip-missing-required-a`)",
         "`removed_unusable_1xx_a`", "INFORMATIONAL",
@@ -442,8 +444,8 @@ BIB_ROWS = [
         "`--no-strip-missing-required-a`; `--required-a-tags-file`",
     ),
     CategoryRow(
-        "010 (LCCN) $a present but made up entirely of whitespace (e.g. "
-        "a single space)",
+        "010 (LCCN) $a present but made up entirely of blank characters (space, tab, "
+        "newline; a no-break space is not blank to FOLIO)",
         "Removed only the $a subfield (any $b or $z is retained; the "
         "field itself is dropped only if nothing but that $a was there)",
         "Yes, always", "`removed_010_whitespace_a`", "INFORMATIONAL",

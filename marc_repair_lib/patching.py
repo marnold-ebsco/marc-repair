@@ -2281,7 +2281,8 @@ def move_duplicate_240_to_730(parsed: ParsedRecord) -> list[str]:
             nf = _valid_nonfiling(f.indicators[1:2], a_val)
             new = Field_("730", nf + " ", [
                 (c, d) for c, d in f.subfields if c in _730_FROM_240_CODES and d])
-        dropped = sorted({c for c, d in f.subfields if d and c not in {x for x, _ in new.subfields}})
+        kept_codes = {x for x, _ in new.subfields}
+        dropped = sorted({c for c, d in f.subfields if d and c not in kept_codes})
         new_fields.append(new)
         details.append(
             f"moved duplicate {shown} to ={new.tag}  {new.indicators}"
@@ -2321,7 +2322,8 @@ def _is_near_duplicate_245(extra: Field_, first: Field_) -> bool:
     def sub(f: Field_, code: str) -> str:
         return next((d for c, d in f.subfields if c == code), "")
 
-    if sub(extra, "b") and sub(extra, "b") == sub(first, "b") and sub(extra, "c") == sub(first, "c"):
+    if (sub(extra, "b") and sub(extra, "b") == sub(first, "b")
+            and sub(extra, "c") == sub(first, "c")):
         return True
     a, b = text(extra), text(first)
     if not (a and b):
@@ -2504,7 +2506,8 @@ def recode_misfiled_duplicate_245(parsed: ParsedRecord) -> list[str]:
             fields = [f for f in fields if f is not extra]
             added.append(new)
             same_c = c_val.strip() == next((d for c, d in first.subfields if c == "c"), "").strip()
-            lost = sorted(codes - {c for c, _ in new.subfields} - {"b"} - ({"c"} if same_c else set()))
+            lost = sorted(codes - {c for c, _ in new.subfields} - {"b"}
+                          - ({"c"} if same_c else set()))
             details.append(note(extra, new, "further volume/part title", lost))
     if details:
         parsed.fields = _place(fields, added)
@@ -2547,7 +2550,24 @@ def _is_punctuation_only(data: str) -> bool:
     return bool(data) and bool(_PUNCTUATION_ONLY_A_RE.match(data))
 
 
-_WHITESPACE_ONLY_RE = re.compile(r"^\s+$")
+#: "Blank" as FOLIO sees it: Java `String.trim()` removes only characters at or
+#: below U+0020 (space, tab, newline, other controls). A no-break space, ideographic
+#: space or zero-width space is NOT blank to FOLIO and loads (live test 2026-12-18,
+#: part 4), so Python's Unicode `\s` is deliberately not used.
+_WHITESPACE_ONLY_RE = re.compile(r"[\x00-\x20]+\Z")
+
+#: Trailing characters FOLIO's contributor-name clean-up strips before it checks
+#: the name is non-empty. "." and "," are confirmed by live test (2026-12-18); the
+#: rest of the set is FOLIO's usual ending-punctuation list, untested. "-", "()" and
+#: digits are NOT stripped and load.
+_FOLIO_NAME_STRIP_RE = re.compile(r"[\x00-\x20.,;:/=+]+\Z")
+_FOLIO_NAME_LEAD_RE = re.compile(r"\A[\x00-\x20]+")
+
+
+def _folio_name_unusable(data: str) -> bool:
+    """True if `data` leaves FOLIO no contributor-name text: trimmed
+    (<= U+0020) and with trailing . , ; : / = + removed, nothing is left."""
+    return not _FOLIO_NAME_STRIP_RE.sub("", _FOLIO_NAME_LEAD_RE.sub("", data))
 
 
 def strip_whitespace_only_010_a(parsed: ParsedRecord) -> list[str]:
@@ -3003,8 +3023,9 @@ def strip_missing_required_a(
         if f.is_control() or f.tag not in required_a_tags:
             kept.append(f)
             continue
+        usable = _folio_name_unusable if keep_with_name_text else _is_punctuation_only
         if any(
-            code in valid_codes and data and not _is_punctuation_only(data)
+            code in valid_codes and data and not usable(data)
             for code, data in f.subfields
         ):
             kept.append(f)
@@ -3055,9 +3076,15 @@ NAME_SUBFIELDS = {
 def _has_name_text(f: Field_) -> bool:
     codes = NAME_SUBFIELDS.get(f.tag, frozenset())
     return any(
-        code in codes and data and not _is_punctuation_only(data)
+        code in codes and data and not _folio_name_unusable(data)
         for code, data in f.subfields
     )
+
+
+def _has_folio_name_a(f: Field_) -> bool:
+    """True if `f` has a $a FOLIO can build a contributor name from."""
+    return any(code == "a" and data and not _folio_name_unusable(data)
+               for code, data in f.subfields)
 
 
 def strip_unusable_1xx_a(
@@ -3070,10 +3097,11 @@ def strip_unusable_1xx_a(
     (category "removed_unusable_1xx_a"; nothing of value is lost)."""
     details = []
     for f in parsed.fields:
-        if f.is_control() or f.tag not in tags or _has_real_a(f) or _has_name_text(f):
+        if (f.is_control() or f.tag not in tags or _has_folio_name_a(f)
+                or _has_name_text(f)):
             continue
         junk = [(code, data) for code, data in f.subfields
-                if code == "a" and data and (not data.strip() or _is_punctuation_only(data))]
+                if code == "a" and data and _folio_name_unusable(data)]
         if not junk:
             continue
         body = _log_preview("".join(f"${code}{data}" for code, data in f.subfields))

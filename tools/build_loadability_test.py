@@ -307,6 +307,61 @@ def build_part3() -> list[tuple[str, str, bytes]]:
     return cases
 
 
+#: What counts as "blank": whitespace kinds beyond the plain space already
+#: tested (part 4), keyed by a short label for the record id.
+_BLANKS = {
+    "tab": "\t", "newline": "\n", "nbsp": "\u00a0", "ideographic-space": "\u3000",
+    "zero-width-space": "\u200b", "mixed-ws": " \t ",
+}
+_IDENT_TAGS = ("010", "019", "020", "022", "024", "028", "035", "074")
+
+
+def build_part4() -> list[tuple[str, str, bytes]]:
+    """Edge cases from the 2026-12-18 import: empty `$a` in every identifier
+    tag (only 020 was tested), other whitespace kinds, and the boundary of
+    a 'usable' contributor name."""
+    F = m.Field_
+    cases: list[tuple[str, str, bytes]] = []
+
+    def add(rid: str, why: str, fld=None, **kw) -> None:
+        cases.append((rid, why, _rec(rid, extra=[fld] if fld else [], **kw)))
+
+    for tag in _IDENT_TAGS:
+        add(f"lt4-{tag}-empty-a", f"{tag} with only an empty $a", F(tag, "  ", [("a", "")]))
+        add(f"lt4-{tag}-empty-a-z", f"{tag} empty $a plus real $z",
+            F(tag, "  ", [("a", ""), ("z", "123")]))
+        add(f"lt4-{tag}-ws-a-z", f"{tag} space-only $a plus real $z",
+            F(tag, "  ", [("a", " "), ("z", "123")]))
+        add(f"lt4-{tag}-punct-a", f"{tag} punctuation-only $a", F(tag, "  ", [("a", ".")]))
+        for name, ch in _BLANKS.items():
+            add(f"lt4-{tag}-{name}-a", f"{tag} $a only {name}", F(tag, "  ", [("a", ch)]))
+    # contributor-name boundary: what is "usable text" in a 7xx / 1xx
+    for tag, ind, name_code in (("700", "1 ", "d"), ("710", "2 ", "b"), ("711", "2 ", "c"),
+                                ("720", "1 ", "a")):
+        for label, val in (("dash", "-"), ("comma", ","), ("paren", "()"), ("digit", "1"),
+                           ("zero", "0"), ("tab", "\t"), ("nbsp", "\u00a0"),
+                           ("zero-width-space", "\u200b"), ("x", "x")):
+            add(f"lt4-{tag}-a-{label}", f"{tag} $a only '{label}', no other subfield",
+                F(tag, ind, [("a", val)]))
+        for label, val in (("dot", "."), ("space", " "), ("nbsp", "\u00a0"), ("1", "1")):
+            if tag == "720":
+                continue
+            add(f"lt4-{tag}-{name_code}-{label}", f"{tag} no $a, ${name_code} only '{label}'",
+                F(tag, ind, [(name_code, val)]))
+        add(f"lt4-{tag}-ws-a-real-{name_code}", f"{tag} space-only $a plus real ${name_code}",
+            F(tag, ind, [("a", " "), (name_code, "Test")]) if tag != "720"
+            else F(tag, ind, [("a", " ")]))
+    for tag, ind in (("100", "1 "), ("110", "2 "), ("111", "2 ")):
+        for name, ch in _BLANKS.items():
+            add(f"lt4-{tag}-a-{name}", f"{tag} $a only {name}, no name subfield",
+                F(tag, ind, [("a", ch)]))
+        add(f"lt4-{tag}-a-digit", f"{tag} $a only '1'", F(tag, ind, [("a", "1")]))
+    for name, ch in _BLANKS.items():
+        cases.append((f"lt4-245-a-{name}", f"245 $a only {name}",
+                      _rec(f"lt4-245-a-{name}", t245=F("245", "00", [("a", ch)]))))
+    return cases
+
+
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
     cases, big = build()
@@ -336,6 +391,15 @@ def main() -> None:
         fh.write("record 001\tdefect\n")
         for rid, why, _raw in part3:
             fh.write(f"{rid}\t{why}\n")
+    part4 = build_part4()
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part4.mrc"), "wb") as fh:
+        for _rid, _why, raw in part4:
+            fh.write(raw)
+    with open(os.path.join(OUT_DIR, "folio_loadability_test_part4_manifest.txt"), "w") as fh:
+        fh.write("record 001\tdefect\n")
+        for rid, why, _raw in part4:
+            fh.write(f"{rid}\t{why}\n")
+    print(f"wrote {len(part4)} (part 4) records")
     print(f"wrote {len(cases)} + {len(part2)} (part 2) + {len(part3)} (part 3) records "
           f"+ 1 oversized to {OUT_DIR}")
 

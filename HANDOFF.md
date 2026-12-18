@@ -8,6 +8,32 @@ current state and open items.
 
 ## Current state
 
+### DONE (2026-12-18) -- FOLIO "blank" / "unusable name" rules narrowed to match live loads
+
+Prompted by a raw 968-record load of `sample_files/folio_loadability_all.mrc` (bugfest-sunflower job 32409:
+746 created, 222 discarded) and a 159-record edge-case load of the new `folio_loadability_test_part4.mrc`
+(job 32412: 108 created, 51 discarded). Full write-up, with every failing record and the cause:
+`sample_files/folio_loadability_all_FAILED_report.md` (+ `folio_loadability_all_FAILED.mrc`); throwaway scripts in
+`working/di_report/` (pull the job log with `FolioClient` against `https://kong-bugfest-sunflower.int.aws.folio.org`,
+tenant `fs09000000`, `folio`/`folio`; `/metadata-provider/jobLogEntries/{id}`).
+- **What fails (all 222 explained, 0 mismatches):** a 7xx with no usable name text (189), a 100/110/111 with a junk
+  `$a` and no name subfield (22), a whitespace-only `$a` in 010/019/020/022/024/028/074 (8), no 245, no 008,
+  non-numeric tag (1 each; the last fails in SRS, not in mapping). Errors name an array slot
+  (`contributors[0].name`, `identifiers[2].value`), not the tag.
+- **Part 4 findings:** "blank" = Java trim (<= U+0020: space, tab, newline, controls), NOT Unicode whitespace; no-break,
+  ideographic and zero-width space LOAD. Contributor names lose trailing `. ,` before the empty check (confirmed;
+  `; : / = +` assumed, untested), so `.`/`,` fail but `-`, `()`, digits load. 035 and 245 never fail. An empty
+  (zero-length) `$a` loads in every identifier tag. Oddity: 024 `$a`(space) + real `$z` loads (others fail), cause unknown.
+- **Code:** `_WHITESPACE_ONLY_RE` is now `[\x00-\x20]+\Z`; new `_folio_name_unusable()` / `_has_folio_name_a()` used by
+  `_has_name_text`, `strip_unusable_1xx_a` and `strip_missing_required_a(keep_with_name_text=True)`. The shared
+  `_is_punctuation_only` is unchanged (holdings, 852, title-only 7xx recode still use it). Tests:
+  `tests/test_folio_blank_rules.py`. Category docs/descriptions (`report.py`, `tools/generate_repair_categories_doc.py`,
+  regenerated `docs/REPAIR_CATEGORIES.md`) reworded. `tools/build_loadability_test.py` gained `build_part4()`.
+- **Open:** control characters other than tab/newline (e.g. U+0001) fail in FOLIO by the trim rule but were not loaded;
+  the 024 `$z` oddity; the other trailing-punctuation characters. A part 5 load would settle them. The 907 `$a` in the
+  builder comes from Python's per-run `hash()`, so rebuilding changes it (defects identical).
+
+
 ### DONE (committed on `main`) -- "UNLOADABLE WITHOUT REMEDIATION" header line (2026-12-16)
 
 Per category (never per detail line), an extra isolated header line after the DATA LOSS call, when the
