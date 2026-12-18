@@ -20,7 +20,15 @@ read the child's `/metadata-provider/jobLogEntries/{id}`; `sourceRecordOrder` is
 sunflower and 350 trillium failures load after `marc_repair` EXCEPT 47 on trillium (see below).
 Still to do: reports (`loadability_tests/reports/`), suite README, commit.
 
-### OPEN -- how should marc_repair handle a 100/110/111 with no usable name? (decide later, raised 2026-12-18)
+### DONE (uncommitted, 2026-12-18; awaiting a trillium load to confirm) -- `--remove-1xx-without-name` (default on)
+
+Decided with the user: remove the whole 100/110/111 when it has no usable name (new category `removed_1xx_without_name`,
+FIXED/REQUIRES ATTENTION, POSSIBLE DATA LOSS, labelled UNLOADABLE; `remove_1xx_without_name` in patching.py, switch in
+`heading-cleanup`; runs BEFORE `strip_unusable_1xx_a`, which now only acts with the switch off). 1453 pass, flake8 clean.
+To confirm: load `loadability_tests/runs/2026-12-18_trillium_run1/failing_bundle_repaired_v2.mrc` on trillium (expect 0 errors; the
+old repaired bundle had 47). Original question and options, for the record:
+
+#### How should marc_repair handle a 100/110/111 with no usable name? (raised 2026-12-18)
 
 Sunflower drops an empty/absent-`$a` 100/110/111 quietly (record loads, `contributors: []`); trillium rejects the whole
 record (`must not be null [contributors[0].name]`). After repair 47 records still fail on trillium (13 x 100, 13 x 110,

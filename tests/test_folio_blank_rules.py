@@ -103,3 +103,60 @@ class TestContributorRules:
     def test_holdings_style_call_still_uses_punctuation_rule(self):
         parsed = _rec(m.Field_("853", "  ", [("a", "-")]))
         assert len(m.strip_missing_required_a(parsed, {"853"})) == 1
+
+
+class TestRemove1xxWithoutName:
+    """A 100/110/111 with no usable name: Trillium rejects the record (live load 2026-12-18)."""
+
+    @pytest.mark.parametrize("tag", ["100", "110", "111"])
+    @pytest.mark.parametrize("a", [None, "", " ", ".", ",", "\\", " , ", "\t"])
+    def test_removed_when_no_name_and_only_relator_like_subfields(self, tag, a):
+        subs = ([("a", a)] if a is not None else []) + [("e", "author"), ("0", "n 79"), ("4", "aut")]
+        parsed = _rec(m.Field_(tag, "1 ", subs))
+        out = m.remove_1xx_without_name(parsed)
+        assert len(out) == 1 and out[0].startswith(f"removed ={tag}")
+        assert parsed.fields == []
+
+    @pytest.mark.parametrize("tag", ["100", "110", "111"])
+    @pytest.mark.parametrize("a", ["Smith, Jane,", "-", "()", "..", "\u00a0", "1"])
+    def test_kept_with_a_usable_name(self, tag, a):
+        parsed = _rec(m.Field_(tag, "1 ", [("a", a), ("e", "author")]))
+        assert m.remove_1xx_without_name(parsed) == []
+        assert len(parsed.fields) == 1
+
+    @pytest.mark.parametrize("tag,code", [("100", "d"), ("100", "q"), ("110", "b"), ("111", "c")])
+    def test_kept_with_a_name_bearing_subfield(self, tag, code):
+        parsed = _rec(m.Field_(tag, "1 ", [("a", ""), (code, "1900-")]))
+        assert m.remove_1xx_without_name(parsed) == []
+        assert len(parsed.fields) == 1
+
+    def test_111_j_and_q_do_not_count_but_100_q_does(self):
+        r = _rec(m.Field_("111", "2 ", [("j", "x"), ("q", "y")]),
+                 m.Field_("100", "1 ", [("q", "(Jane)")]))
+        out = m.remove_1xx_without_name(r)
+        assert len(out) == 1 and out[0].startswith("removed =111")
+        assert [f.tag for f in r.fields] == ["100"]
+
+    def test_other_tags_and_empty_fields_left_alone(self):
+        r = _rec(m.Field_("700", "1 ", [("e", "author")]),
+                 m.Field_("130", "0 ", [("e", "x")]),
+                 m.Field_("100", "1 ", [("a", "")]))
+        assert m.remove_1xx_without_name(r) == []
+        assert len(r.fields) == 3
+
+    def test_run_removes_the_field_and_the_switch_turns_it_off(self, tmp_path):
+        def rec(rid):
+            fields = [m.Field_("001", None, None, content=rid),
+                      m.Field_("008", None, None, content="210101s2021    xxu           000 0 eng d"),
+                      m.Field_("100", "1 ", [("a", ""), ("e", "author")]),
+                      m.Field_("245", "00", [("a", "Title.")])]
+            return m.assemble_marc(m.ParsedRecord(leader="00000nam a2200000 a 4500", entries=[],
+                                                  fields=fields))
+        src = tmp_path / "in.mrc"
+        src.write_bytes(rec("r1"))
+        for flag, expect in (("--remove-1xx-without-name", False), ("--no-remove-1xx-without-name", True)):
+            out, log = tmp_path / f"out{expect}.mrc", tmp_path / f"run{expect}.log"
+            assert m.main([str(src), "-o", str(out), "--no-profile", "--source-system", "other",
+                           flag, "--log", str(log)]) == 0
+            parsed = m.repair_text(m._read_text(str(out)))[0]
+            assert any(f.tag == "100" for f in parsed.fields) is expect

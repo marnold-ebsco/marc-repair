@@ -151,6 +151,7 @@ from .patching import (
     strip_invalid_subfield_codes,
     strip_missing_required_a,
     flag_missing_required_a,
+    remove_1xx_without_name,
     strip_unusable_1xx_a,
     REMOVE_IF_MISSING_A_TAGS,
     strip_null_identifiers,
@@ -2934,6 +2935,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     rec_id = record_identifier(parsed)
                     for detail in recover_missing_a(parsed, required_a_tags):
                         log("recovered_miscoded_subfield", True, i, rec_id, detail)
+                if args.remove_1xx_without_name:
+                    rec_id = record_identifier(parsed)
+                    for detail in remove_1xx_without_name(parsed):
+                        log("removed_1xx_without_name", True, i, rec_id, detail)
                 if args.strip_missing_required_a:
                     rec_id = record_identifier(parsed)
                     for detail in strip_missing_required_a(
@@ -3369,6 +3374,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("recoded_6xx_b_to_a")
     if args.recode_miscoded_subfields:
         active_categories.add("recovered_miscoded_subfield")
+    if args.remove_1xx_without_name:
+        active_categories.add("removed_1xx_without_name")
     if args.strip_missing_required_a:
         active_categories.update(("field_removed_because_missing_a", "removed_7xx_missing_a",
                                   "missing_required_a_flagged", "removed_unusable_1xx_a"))

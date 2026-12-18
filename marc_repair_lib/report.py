@@ -52,6 +52,7 @@ _FIXED_REQUIRES_ATTENTION = {
     "removed_existing_002",
     "field_removed_because_missing_a",
     "removed_7xx_missing_a",
+    "removed_1xx_without_name",
     "removed_bad_call_number",
     "removed_extra_852_b",
     "holdings_852_duplicate_nr_subfield",
@@ -304,7 +305,14 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "subfield, which FOLIO rejects the record over. A $a of - or () or a no-break space "
     "loads, so it is left alone. Only that "
     "$a is removed; the rest of the field stays (it then has no $a, which loads, and is "
-    "flagged as missing_required_a_flagged).",
+    "flagged as missing_required_a_flagged). Only seen when --no-remove-1xx-without-name, "
+    "which otherwise removes the whole field.",
+    "removed_1xx_without_name": "A 100, 110 or 111 had no name text FOLIO can use: the $a was absent, "
+    "empty, or only blank characters or punctuation, and no name-bearing subfield (e.g. $d, "
+    "$c, $q) was left, only $e, $0, $4 (and $j, $q for a 111). Such a field carries no name, so "
+    "the whole field was removed. FOLIO Sunflower drops the empty contributor and loads the "
+    "record; FOLIO Trillium rejects the WHOLE record (must not be null "
+    "[contributors[0].name]); a blank or punctuation-only $a is rejected by both.",
     "missing_required_a_flagged": "A heading field (1xx, 6xx, a 700/710/711 with another "
     "name subfield, or any other tag in required_a_tags.txt) lacked a non-empty, "
     "non-punctuation-only $a. "
@@ -658,6 +666,7 @@ _CHECK_UNLOADABLE: frozenset[str] = frozenset({
     "removed_010_whitespace_a",
     "removed_identifier_whitespace_a",
     "removed_7xx_missing_a",
+    "removed_1xx_without_name",     # rejected by Trillium (and by Sunflower if the $a is junk)
     "removed_unusable_1xx_a",
     "record_identifier_required",   # Sierra: missing 907 $a
 })
@@ -670,6 +679,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "removed_non_repeatable_duplicate": "POSSIBLE DATA LOSS",
     "field_removed_because_missing_a": "POSSIBLE DATA LOSS",
     "removed_7xx_missing_a": "POSSIBLE DATA LOSS",
+    "removed_1xx_without_name": "POSSIBLE DATA LOSS",
     "missing_required_a_flagged": "NO DATA LOSS",
     "removed_unusable_1xx_a": "NO DATA LOSS",
     "removed_010_whitespace_a": "NO DATA LOSS",
@@ -802,6 +812,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "removed_non_repeatable_duplicate",
     "field_removed_because_missing_a",
     "removed_7xx_missing_a",
+    "removed_1xx_without_name",
     "flagged_880_missing_6",
     "removed_invalid_subfield",
     "recovered_miscoded_subfield",

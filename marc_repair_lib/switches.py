@@ -64,6 +64,11 @@ SWITCHES: tuple[Switch, ...] = (
        "field_removed_because_missing_a removed_7xx_missing_a "
        "missing_required_a_flagged removed_unusable_1xx_a",
        "--no-strip-missing-required-a"),
+    _s("remove_1xx_without_name", "remove-1xx-without-name", True, "bib",
+       "removed_1xx_without_name",
+       help="remove a 100/110/111 with no usable name text (no $a, or a blank/punctuation-only "
+       "one, and no name-bearing subfield). FOLIO Trillium rejects the whole record over it; "
+       "Sunflower quietly drops the field"),
     _s("fix_invalid_tags", "fix-invalid-tags", True, "both", "invalid_tag"),
     _s("fix_misaligned_008", "fix-misaligned-008", True, "bib",
        "fixed_misaligned_008"),
@@ -256,7 +261,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     ),
     "heading-cleanup": (
         "recode_title_only_7xx", "recode_6xx_b_to_a", "recode_miscoded_subfields",
-        "strip_missing_required_a",
+        "strip_missing_required_a", "remove_1xx_without_name",
         "check_880_missing_6",
     ),
     "oversized": (

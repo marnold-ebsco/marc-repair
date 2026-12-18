@@ -424,6 +424,17 @@ BIB_ROWS = [
         "`--no-strip-missing-required-a`; `--required-a-tags-file`",
     ),
     CategoryRow(
+        "100/110/111 with no usable name text: the $a is absent, empty, or only blank characters "
+        "or punctuation, and no name-bearing subfield is left (only $e/$0/$4, plus $j/$q for a "
+        "111). FOLIO Sunflower drops the empty contributor and loads the record, FOLIO Trillium "
+        "rejects the WHOLE record (`must not be null [contributors[0].name]`), and a blank or "
+        "punctuation-only $a is rejected by both (**unloadable without remediation**)",
+        "Removed field (nothing that names anyone is lost)",
+        "**Yes** (`--no-remove-1xx-without-name` to disable)",
+        "`removed_1xx_without_name`", "FIXED/REQUIRES ATTENTION", "**Yes**",
+        "`--no-remove-1xx-without-name`",
+    ),
+    CategoryRow(
         "100/110/111 whose $a is only blank characters (space, tab, newline) or only trailing "
         "a single . , or \\ (FOLIO strips one trailing such character), with no other name "
         "subfield; `-`, `()`, `;`, `..`, "

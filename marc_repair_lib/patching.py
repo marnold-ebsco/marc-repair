@@ -3114,6 +3114,33 @@ def strip_unusable_1xx_a(
     return details
 
 
+def remove_1xx_without_name(
+    parsed: ParsedRecord, tags: frozenset[str] = frozenset({"100", "110", "111"})
+) -> list[str]:
+    """Remove a 100/110/111 that has no name text FOLIO can use: the $a is absent,
+    empty or unusable (`_folio_name_unusable`) AND no name-bearing subfield
+    (`NAME_SUBFIELDS`) is left. Live Data Import loads, 2026-12-18: bugfest-sunflower
+    silently drops the empty contributor and loads the record, bugfest-trillium
+    rejects the WHOLE record (`must not be null [contributors[0].name]`), and an
+    unusable $a is rejected by both. Only $e/$0/$4 (and $j/$q for a 111) can be
+    lost, none of which names anyone. A field with no data at all is left to
+    `strip_empty_fields` (category "removed_1xx_without_name")."""
+    details = []
+    kept = []
+    for f in parsed.fields:
+        if (f.is_control() or f.tag not in tags or _has_folio_name_a(f)
+                or _has_name_text(f)
+                or not any(data for _code, data in f.subfields)):
+            kept.append(f)
+            continue
+        body = _log_preview("".join(f"${code}{data}" for code, data in f.subfields))
+        details.append(
+            f"removed ={f.tag}  {f.indicators}{body}\t(no usable name: $a absent, empty or "
+            "unusable and no name-bearing subfield; content discarded)")
+    parsed.fields = kept
+    return details
+
+
 def flag_missing_required_a(parsed: ParsedRecord, tags: set[str]) -> list[str]:
     """Detect-only counterpart of `strip_missing_required_a`: report each data
     field in `tags` that lacks a non-empty, non-punctuation-only $a but keep it
