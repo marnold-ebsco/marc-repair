@@ -92,7 +92,8 @@ Token estimates are rough guesses, most important first:**
    `--check-dangling-marc8-accent`. Holdings NOT done (no transcode there). 1477 tests pass, flake8 clean.
    **GTU result:** 12,365 records relabelled (of 13,086 candidates; the other ~721 not yet explained -- probably ESC or a field
    that is not valid UTF-8 by itself), 5 dangling accents in 4 records, runtime 201 s (no slowdown). The ~50-record manual
-   review of the relabelled GTU records has NOT been done. Real Latin-1 conversion (a byte like e9 under a blank leader)
+   review of the relabelled GTU records has NOT been done (user: HOLD it for later; do it before merging the branch: pull
+   ~50 of the 12,365 and read each as UTF-8 vs MARC-8). Real Latin-1 conversion (a byte like e9 under a blank leader)
    still NOT done; the log is now honest about it.
 6. (~40-60k) Symbol subfield codes (e.g. `$!`): marc4j throws "Invalid code: !" and damages the DI job log. Not yet
    tested against marc_repair; first find out what it does now. Repro record: `lt-struct-650-code-sym` in `malformed.mrc`.
