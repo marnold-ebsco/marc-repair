@@ -21,7 +21,8 @@ path; running `claude` from an Ubuntu terminal inside the repo is the surest way
   Authority handling itself is NOT done (see "TO DO LATER -- AUTHORITY RECORDS" below).
 - Branch `feature/per-record-encoding` (NOT merged): relabel UTF-8 bytes under a MARC-8 leader (`--fix-record-encoding`),
   and the honest log for a dangling accent (`--check-dangling-marc8-accent`). 1477 tests pass on it; `main` has 1471
-  (it lacks the encoding branch). The branch does not yet contain the authority guard commit; merge `main` into it first.
+  (it lacks the encoding branch). On 2026-12-18 `main` was merged INTO the branch, so the branch also has the authority guard and this section
+  (1482 tests pass there); merging the branch into `main` is the remaining step, after the GTU review below.
 
 **NEXT WEEK, in this order:**
 1. **Find out what FOLIO does with tab, newline, carriage return and the other control characters -- with test records.**
