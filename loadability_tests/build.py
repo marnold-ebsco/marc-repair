@@ -3,7 +3,7 @@
 Collects every record from the five legacy parts (build_parts.py), assigns each
 to a category by its 001 id, and writes records/<category>.mrc plus
 records/<category>.manifest.tsv (id, defect). Deterministic: rerunning gives
-byte-identical files. The oversized record is its own file (it aborts a batch).
+byte-identical files. The oversized record and the malformed records are their own files (they can abort a batch).
 
 Run: .venv/bin/python loadability_tests/build.py
 """
@@ -53,7 +53,7 @@ def _category(rid: str) -> str:
     rest = parts[1:]
     if rid.startswith(("lt4-", "lt5-")) and any(w in rest for w in EDGE_WORDS):
         return "blank_and_punctuation_edge_cases"
-    if tok in ("no245", "no008", "short008", "control") or rid.startswith("lt-245-"):
+    if tok in ("no245", "control") or (tok.endswith("008") and tok != "008") or rid.startswith("lt-245-"):
         return "required_fields"
     if tok in IDENT:
         return "identifier_fields"
@@ -72,8 +72,10 @@ def _category(rid: str) -> str:
 
 def main() -> None:
     cases, big = bp.build()
+    cases += bp.build_extra()
     for fn in (bp.build_part2, bp.build_part3, bp.build_part4, bp.build_part5):
         cases += fn()
+    malformed = bp.build_malformed()
     groups: dict[str, list] = defaultdict(list)
     for case in cases:
         groups[category(case[0])].append(case)
@@ -91,7 +93,14 @@ def main() -> None:
         fh.write(big)
     with open(os.path.join(OUT, "oversized.manifest.tsv"), "w") as fh:
         fh.write("record_001\tdefect\nlt-oversized\tover 99999 bytes (aborts the whole batch)\n")
-    print(f"total {len(cases)} + oversized")
+    with open(os.path.join(OUT, "malformed.mrc"), "wb") as fh:
+        for _rid, _why, raw in malformed:
+            fh.write(raw)
+    with open(os.path.join(OUT, "malformed.manifest.tsv"), "w", encoding="utf-8") as fh:
+        fh.write("record_001\tdefect\n")
+        for rid, why, _raw in malformed:
+            fh.write(f"{rid}\t{why}\n")
+    print(f"total {len(cases)} + {len(malformed)} malformed (with sentinels) + oversized")
 
 
 if __name__ == "__main__":

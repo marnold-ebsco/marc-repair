@@ -1,0 +1,27 @@
+record_001	defect
+lt-mal-ok-1	valid sentinel record (should load)
+lt-mal-length-short	leader length 10 bytes too small
+lt-mal-ok-2	valid sentinel record (should load)
+lt-mal-length-long	leader length 10 bytes too large
+lt-mal-ok-3	valid sentinel record (should load)
+lt-mal-length-nonnumeric	leader length is not numeric (0000x)
+lt-mal-ok-4	valid sentinel record (should load)
+lt-mal-base-high	leader base address 5 too high
+lt-mal-ok-5	valid sentinel record (should load)
+lt-mal-base-low	leader base address 5 too low
+lt-mal-ok-6	valid sentinel record (should load)
+lt-mal-dir-length-overrun	first directory entry claims a field length of 9999
+lt-mal-ok-7	valid sentinel record (should load)
+lt-mal-dir-start-wrong	first directory entry starts at position 99999
+lt-mal-ok-8	valid sentinel record (should load)
+lt-mal-dir-extra-byte	one extra byte inside the directory
+lt-mal-ok-9	valid sentinel record (should load)
+lt-mal-no-record-terminator	record terminator (0x1d) missing
+lt-mal-ok-10	valid sentinel record (should load)
+lt-mal-no-field-terminator	last field terminator (0x1e) replaced by a space
+lt-mal-ok-11	valid sentinel record (should load)
+lt-mal-leader-only	leader and terminator only (no directory, no fields)
+lt-mal-ok-12	valid sentinel record (should load)
+lt-mal-trailing-junk	valid record followed by 27 junk bytes before the next record
+lt-mal-ok-13	valid sentinel record (should load)
+lt-mal-truncated	record cut off halfway (end of file)

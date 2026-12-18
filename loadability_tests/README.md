@@ -20,7 +20,7 @@ prefix `lt-` (001) and the title `Title of <id>.`, so anyone in the tenant can r
 
 | path | what |
 |---|---|
-| `records/` | the 5 files to load, plus `oversized.mrc` (aborts a whole batch, load separately and last), each with a `.manifest.tsv` (record id, defect). Deterministic, committed |
+| `records/` | the 5 files to load, plus `oversized.mrc` and `malformed.mrc` (each can abort a whole batch: load separately and last; `malformed.mrc` has a valid `lt-mal-ok-N` sentinel after every damaged record, so the log shows whether later records still load), each with a `.manifest.tsv` (record id, defect). Deterministic, committed |
 | `build_parts.py` | the original five-part record builder (kept; every record comes from here) |
 | `build.py` | re-cuts those records into the 5 category files (`records/`) |
 | `analyze.py` | job-log JSON -> `runs/<run>/results.tsv` (one row per record) |
@@ -39,7 +39,8 @@ Do all of this per environment. Work in WSL: `.venv/bin/python` from the repo ro
 
 1. Upload and run the Data Import job for each of `records/1_*.mrc` .. `5_*.mrc`, in order, with the job profile
    *Default - Create instance and SRS MARC Bib*, waiting for each to finish before starting the next.
-   Optionally load `oversized.mrc` last (it aborts its batch; its result has not been re-checked since 2026-12-16).
+   Optionally load `oversized.mrc` last (it aborts its batch; its result has not been re-checked since 2026-12-16),
+   then `malformed.mrc` (never loaded yet; `analyze.py` does not read it, so read its log by hand against the manifest).
    - The API upload (`probe_upload.py`) works as far as `processFiles`, but the job then stalls at
      NEW/INITIALIZATION on both releases, so use the Data Import UI.
 2. Pull each job's log. An upload creates a parent job; read the **child** job: `/metadata-provider/jobExecutions`

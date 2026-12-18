@@ -80,6 +80,10 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
         ("lt-no008", "no 008", _rec("lt-no008", drop=("008",))),
         ("lt-short008", "008 only 30 characters", _rec(
             "lt-short008", t008=F("008", None, None, content=GOOD_008[:30]))),
+        ("lt-long008-41", "008 41 characters (one over the standard 40)", _rec(
+            "lt-long008-41", t008=F("008", None, None, content=GOOD_008 + "x"))),
+        ("lt-long008-60", "008 60 characters (20 over the standard 40)", _rec(
+            "lt-long008-60", t008=F("008", None, None, content=GOOD_008 + "x" * 20))),
         ("lt-badtag", "non-numeric tag (FMT)", _rec(
             "lt-badtag", extra=[F("FMT", "00", [("a", "Odd tag")])])),
         ("lt-010-ws-a", "010 with whitespace-only $a", _rec(
@@ -221,6 +225,136 @@ def build() -> tuple[list[tuple[str, str, bytes]], bytes]:
         F("907", "  ", [("a", ".b9999999x")]),
     ] + [F(f"5{i:02d}", "  ", [("a", "x" * 9000)]) for i in range(12)]))
     return cases, big
+
+
+def _swap(raw: bytes, old: bytes, new: bytes) -> bytes:
+    """Replace exactly one occurrence of `old` by `new` (callers keep the lengths equal)."""
+    assert raw.count(old) == 1, old
+    return raw.replace(old, new)
+
+
+def _set_len(raw: bytes, n: int) -> bytes:
+    """Rewrite the 5-digit record length in the leader."""
+    return b"%05d" % n + raw[5:]
+
+
+def build_extra() -> list[tuple[str, str, bytes]]:
+    """Extra one-defect records: 008/001 edge cases, encoding, odd subfield structure, non-blank identifiers."""
+    F = m.Field_
+    cases: list[tuple[str, str, bytes]] = []
+
+    def add(rid: str, why: str, raw: bytes) -> None:
+        cases.append((rid, why, raw))
+
+    # 008 edge cases (long 008s are lt-long008-* in build())
+    for rid, why, content in (
+            ("lt-empty008", "008 present but zero-length", ""),
+            ("lt-blank008", "008 of 40 spaces", " " * 40),
+            ("lt-short008-39", "008 39 characters (one short)", GOOD_008[:39]),
+            ("lt-nonascii008", "008 with a non-ASCII character (e-acute) in the date area",
+             GOOD_008[:7] + "\u00e9" + GOOD_008[8:])):
+        add(rid, why, _rec(rid, t008=F("008", None, None, content=content)))
+    # 001 edge cases
+    for rid, why, content in (
+            ("lt-empty001", "001 present but zero-length", ""),
+            ("lt-blank001", "001 of one space", " "),
+            ("lt-space001", "001 containing spaces", "lt space 001"),
+            ("lt-long001", "001 of 500 characters", "x" * 500)):
+        add(rid, why, _rec(rid, t001=F("001", None, None, content=content)))
+    for suffix in ("a", "b"):
+        rid = f"lt-dupid-{suffix}"
+        add(rid, "two records in the file share one 001 (lt-dupid-shared)",
+            _rec(rid, t001=F("001", None, None, content="lt-dupid-shared")))
+    # encoding
+    rid = "lt-enc-badutf8"
+    add(rid, "invalid UTF-8 bytes (ff fe c3 28) at the start of the title",
+        _swap(_rec(rid), b"Title of ", b"\xff\xfe\xc3\x28 bad "))
+    rid = "lt-enc-marc8-leader-utf8-bytes"
+    raw = _rec(rid, t245=F("245", "00", [("a", f"Title of {rid}. Caf\u00e9")]))
+    add(rid, "leader/09 blank (MARC-8) but the title holds UTF-8 bytes", raw[:9] + b" " + raw[10:])
+    rid = "lt-enc-latin1-leader-blank"
+    add(rid, "leader/09 blank and the title holds a Latin-1 e-acute byte (e9)", _rec(
+        rid, leader=LEADER[:9] + " " + LEADER[10:], t245=F("245", "00", [("a", f"Title of {rid}. Caf\u00e9")])))
+    for rid, why, text in (
+            ("lt-enc-nul-in-title", "NUL (0x00) inside the title", "Title of lt-enc-nul-in-title. A\x00B"),
+            ("lt-enc-esc-in-title", "ESC (0x1b) inside the title", "Title of lt-enc-esc-in-title. A\x1b(BB"),
+            ("lt-enc-emoji", "4-byte UTF-8 character in the title", "Title of lt-enc-emoji. \U0001F600"),
+            ("lt-enc-combining", "combining accent in the title", "Title of lt-enc-combining. Cafe\u0301")):
+        add(rid, why, _rec(rid, t245=F("245", "00", [("a", text)])))
+    # odd subfield structure
+    add("lt-struct-650-no-subfields", "650 with indicators but no subfields",
+        _rec("lt-struct-650-no-subfields", extra=[F("650", " 0", [])]))
+    add("lt-struct-245-no-subfields", "245 with indicators but no subfields",
+        _rec("lt-struct-245-no-subfields", t245=F("245", "00", [])))
+    for rid, why, code in (
+            ("lt-struct-650-code-1", "650 with a numeric subfield code ($1)", "1"),
+            ("lt-struct-650-code-sym", "650 with a symbol subfield code ($!)", "!"),
+            ("lt-struct-650-code-upper", "650 with an uppercase subfield code ($A)", "A")):
+        add(rid, why, _rec(rid, extra=[F("650", " 0", [(code, "Topic")])]))
+    add("lt-struct-245-many-subfields", "245 with $a and 300 repeated $x subfields", _rec(
+        "lt-struct-245-many-subfields",
+        t245=F("245", "00", [("a", "Title of lt-struct-245-many-subfields.")] + [("x", "v")] * 300)))
+    # identifiers whose $a is not blank but unusual
+    for rid, why, tag, ind, subs in (
+            ("lt-020-invalid", "020 $a is text, not an ISBN", "020", "  ", [("a", "not-an-isbn")]),
+            ("lt-020-long", "020 $a of 2000 characters", "020", "  ", [("a", "9" * 2000)]),
+            ("lt-020-two-a", "020 with two $a subfields, the second blank", "020", "  ",
+             [("a", "9780000000002"), ("a", " ")]),
+            ("lt-022-invalid", "022 $a is text, not an ISSN", "022", "  ", [("a", "ABCD-EFGH")]),
+            ("lt-035-long", "035 $a of 3000 characters", "035", "  ", [("a", "x" * 3000)]),
+            ("lt-010-long", "010 $a of 1000 characters", "010", "  ", [("a", "1" * 1000)]),
+            ("lt-024-nonascii", "024 $a with non-ASCII characters", "024", "  ",
+             [("a", "\u00dcn\u00efc\u00f6d\u00e9-123")])):
+        add(rid, why, _rec(rid, extra=[F(tag, ind, subs)]))
+    return cases
+
+
+def build_malformed() -> list[tuple[str, str, bytes]]:
+    """Structurally damaged records (not valid ISO 2709), each followed by a valid sentinel record so the log
+    shows whether the records after a damaged one still load. Loaded last and alone, like the oversized record."""
+    cases: list[tuple[str, str, bytes]] = []
+    n = [0]
+
+    def sentinel() -> tuple[str, str, bytes]:
+        n[0] += 1
+        rid = f"lt-mal-ok-{n[0]}"
+        return rid, "valid sentinel record (should load)", _rec(rid)
+
+    def dir_end(b: bytes) -> int:
+        return b.index(b"\x1e")
+
+    mutations = [
+        ("length-short", "leader length 10 bytes too small", lambda b: _set_len(b, len(b) - 10)),
+        ("length-long", "leader length 10 bytes too large", lambda b: _set_len(b, len(b) + 10)),
+        ("length-nonnumeric", "leader length is not numeric (0000x)", lambda b: b"0000x" + b[5:]),
+        ("base-high", "leader base address 5 too high",
+         lambda b: b[:12] + b"%05d" % (int(b[12:17]) + 5) + b[17:]),
+        ("base-low", "leader base address 5 too low",
+         lambda b: b[:12] + b"%05d" % (int(b[12:17]) - 5) + b[17:]),
+        ("dir-length-overrun", "first directory entry claims a field length of 9999",
+         lambda b: b[:27] + b"9999" + b[31:]),
+        ("dir-start-wrong", "first directory entry starts at position 99999",
+         lambda b: b[:31] + b"99999" + b[36:]),
+        ("dir-extra-byte", "one extra byte inside the directory",
+         lambda b: _set_len(b[:dir_end(b)] + b" " + b[dir_end(b):], len(b) + 1)),
+        ("no-record-terminator", "record terminator (0x1d) missing",
+         lambda b: _set_len(b[:-1], len(b) - 1)),
+        ("no-field-terminator", "last field terminator (0x1e) replaced by a space",
+         lambda b: b[:-2] + b" " + b[-1:]),
+        ("leader-only", "leader and terminator only (no directory, no fields)",
+         lambda b: _set_len(b[:24] + b"\x1d", 25)),
+        ("trailing-junk", "valid record followed by 27 junk bytes before the next record",
+         lambda b: b + b"junk bytes between records\n"),
+    ]
+    cases.append(sentinel())
+    for key, why, fn in mutations:
+        rid = f"lt-mal-{key}"
+        cases.append((rid, why, fn(_rec(rid))))
+        cases.append(sentinel())
+    rid = "lt-mal-truncated"
+    raw = _rec(rid)
+    cases.append((rid, "record cut off halfway (end of file)", raw[:len(raw) // 2]))
+    return cases
 
 
 #: Part 2: 1xx and 2xx matrices, plus every standard 010-599 tag with no $a.
