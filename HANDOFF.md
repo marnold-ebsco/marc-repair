@@ -39,8 +39,8 @@ Added tests (folded into `1_core_fields_and_structure.mrc`, now 66 records; enco
 Status (end of day): run2 results are built (`runs/2026-12-18_{sunflower,trillium}_run2/results.tsv`) and the plain-language
 report/PDF are regenerated from them (committed a8e7037). Sunflower consolidated file 1 = job 32488 (66/66, complete).
 Trillium's consolidated file 1 was never loaded as one file: its run2 log was merged from the separate 44/10/5/7-record
-loads (equivalent records). The 008-over-40 test (41 and 60 chars) loaded on both tenants: **2A.3/B1.5 in `report.py`
-still say it is untested; update them.** The technical report is still run1-only (needs run1 `log_bundle_*.json`).
+loads (equivalent records). The 008-over-40 test (41 and 60 chars) loaded on both tenants: (2A.3/B1.5 in `report.py`
+updated, c9965f7.) The technical report is still run1-only (needs run1 `log_bundle_*.json`).
 Not traced (no budget): which damage types make DI reject the whole file or drop log entries (`malformed.mrc` rejected
 outright on both tenants; the encoding file's logs are incomplete every time).
 
