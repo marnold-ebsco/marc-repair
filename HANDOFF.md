@@ -8,6 +8,66 @@ current state and open items.
 
 ## Current state
 
+### TODO (planned 2026-12-18, agreed with the user, NOT started) -- `loadability_tests/` suite
+
+Goal: replace the five trial-and-error parts (`sample_files/folio_loadability_test*.mrc`, left behind untouched) with a
+repeatable, categorised, version-stamped FOLIO Data Import test suite, re-run after major FOLIO upgrades, on
+**bugfest-sunflower AND bugfest-trillium** (highlight differences, especially improvements/regressions). Bibs only for now
+(leave room for holdings; the holdings load-test TODO is further down). Start by reading the "DONE (2026-12-18)" section
+below and `sample_files/folio_loadability_all_FAILED_report.md` (all findings so far; local, untracked).
+
+**Folder (repo root, NOT git-ignored; add a negation in `.gitignore` if `*.mrc` ignores it):**
+`loadability_tests/` = `README.md` (run checklist; the user loves READMEs), builder (move/rework
+`tools/build_loadability_test.py` here so the folder is self-contained), driver, report generator, `records/` (categorised
+`.mrc` + manifests, deterministic, committed), `runs/YYYY-MM-DD_<release>_<env>/` (per-run results), `reports/`.
+
+**Test files grouped by what is tested** (move individual records out of the five parts into these, then re-test them):
+required fields (245, 008, tags); identifier fields (010/019/020/022/024/028/035/074); 1xx contributors; 7xx contributors;
+title and 2xx; the no-`$a` sweep of other tags; structure (indicators, leader, 001/907, duplicates); linked/other fields
+(880, 856); blank-character and punctuation edge cases; the oversized record (separate file, aborts the whole batch).
+
+**Workflow per run, fixed order, ONE job at a time** (a single 968-record load stalled twice with a
+`"mappingParameters" is null` NPE in mod-source-record-manager; load per category file):
+1. load every category file raw; 2. collect the failing records into a `failing_bundle.mrc`; 3. load that bundle raw
+(confirms the failures hold in isolation); 4. run it through `marc_repair.py` (`--no-profile --source-system sierra`, as the
+earlier repaired loads) and load the output; 5. pull logs, write results, compare with the previous run for the same env,
+and compare sunflower vs trillium.
+
+**Loading:** TRY the API again (`/data-import/uploadDefinitions` flow in the old OPEN item below; earlier every job stuck at
+NEW/INITIALIZATION). If it works, write a permanent driver script (in `loadability_tests/`) so the suite can be run after
+upgrades. If it does not, the USER uploads in the Data Import UI and tells you when each job is done; you read the logs.
+Reading works (see "Reading the tenant" below): `FolioClient("https://kong-bugfest-<release>.int.aws.folio.org",
+"fs09000000", "folio", "folio")`, `/metadata-provider/jobExecutions` (sortBy `started_date,desc`),
+`/metadata-provider/jobSummary/{id}`, `/metadata-provider/jobLogEntries/{id}` (limit/offset pages; `sourceRecordOrder`
+is 0-based; error text in `error` or `relatedInstanceInfo.error`). Job IDs seen: 32409 (968 raw), 32412 (part 4), 32415 (part 5).
+
+**Records get a tag** so anyone in bugfest can recognise them (nobody can tell whether others ran similar tests): proposed a
+500 note (e.g. "FOLIO loadability test record - marc_repair - <repo URL> - safe to delete"), a title prefix and the `lt-` 001
+prefix. Verify the 500 itself loads (control record) before adding it everywhere. Also quick web/GitHub search at the start
+for prior art (folio-org repos have MARC fixtures but probably no systematic loadability suite).
+
+**Reports (two, rolled together from all five parts and re-cut by category; stamped with date + FOLIO release + test-env
+details, and the versions of the modules controlling Data Import):**
+- Technical report (`.md`, clickable ToC): analysis first (what breaks DI and why, rules, sunflower vs trillium, changes since
+  last run); appendices = record-by-record detail for ALL categories (failing records in full: field and cause; passing records
+  one compact row each), test environment and module versions.
+- Plain-language report for Data Import practitioners (`.md` + PDF, ToC; tool-neutral, do NOT feature marc_repair): per field,
+  what the requirements are; and a checklist of what to look for when records did not load (error text -> cause).
+  Reuse the existing PDF code (`marc_repair_lib/pdf_log.py`) if it fits.
+
+**Versions:** user can paste Settings > Software versions, but try to get the release and per-module versions from the API
+(Eureka tenant; try the applications/entitlements endpoints and the module list; modules of interest:
+mod-source-record-manager, mod-source-record-storage, mod-inventory, mod-inventory-storage, mod-data-import,
+mod-di-converter-storage, mod-source-record-manager's mapping rules, ui-data-import).
+
+**Retention (git bloat):** commit per run only the small stuff: `summary.json`/results table (record id, category, outcome,
+short error class, ~100-200 KB), run metadata (versions, job ids), and the reports. Keep the raw job-log JSON out of git
+(`runs/*/raw/` ignored, or gzip it); the `.mrc` records are small and deterministic (907 `$a` is a CRC of the record id).
+
+**Pitfalls:** do ALL work in WSL (`wsl.exe -d Ubuntu-24.04 bash ...`; write scripts to files, no inline quoting; the Bash
+tool is Git Bash on Windows and has no python). Python files go through `.venv/bin/python`. Never `cd` into the UNC path
+with the Bash tool for project commands. Each run creates ~1,000+ instances in the test tenant (note it in the README).
+
 ### DONE (2026-12-18) -- FOLIO "blank" / "unusable name" rules narrowed to match live loads
 
 Prompted by a raw 968-record load of `sample_files/folio_loadability_all.mrc` (bugfest-sunflower job 32409:
