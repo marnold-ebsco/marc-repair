@@ -20,6 +20,8 @@ from reportlab.platypus import ListFlowable, ListItem, Paragraph, SimpleDocTempl
 SS = getSampleStyleSheet()
 BODY = ParagraphStyle("b", parent=SS["BodyText"], fontSize=10, leading=13)
 CELL = ParagraphStyle("c", parent=BODY, fontSize=8.5, leading=10.5)
+QUOTE_INDENT = 18
+SUB = ParagraphStyle("sub", parent=BODY, leftIndent=24)
 H = {1: ParagraphStyle("h1", parent=SS["Title"], fontSize=19, leading=23, alignment=0),
      2: ParagraphStyle("h2", parent=SS["Heading2"], spaceBefore=14),
      3: ParagraphStyle("h3", parent=SS["Heading3"], spaceBefore=8)}
@@ -38,10 +40,14 @@ def inline(text: str) -> str:
 
 
 def convert(src: str, dst: str) -> None:
-    lines = open(src, encoding="utf-8").read().split("\n")
+    raw = open(src, encoding="utf-8").read().split("\n")
+    # a leading "> " marks an indented subsection body; "    - " is a nested contents line
+    quoted = [bool(re.match(r">( |$)", r)) for r in raw]
+    lines = [re.sub(r"^> ?", "", r) if q else r for r, q in zip(raw, quoted)]
     story, i = [], 0
     while i < len(lines):
         ln = lines[i]
+        ind = QUOTE_INDENT if quoted[i] else 0
         m = re.match(r"(#{1,3}) (.*)", ln)
         if m:
             lvl, txt = len(m.group(1)), m.group(2)
@@ -53,8 +59,8 @@ def convert(src: str, dst: str) -> None:
                     rows.append([c.strip() for c in lines[i].strip().strip("|").split(" | ")])
                 i += 1
             data = [[Paragraph(inline(c), CELL) for c in r] for r in rows]
-            w = (letter[0] - 1.5 * inch) / len(rows[0])
-            t = Table(data, colWidths=[w] * len(rows[0]), repeatRows=1)
+            w = (letter[0] - 1.5 * inch - ind) / len(rows[0])
+            t = Table(data, colWidths=[w] * len(rows[0]), repeatRows=1, hAlign="RIGHT" if ind else "CENTER")
             t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
                                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8eef5")),
                                    ("VALIGN", (0, 0), (-1, -1), "TOP")]))
@@ -65,12 +71,14 @@ def convert(src: str, dst: str) -> None:
             while i < len(lines) and lines[i].startswith("- "):
                 items.append(ListItem(Paragraph(inline(lines[i][2:]), BODY)))
                 i += 1
-            story.append(ListFlowable(items, bulletType="bullet", leftIndent=14))
+            story.append(ListFlowable(items, bulletType="bullet", leftIndent=14 + ind))
             continue
         elif re.match(r"\d+\. ", ln):
             story.append(Paragraph(inline(ln), BODY))
+        elif re.match(r"\s+- ", ln):
+            story.append(Paragraph(inline(ln.strip()[2:]), SUB))
         elif ln.strip():
-            story.append(Paragraph(inline(ln), BODY))
+            story.append(Paragraph(inline(ln), ParagraphStyle("q", parent=BODY, leftIndent=ind) if ind else BODY))
         else:
             story.append(Spacer(1, 4))
         i += 1

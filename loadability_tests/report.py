@@ -261,112 +261,163 @@ def technical() -> str:
 
 # ---------------------------------------------------------------- plain-language report
 def plain() -> str:
-    L: list[str] = []
-    a = L.append
+    def slug(t: str) -> str:
+        return re.sub(r"[^\w\s-]", "", t.lower()).replace(" ", "-")
+
+    def quote(lines: list[str]) -> list[str]:
+        out = []
+        for ln in "\n".join(lines).split("\n"):
+            out.append("> " + ln if ln.strip() else ">")
+        return out
+
+    def items(prefix: str, texts: list[str]) -> list[str]:
+        return [f"- **{prefix}.{i}** {t}" for i, t in enumerate(texts, 1)]
+
+    n_s, n_t = n_failed("sunflower"), n_failed("trillium")
+    secs: list[tuple[str, list[tuple[str, list[str]]]]] = []
+
+    secs.append(("How a record is rejected", [
+        ("Where the failure shows", [
+            "Data Import maps each MARC record to a FOLIO instance and then stores it. A record is rejected on its "
+            "own; the other records in the file still load. The job log shows the failure on the record, and the "
+            "message names a position in the instance (for example `contributors[0].name` or "
+            "`identifiers[2].value`), **not the MARC tag**. Work back from the position to the field "
+            "(section 4)."]),
+        ("How common failures are", [
+            f"Of the {len(IDS)} test records, {n_s} failed on Sunflower and {n_t} on Trillium. Almost everything "
+            "that looks wrong in a MARC record loads anyway; the causes of failure are few."]),
+    ]))
+
+    secs.append(("Field by field: what is required and what is safe", [
+        ("Required for the record to load", [
+            table(["field", "requirement", "if it is missing"], [
+                ["245", "the field must exist", "rejected: `Field 'title' is a required field`"],
+                ["008", "the field must exist", "rejected: `Field 'instanceTypeId' is a required field`"],
+                ["every tag", "the tag must be three digits", "rejected: `Failed to create MARC record in SRS`"],
+            ]),
+            "Loaded fine: a 245 with no `$a` (only `$b`, only `$c`, blank or `.`), a 008 shorter than 40 "
+            "characters, no 001, two 001s, duplicate 100/245/008 fields, wrong indicators, an invalid "
+            "bibliographic level or record status in the leader, and an invalid language code in 008 or 041."]),
+        ("Identifier fields: 010, 019, 020, 022, 024, 028, 074", items("2B", [
+            "**Fails:** a `$a` that is blank (see 3A). The log says `identifiers[n].value`.",
+            "**Loads:** a zero-length `$a`; a field with only `$z`; 020/024/028 whose blank `$a` sits beside "
+            "`$q`, `$c`, `$d` or `$b`; and a blank `$a` in **035** (035 never fails).",
+            "Oddity: a 024 with a blank `$a` plus `$z` fails only when the first indicator is 1 or 2."])),
+        ("Main entries: 100, 110, 111", items("2C", [
+            "**Loads:** a real name in `$a`; any field that has a name-bearing subfield even if `$a` is blank.",
+            "**Fails:** a `$a` that is only blank or punctuation, when the field has no name-bearing subfield. "
+            "For 100/110 the subfields that carry no name are `$e`, `$0`, `$4`; for 111 also `$j`, `$q`.",
+            "**A missing or empty `$a`** with only those subfields: loads on **Sunflower** (the empty field is "
+            "dropped, the instance simply has no contributor) but **the whole record is rejected on Trillium**. "
+            "This depends on the tenant's mapping rules (5B).",
+            "130 (and 240, 242, 245, 246, 210, 222, 247) never fail, with or without `$a`."])),
+        ("Added entries: 700, 710, 711, 720", items("2D", [
+            "**Loads:** a real name in `$a`, or no `$a` but one of the name-bearing subfields: 700 "
+            "`b c d f g j k l n p q t u`; 710 `b c d f g k l n p t u`; 711 `c d f g k l n p t u`.",
+            "**Fails:** no usable name text anywhere. 720 has no name-bearing subfield other than `$a`. A 700/710 "
+            "with only `$e m o r s x 0 4` (a 711 with only `$e j q s x 0 4`), or only `$h i 1 2 3 5 6 7 8`, "
+            "fails. The log says `contributors[n].name`."])),
+        ("Everything else", [
+            "A missing, empty or blank `$a` loads in every other standard tag from 010 to 899 that was tested "
+            "(including 6xx, 730/740/75x, 8xx), and an 880 with no `$6` or an 856 with no `$u` also loads."]),
+    ]))
+
+    secs.append(("What counts as blank", [
+        ("Blank", [
+            "\"Blank\" means there are no readable characters: only spaces, tabs, line breaks, or invisible "
+            "formatting marks (in any number)."]),
+        ("Looks blank but is not", [
+            "These are treated as real text, so a field containing only them loads: a no-break space, a wide "
+            "(ideographic) space as used in Chinese, Japanese and Korean text, a zero-width space, and the "
+            "delete (DEL) control character."]),
+        ("Punctuation in names", [
+            "In a **name**, one final period, comma or backslash is ignored before the check. A name that is only "
+            "a period, comma or backslash therefore fails (a lone comma loads on Trillium). Names made only of "
+            "`..`, `.,`, `-`, `()`, `; : / = +` or digits load."]),
+    ]))
+
+    secs.append(("Checklist: a record did not load", [
+        ("Match the log message to the cause", [
+            table(["ref", "the log says", "what to look for in the record"], [
+                ["4A.1", "`must not be null [contributors[n].name]`",
+                 "a 7xx with no usable name text (see 2D); a 100/110/111 with a blank or punctuation-only `$a` "
+                 "and no name-bearing subfield; on Trillium also a 100/110/111 with no or an empty `$a`. `n` is "
+                 "the position among the mapped contributors, not the field order in the record."],
+                ["4A.2", "`must not be null [identifiers[n].value]`",
+                 "an identifier field (010, 019, 020, 022, 024, 028, 074) with a blank `$a`. `n` counts mapped "
+                 "identifiers (including the 001 and 035)."],
+                ["4A.3", "`Field 'title' is a required field`", "no 245 field."],
+                ["4A.4", "`Field 'instanceTypeId' is a required field`", "no 008 field."],
+                ["4A.5", "`Failed to create MARC record in SRS`", "a field tag that is not three digits."],
+                ["4A.6", "job stalls at NEW / INITIALIZATION, or the file has a record over 99,999 bytes",
+                 "an oversized record (leader length sentinel) aborts the whole batch; remove it and reload. "
+                 "Several imports running at once can also stall; load one job at a time."],
+            ])]),
+        ("Not a cause", [
+            "Wrong indicators, short 008, bad leader values, language codes, duplicate 245/100/008, missing 001, "
+            "and the loaded-fine cases in 2A."]),
+    ]))
+
+    secs.append(("Differences between Sunflower and Trillium", [
+        ("What differs", [
+            f"{len(DIFF)} of the {len(IDS)} test records behave differently on the two test tenants:",
+            ""] + items("5A", [
+                "**Worse on Trillium (25 records):** a 100/110/111 with a missing or empty `$a` and only "
+                "non-name subfields. Sunflower loaded the record without a contributor; Trillium rejects the "
+                "whole record.",
+                "**Better on Trillium (6 records):** a name `$a` that is only a comma loads.",
+                "Everything else tested behaves the same."])),
+        ("Why", [
+            "**The cause is the tenant's mapping rules, not the FOLIO release.** The rules that turn a MARC "
+            "record into an instance are stored in each tenant, so a tenant created or last refreshed under an "
+            "older release keeps the older rules after an upgrade. Trillium's test tenant stores rules from "
+            "before June 2023, in which the 100/110/111 name has no required `$a` and trailing punctuation is "
+            "trimmed differently; Sunflower's match the current defaults, which skip a name field with no `$a`. "
+            "FOLIO changed the default in December 2023 (MODSOURMAN-1085). To check your own tenant, read "
+            "`GET /mapping-rules/marc-bib`, tag 100, the entity whose target is `contributors.name`: "
+            "`requiredSubfield` should be `[\"a\"]`."]),
+    ]))
+
+    secs.append(("Limits of this testing", [
+        ("Scope", items("6A", [
+            "Bibliographic records only; holdings and items were not tested.",
+            "The default Create instance and SRS MARC Bib profile; custom field mapping profiles can change what "
+            "is required.",
+            "Results depend on the tenant's MARC-to-instance mapping rules (5B), which differ between the two "
+            "test tenants. Check your own tenant's rules before relying on a single result.",
+            "Two test releases on one shared test system. Results can change with a FOLIO upgrade; the suite is "
+            "re-run after major releases."])),
+        ("Malformed records", [
+            "A record is **malformed** when its internal structure is damaged so that it cannot be read as MARC at "
+            "all: for example, a length in the leader that does not match the record, a directory that does not "
+            "match the fields, or a missing record terminator. Malformed records will not import, and they are "
+            "outside what this guide tests; fix or remove them before loading."]),
+    ]))
+
+    out: list[str] = []
+    a = out.append
     a("# Why MARC records fail FOLIO Data Import: a practical guide\n")
     a(f"Based on {len(IDS)} test records loaded into FOLIO bugfest tenants on {DATE}: "
       f"**Sunflower** (mod-source-record-manager {meta_s['modules']['mod-source-record-manager'][0]}) and "
       f"**Trillium** (mod-source-record-manager {meta_b['modules']['mod-source-record-manager'][0]}). "
       "Each test record was valid except for one defect, so every result points at exactly one cause. "
       "The job profile was *Default - Create instance and SRS MARC Bib*.\n")
+    a("Every section is numbered and every subsection lettered, so any point can be cited by reference: "
+      "\"see 2C\" means section 2, subsection C; \"2C.3\" means the third point in it.\n")
     a("## Contents\n")
-    for t in ("1. [How a record is rejected](#1-how-a-record-is-rejected)",
-              "2. [Field by field: what is required and what is safe]"
-              "(#2-field-by-field-what-is-required-and-what-is-safe)",
-              "3. [What counts as blank](#3-what-counts-as-blank)",
-              "4. [Checklist: a record did not load](#4-checklist-a-record-did-not-load)",
-              "5. [Differences between Sunflower and Trillium](#5-differences-between-sunflower-and-trillium)",
-              "6. [Limits of this testing](#6-limits-of-this-testing)"):
-        a(t)
+    for i, (title, subs) in enumerate(secs, 1):
+        a(f"{i}. [{title}](#{slug(f'{i}. {title}')})")
+        for j, (st, _) in enumerate(subs):
+            lab = f"{i}{chr(65 + j)}"
+            a(f"    - [{lab}. {st}](#{slug(f'{lab}. {st}')})")
     a("")
-    a("## 1. How a record is rejected\n")
-    a("Data Import maps each MARC record to a FOLIO instance and then stores it. A record is rejected on its own; "
-      "the other records in the file still load. The job log shows the failure on the record, and the message "
-      "names a position in the instance (for example `contributors[0].name` or `identifiers[2].value`), "
-      "**not the MARC tag**. Work back from the position to the field (section 4).\n")
-    a(f"Of the {len(IDS)} test records, {n_failed('sunflower')} failed on Sunflower and {n_failed('trillium')} on "
-      "Trillium. Almost everything that looks wrong in a MARC record loads anyway; the causes of failure are few.\n")
-    a("## 2. Field by field: what is required and what is safe\n")
-    a("### Required for the record to load\n")
-    a(table(["field", "requirement", "if it is missing"], [
-        ["245", "the field must exist", "rejected: `Field 'title' is a required field`"],
-        ["008", "the field must exist", "rejected: `Field 'instanceTypeId' is a required field`"],
-        ["every tag", "the tag must be three digits", "rejected: `Failed to create MARC record in SRS`"],
-    ]))
-    a("Loaded fine: a 245 with no `$a` (only `$b`, only `$c`, whitespace or `.`), a 008 shorter than 40 "
-      "characters, no 001, two 001s, duplicate 100/245/008 fields, wrong indicators, an invalid bibliographic "
-      "level or record status in the leader, and an invalid language code in 008 or 041.\n")
-    a("### Identifier fields: 010, 019, 020, 022, 024, 028, 074\n")
-    a("- **Fails:** a `$a` that is blank (see section 3). The log says `identifiers[n].value`.")
-    a("- **Loads:** a zero-length `$a`; a field with only `$z`; 020/024/028 whose blank `$a` sits beside "
-      "`$q`, `$c`, `$d` or `$b`; and a blank `$a` in **035** (035 never fails).")
-    a("- Oddity: a 024 with a blank `$a` plus `$z` fails only when the first indicator is 1 or 2.\n")
-    a("### Main entries: 100, 110, 111\n")
-    a("- **Loads:** a real name in `$a`; any field that has a name-bearing subfield even if `$a` is blank.")
-    a("- **Fails:** a `$a` that is only whitespace or punctuation, when the field has no name-bearing "
-      "subfield. For 100/110 the subfields that carry no name are `$e`, `$0`, `$4`; for 111 also `$j`, `$q`.")
-    a("- **A missing or empty `$a`** with only those subfields: loads on **Sunflower** (the empty "
-      "field is dropped, the instance simply has no contributor) but **the whole record is rejected on "
-      "Trillium**. This depends on the tenant's mapping rules (section 5).")
-    a("- 130 (and 240, 242, 245, 246, 210, 222, 247) never fail, with or without `$a`.\n")
-    a("### Added entries: 700, 710, 711, 720\n")
-    a("- **Loads:** a real name in `$a`, or no `$a` but one of the name-bearing subfields: 700 `b c d f g j k l n "
-      "p q t u`; 710 `b c d f g k l n p t u`; 711 `c d f g k l n p t u`.")
-    a("- **Fails:** no usable name text anywhere. 720 has no name-bearing subfield other than `$a`. A 700/710 "
-      "with only `$e m o r s x 0 4` (a 711 with only `$e j q s x 0 4`), or only `$h i 1 2 3 5 6 7 8`, fails. "
-      "The log says `contributors[n].name`.\n")
-    a("### Everything else\n")
-    a("A missing, empty or blank `$a` loads in every other standard tag from 010 to 899 that was tested "
-      "(including 6xx, 730/740/75x, 8xx), and an 880 with no `$6` or an 856 with no `$u` also loads.\n")
-    a("## 3. What counts as blank\n")
-    a("- **Blank** means any character at or below U+0020: space, tab, newline, other control characters (and "
-      "any run of them).")
-    a("- **Not blank (loads):** no-break space (U+00A0), ideographic space (U+3000), zero-width space (U+200B), and "
-      "DEL (U+007F).")
-    a("- In a **name**, one trailing `.`, `,` or `\\` is removed before the check. A name that is only `.`, "
-      "`,` or `\\` therefore fails (a lone `,` loads on Trillium); `..`, `.,`, `-`, `()`, `; : / = +` and "
-      "digits load.\n")
-    a("## 4. Checklist: a record did not load\n")
-    a(table(["the log says", "what to look for in the record"], [
-        ["`must not be null [contributors[n].name]`",
-         "a 7xx with no usable name text (list in section 2); a 100/110/111 with a whitespace/punctuation-only `$a` "
-         "and no name-bearing subfield; on Trillium also a 100/110/111 with no or an empty `$a`. `n` is the position "
-         "among the mapped contributors, not the field order in the record."],
-        ["`must not be null [identifiers[n].value]`",
-         "an identifier field (010, 019, 020, 022, 024, 028, 074) with a blank `$a`. `n` counts mapped identifiers "
-         "(including the 001 and 035)."],
-        ["`Field 'title' is a required field`", "no 245 field."],
-        ["`Field 'instanceTypeId' is a required field`", "no 008 field."],
-        ["`Failed to create MARC record in SRS`", "a field tag that is not three digits."],
-        ["job stalls at NEW / INITIALIZATION, or the file has a record over 99,999 bytes",
-         "an oversized record (leader length sentinel) aborts the whole batch; remove it and reload. Several "
-         "imports running at once can also stall; load one job at a time."],
-    ]))
-    a("Not a cause: wrong indicators, short 008, bad leader values, language codes, duplicate 245/100/008, "
-      "missing 001, and the loaded-fine cases in section 2.\n")
-    a("## 5. Differences between Sunflower and Trillium\n")
-    a(f"{len(DIFF)} of the {len(IDS)} test records behave differently on the two test tenants:\n")
-    a("- **Worse on Trillium (25 records):** a 100/110/111 with a missing or empty `$a` and only non-name "
-      "subfields. Sunflower loaded the record without a contributor; Trillium rejects the whole record.")
-    a("- **Better on Trillium (6 records):** a name `$a` that is only a comma loads.")
-    a("- Everything else tested behaves the same.\n")
-    a("**The cause is the tenant's mapping rules, not the FOLIO release.** The rules that turn a MARC record into "
-      "an instance are stored in each tenant, so a tenant created or last refreshed under an older release keeps "
-      "the older rules after an upgrade. Trillium's test tenant stores rules from before June 2023, in which the "
-      "100/110/111 name has no required `$a` and trailing punctuation is trimmed differently; Sunflower's match "
-      "the current defaults, which skip a name field with no `$a`. FOLIO changed the default in December 2023 "
-      "(MODSOURMAN-1085). To check your own tenant, read `GET /mapping-rules/marc-bib`, tag 100, the entity whose "
-      "target is `contributors.name`: `requiredSubfield` should be `[\"a\"]`.\n")
-    a("## 6. Limits of this testing\n")
-    a("- Bibliographic records only; holdings and items were not tested.")
-    a("- The default Create instance and SRS MARC Bib profile; custom field mapping profiles can change what "
-      "is required.")
-    a("- Results depend on the tenant's MARC-to-instance mapping rules (section 5), which differ between the two "
-      "test tenants. Check your own tenant's rules before relying on a single result.")
-    a("- Two test releases on one shared test system. Results can change with a FOLIO upgrade; the "
-      "suite is re-run after major releases.")
-    a("- The oversized-record case comes from an earlier run and was not re-loaded in this one.\n")
-    return "\n".join(L)
+    for i, (title, subs) in enumerate(secs, 1):
+        a(f"## {i}. {title}\n")
+        for j, (st, body) in enumerate(subs):
+            a(f"### {i}{chr(65 + j)}. {st}\n")
+            out.extend(quote(body))
+            a("")
+    return "\n".join(out)
 
 
 for name, text in (("technical_report", technical()), ("plain_language_report", plain())):
@@ -374,3 +425,7 @@ for name, text in (("technical_report", technical()), ("plain_language_report", 
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(path, len(text.splitlines()), "lines")
+    if name == "plain_language_report":
+        import md_to_pdf
+        md_to_pdf.convert(path, path[:-3] + ".pdf")
+        print(path[:-3] + ".pdf")

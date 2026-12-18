@@ -39,9 +39,9 @@ Failure classes seen in the job logs (the error names an array slot, such as `co
 |---|---|---|
 | must not be null [contributors[n].name] | 260 | 279 |
 | must not be null [identifiers[n].value] | 68 | 68 |
-| Failed to create MARC record in SRS | 1 | 1 |
 | Mapped Instance is invalid: [Field 'instanceTypeId' is a required field and can  | 1 | 1 |
 | Mapped Instance is invalid: [Field 'title' is a required field and can not be nu | 1 | 1 |
+| Failed to create MARC record in SRS | 1 | 1 |
 
 What each class means for the MARC record:
 
