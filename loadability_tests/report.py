@@ -101,7 +101,14 @@ def versions_table() -> str:
 
 
 # ---------------------------------------------------------------- technical report
-ENC = ('Encoding problems are the main suspects. In three loads of seven encoding test records, the record with a NUL character (0x00) inside a field was missing from the log every time. A record with an ESC character (0x1b), one with invalid UTF-8 bytes, and one whose leader byte 9 disagrees with its actual bytes were each missing in two of three loads. Valid UTF-8 (an emoji, a combining accent) went missing in only one load each. Remove NUL and ESC characters, make sure the text is valid UTF-8 and make leader byte 9 match the encoding before loading.')
+ENC = (
+    'Encoding problems are the main suspects. In three loads of seven encoding test records, the record '
+    'with a NUL character (0x00) inside a field was missing from the log every time. A record with an ESC'
+    ' character (0x1b), one with invalid UTF-8 bytes, and one whose leader byte 9 disagrees with its '
+    'actual bytes were each missing in two of three loads. Valid UTF-8 (an emoji, a combining accent) '
+    'went missing in only one load each. Remove NUL and ESC characters, make sure the text is valid UTF-8'
+    ' and make leader byte 9 match the encoding before loading.'
+)
 
 WARN = (
     'Some kinds of structurally damaged record can cause Data Import to lose its place and "eat" the '
