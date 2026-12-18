@@ -24,4 +24,6 @@ lt-mal-leader-only	leader and terminator only (no directory, no fields)
 lt-mal-ok-12	valid sentinel record (should load)
 lt-mal-trailing-junk	valid record followed by 27 junk bytes before the next record
 lt-mal-ok-13	valid sentinel record (should load)
+lt-struct-650-code-sym	650 with a symbol subfield code ($!): parser error, damages the job log
+lt-mal-ok-14	valid sentinel record (should load)
 lt-mal-truncated	record cut off halfway (end of file)

@@ -2,7 +2,7 @@
 
 Usage: .venv/bin/python loadability_tests/analyze.py <run_dir> <log_dir> [old_failed.mrc]
 
-Expects <log_dir>/log_<n>b.json for files 1..5 (the child job's jobLogEntries).
+Expects <log_dir>/log_<n>b.json for files 1..9 (the child job's jobLogEntries).
 Writes <run_dir>/results.tsv (record_001, file, category defect, outcome, error class).
 With old_failed.mrc, lists ids that differ from that earlier set of failures.
 """
@@ -38,7 +38,7 @@ def err_class(t: str) -> str:
 
 
 rows, failed = [], set()
-for path in sorted(glob.glob(os.path.join(HERE, "records", "[1-5]_*.manifest.tsv"))):
+for path in sorted(glob.glob(os.path.join(HERE, "records", "[1-9]_*.manifest.tsv"))):
     base = os.path.basename(path)[: -len(".manifest.tsv")]
     n = base.split("_")[0]
     manifest = [ln.rstrip("\n").split("\t") for ln in open(path, encoding="utf-8")][1:]

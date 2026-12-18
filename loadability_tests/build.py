@@ -40,7 +40,16 @@ MERGE = {  # fine-grained category -> the (at most five) files actually loaded
     "title_and_2xx": "4_titles_and_other_tags_no_a",
     "no_a_sweep_other_tags": "4_titles_and_other_tags_no_a",
     "blank_and_punctuation_edge_cases": "5_blank_and_punctuation_edge_cases",
+    # only the encoding records get their own file: they can damage the importer's job log (see README)
+    "edge_001_008": "1_core_fields_and_structure",
+    "encoding": "6_encoding",
+    "subfield_structure": "1_core_fields_and_structure",
+    "identifier_content": "1_core_fields_and_structure",
 }
+EDGE_001_008 = {"lt-empty008", "lt-blank008", "lt-short008-39", "lt-nonascii008", "lt-empty001", "lt-blank001",
+                "lt-space001", "lt-long001", "lt-dupid-a", "lt-dupid-b"}
+IDENT_CONTENT = {"lt-020-invalid", "lt-020-long", "lt-020-two-a", "lt-022-invalid", "lt-035-long", "lt-010-long",
+                 "lt-024-nonascii"}
 
 
 def category(rid: str) -> str:
@@ -48,12 +57,20 @@ def category(rid: str) -> str:
 
 
 def _category(rid: str) -> str:
+    if rid in EDGE_001_008:
+        return "edge_001_008"
+    if rid in IDENT_CONTENT:
+        return "identifier_content"
+    if rid.startswith("lt-enc-"):
+        return "encoding"
+    if rid.startswith("lt-struct-"):
+        return "subfield_structure"
     parts = rid.split("-")[1:]
     tok = parts[0] if parts else ""
     rest = parts[1:]
     if rid.startswith(("lt4-", "lt5-")) and any(w in rest for w in EDGE_WORDS):
         return "blank_and_punctuation_edge_cases"
-    if tok in ("no245", "control") or (tok.endswith("008") and tok != "008") or rid.startswith("lt-245-"):
+    if tok in ("no245", "control") or tok == "long008" or rid.startswith("lt-245-"):
         return "required_fields"
     if tok in IDENT:
         return "identifier_fields"

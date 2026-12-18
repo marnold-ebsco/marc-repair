@@ -1,0 +1,8 @@
+record_001	defect
+lt-enc-badutf8	invalid UTF-8 bytes (ff fe c3 28) at the start of the title
+lt-enc-marc8-leader-utf8-bytes	leader/09 blank (MARC-8) but the title holds UTF-8 bytes
+lt-enc-latin1-leader-blank	leader/09 blank and the title holds a Latin-1 e-acute byte (e9)
+lt-enc-nul-in-title	NUL (0x00) inside the title
+lt-enc-esc-in-title	ESC (0x1b) inside the title
+lt-enc-emoji	4-byte UTF-8 character in the title
+lt-enc-combining	combining accent in the title

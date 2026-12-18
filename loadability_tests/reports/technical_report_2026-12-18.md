@@ -29,7 +29,7 @@ Environments: **bugfest-sunflower** and **bugfest-trillium** (tenant `fs09000000
 | 5_blank_and_punctuation_edge_cases | 225 | 107 | 101 |
 | **total** | 1270 | 331 | 350 |
 
-31 records behave differently on the two tenants (section 3). Every failure is an all-or-nothing failure of the single record: the rest of the file loads.
+31 records behave differently on the two tenants (section 3). Every ordinary failure is an all-or-nothing failure of the single record: the rest of the file loads. **Exception:** Some kinds of structurally damaged record can cause Data Import to lose its place and "eat" the import: the whole file may be rejected (job in `ERROR` with `FILE_PROCESSING_ERROR`, 0 records processed, no job log), or the job may finish but with a log that is missing entries for records that were not damaged. We have not traced which kinds of damage are responsible. Encoding problems are the main suspects. In three loads of seven encoding test records, the record with a NUL character (0x00) inside a field was missing from the log every time. A record with an ESC character (0x1b), one with invalid UTF-8 bytes, and one whose leader byte 9 disagrees with its actual bytes were each missing in two of three loads. Valid UTF-8 (an emoji, a combining accent) went missing in only one load each. Remove NUL and ESC characters, make sure the text is valid UTF-8 and make leader byte 9 match the encoding before loading.
 
 ## 2. What breaks Data Import, and why
 
@@ -39,9 +39,9 @@ Failure classes seen in the job logs (the error names an array slot, such as `co
 |---|---|---|
 | must not be null [contributors[n].name] | 260 | 279 |
 | must not be null [identifiers[n].value] | 68 | 68 |
+| Failed to create MARC record in SRS | 1 | 1 |
 | Mapped Instance is invalid: [Field 'instanceTypeId' is a required field and can  | 1 | 1 |
 | Mapped Instance is invalid: [Field 'title' is a required field and can not be nu | 1 | 1 |
-| Failed to create MARC record in SRS | 1 | 1 |
 
 What each class means for the MARC record:
 

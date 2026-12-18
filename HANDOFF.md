@@ -32,6 +32,27 @@ Also done: technical + plain-language reports (`loadability_tests/reports/`, reg
 - Not committed (regenerable): `runs/*/raw/` job logs, `failing_bundle*.mrc`, repair-log PDFs/txt in the run folders.
 - Tenant jobs from this work (about 30 import jobs and ~1,300 instances per run, plus stuck probe jobs 32417/32419 and
   13862 and cancelled 32422/32423) remain in the bugfest tenants.
+### OPEN (2026-12-18, end of session) -- new loadability tests and marc_repair encoding gaps
+
+Added tests (folded into `1_core_fields_and_structure.mrc`, now 66 records; encoding records in `6_encoding.mrc`; plus `malformed.mrc`): see `loadability_tests/runs/2026-12-18_new_tests_findings.md`
+(what was loaded, job numbers, results, and a table of which encoding records vanish from the DI job log).
+Unfinished: **the consolidated file 1 (66 records) must be reloaded on both tenants (the 44-record Sunflower load, job 32485, lost its log); no `results.tsv` was built for run2; the
+reports/PDF still show only the first run's results** plus the new "damaged records can eat an import" warning
+(1C) and the encoding suspects. The 008-over-40 test loaded on Trillium (Sunflower still unconfirmed): update 2A.3/B1.5
+in `report.py` once file 1 is read on Sunflower. Not traced (no budget): which damage types make DI reject the whole
+file or drop log entries (`malformed.mrc` rejected outright on both tenants; file 7 logs incomplete every time).
+
+**marc_repair gaps found by those records (NOT fixed yet; each new check needs a registry switch, group, gating, docs,
+tests):**
+1. NUL (0x00) and ESC (0x1b) inside a field are not detected or removed (NUL is missing from the DI log in every load).
+2. Leader/09 blank with REAL UTF-8 bytes is "transcoded from MARC-8" and corrupts the text (e-acute -> "(c)" + flat
+   sign); it should be recognised as UTF-8 and only the leader flipped.
+3. Leader/09 blank with a Latin-1 byte (e9) silently drops the character while the log says NO DATA LOSS.
+4. A valid 4-byte UTF-8 emoji is double-encoded by `fixed_mojibake` (false positive on valid UTF-8).
+5. Invalid UTF-8 bytes become mojibake text (loadable, but a guess; deserves a NEEDS REVIEW entry).
+Repro: `loadability_tests/records/7_encoding.mrc`; run `marc_repair.py ... --no-profile --source-system sierra` and compare
+the fixed records byte for byte. `malformed.mrc` is handled well (7 of 30 diverted to the error file, rest repaired).
+
 ### KEY FINDING (2026-12-18) -- FOLIO load results depend on the tenant's stored MARC-to-instance mapping rules
 
 The sunflower-vs-trillium "regression" (100/110/111 with no `$a`) is NOT a release change. Mapping rules are tenant data

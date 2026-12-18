@@ -288,7 +288,6 @@ def build_extra() -> list[tuple[str, str, bytes]]:
         _rec("lt-struct-245-no-subfields", t245=F("245", "00", [])))
     for rid, why, code in (
             ("lt-struct-650-code-1", "650 with a numeric subfield code ($1)", "1"),
-            ("lt-struct-650-code-sym", "650 with a symbol subfield code ($!)", "!"),
             ("lt-struct-650-code-upper", "650 with an uppercase subfield code ($A)", "A")):
         add(rid, why, _rec(rid, extra=[F("650", " 0", [(code, "Topic")])]))
     add("lt-struct-245-many-subfields", "245 with $a and 300 repeated $x subfields", _rec(
@@ -351,6 +350,12 @@ def build_malformed() -> list[tuple[str, str, bytes]]:
         rid = f"lt-mal-{key}"
         cases.append((rid, why, fn(_rec(rid))))
         cases.append(sentinel())
+    # a symbol subfield code makes the importer's MARC parser (marc4j) throw "Invalid code"; the job log then loses
+    # entries for other records of the same load, so it must not share a file with the one-defect records
+    rid = "lt-struct-650-code-sym"
+    cases.append((rid, "650 with a symbol subfield code ($!): parser error, damages the job log",
+                  _rec(rid, extra=[m.Field_("650", " 0", [("!", "Topic")])])))
+    cases.append(sentinel())
     rid = "lt-mal-truncated"
     raw = _rec(rid)
     cases.append((rid, "record cut off halfway (end of file)", raw[:len(raw) // 2]))

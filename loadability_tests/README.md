@@ -20,9 +20,9 @@ prefix `lt-` (001) and the title `Title of <id>.`, so anyone in the tenant can r
 
 | path | what |
 |---|---|
-| `records/` | the 5 files to load, plus `oversized.mrc` and `malformed.mrc` (each can abort a whole batch: load separately and last; `malformed.mrc` has a valid `lt-mal-ok-N` sentinel after every damaged record, so the log shows whether later records still load), each with a `.manifest.tsv` (record id, defect). Deterministic, committed |
+| `records/` | the 6 files to load (1-5 the original categories, 6 the encoding records, loaded alone because they can damage the importer's job log), plus `oversized.mrc` and `malformed.mrc` (each can abort a whole batch: load separately and last; `malformed.mrc` has a valid `lt-mal-ok-N` sentinel after every damaged record, so the log shows whether later records still load), each with a `.manifest.tsv` (record id, defect). Deterministic, committed |
 | `build_parts.py` | the original five-part record builder (kept; every record comes from here) |
-| `build.py` | re-cuts those records into the 5 category files (`records/`) |
+| `build.py` | re-cuts those records into the 6 category files (`records/`) |
 | `analyze.py` | job-log JSON -> `runs/<run>/results.tsv` (one row per record) |
 | `bundle.py` | collects the failing records of a run into `failing_bundle.mrc` |
 | `collect_meta.py` | writes `runs/<run>/metadata.json` (module versions from the tenant API) |
@@ -37,7 +37,7 @@ prefix `lt-` (001) and the title `Title of <id>.`, so anyone in the tenant can r
 
 Do all of this per environment. Work in WSL: `.venv/bin/python` from the repo root. Load ONE job at a time.
 
-1. Upload and run the Data Import job for each of `records/1_*.mrc` .. `5_*.mrc`, in order, with the job profile
+1. Upload and run the Data Import job for each of `records/1_*.mrc` .. `6_*.mrc`, in order, with the job profile
    *Default - Create instance and SRS MARC Bib*, waiting for each to finish before starting the next.
    Optionally load `oversized.mrc` last (it aborts its batch; its result has not been re-checked since 2026-12-16),
    then `malformed.mrc` (never loaded yet; `analyze.py` does not read it, so read its log by hand against the manifest).
@@ -61,6 +61,7 @@ Do all of this per environment. Work in WSL: `.venv/bin/python` from the repo ro
 
 ## Rules learned the hard way
 
+- **Damaged records can "eat" an import.** Some kinds of structurally damaged record can cause Data Import to lose its place and "eat" the import: the whole file may be rejected (job in `ERROR` with `FILE_PROCESSING_ERROR`, 0 records processed, no job log), or the job may finish but with a log that is missing entries for records that were not damaged. We have not traced which kinds of damage are responsible. Seen with `malformed.mrc` (whole file rejected on both tenants, no log) and with a record that has a symbol subfield code (`$!`): the job finished but its log lost entries for other records, and the same file loaded twice gave different logs. That is why the risky encoding records live in their own file. Encoding records (NUL, ESC, invalid UTF-8, leader/09 mismatch) are the main suspects; details in `runs/2026-12-18_new_tests_findings.md`. Always compare the log's entry count with the manifest before trusting it.
 - **One job at a time.** Five uploads at once truncated logs (a job reporting 201/270 with 134 log entries) and
   stalled two jobs at 96-98%. Each file loaded alone completed with a full log.
 - The Data Import log names an array slot (`contributors[0].name`), not the MARC tag.
