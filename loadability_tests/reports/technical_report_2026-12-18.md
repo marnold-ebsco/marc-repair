@@ -39,9 +39,9 @@ Failure classes seen in the job logs (the error names an array slot, such as `co
 |---|---|---|
 | must not be null [contributors[n].name] | 260 | 279 |
 | must not be null [identifiers[n].value] | 68 | 68 |
-| Failed to create MARC record in SRS | 1 | 1 |
-| Mapped Instance is invalid: [Field 'instanceTypeId' is a required field and can  | 1 | 1 |
 | Mapped Instance is invalid: [Field 'title' is a required field and can not be nu | 1 | 1 |
+| Mapped Instance is invalid: [Field 'instanceTypeId' is a required field and can  | 1 | 1 |
+| Failed to create MARC record in SRS | 1 | 1 |
 
 What each class means for the MARC record:
 
@@ -113,7 +113,15 @@ This is the first run of the categorised suite, so there is no earlier suite run
 | sunflower | 331 | job 32452: 331 fail | job 32455: 0 fail |
 | trillium | 350 | job 13882: 350 fail | job 13885: 47 fail |
 
-After repair every failing record loads on sunflower. On trillium 47 still fail (13 x 100, 13 x 110, 21 x 111): the 100/110/111 regression above, plus junk-`$a` fields that become a field with no `$a` once the junk is removed. See the regression folder.
+After the first repair every failing record loads on sunflower. On trillium 47 still failed (13 x 100, 13 x 110, 21 x 111): the 100/110/111 regression above, plus junk-`$a` fields that become a field with no `$a` once the junk is removed.
+
+`marc_repair` then gained `--remove-1xx-without-name` (on by default), which removes a 100/110/111 with no usable name. The same trillium bundle repaired with it:
+
+| environment | loaded after repair (with the new rule) |
+|---|---|
+| trillium | job 13891: 0 fail of 350 |
+
+Every record that failed on either release now loads after repair on both. See `regressions/2026-12-18_contributor_without_name/`.
 
 ## 7. Environment and module versions
 

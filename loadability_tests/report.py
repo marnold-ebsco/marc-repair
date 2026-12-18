@@ -30,7 +30,8 @@ FILE_TITLES = {
 # Jobs seen in the 2026-12-18 runs (parent job hrId).
 JOBS = {
     "sunflower": {"1": 32446, "2": 32437, "3": 32440, "4": 32443, "5": 32449, "bundle": 32452, "repaired": 32455},
-    "trillium": {"1": 13867, "2": 13870, "3": 13873, "4": 13876, "5": 13879, "bundle": 13882, "repaired": 13885},
+    "trillium": {"1": 13867, "2": 13870, "3": 13873, "4": 13876, "5": 13879, "bundle": 13882,
+                 "repaired": 13885, "repaired_v2": 13891},
 }
 
 
@@ -196,9 +197,16 @@ def technical() -> str:
     a(table(["environment", "records that failed", "loaded as delivered", "loaded after repair"], rows))
     left = bundle_failures("trillium", "repaired")
     cc = Counter(tag_of(r) for r in left)
-    a(f"After repair every failing record loads on sunflower. On trillium {len(left)} still fail "
+    a(f"After the first repair every failing record loads on sunflower. On trillium {len(left)} still failed "
       f"({', '.join(f'{v} x {k}' for k, v in sorted(cc.items()))}): the 100/110/111 regression above, plus "
-      "junk-`$a` fields that become a field with no `$a` once the junk is removed. See the regression folder.\n")
+      "junk-`$a` fields that become a field with no `$a` once the junk is removed.\n")
+    v2 = bundle_failures("trillium", "repaired_v2")
+    a("`marc_repair` then gained `--remove-1xx-without-name` (on by default), which removes a 100/110/111 with "
+      "no usable name. The same trillium bundle repaired with it:\n")
+    a(table(["environment", "loaded after repair (with the new rule)"],
+            [["trillium", f"job {JOBS['trillium']['repaired_v2']}: {len(v2)} fail of {n_failed('trillium')}"]]))
+    a("Every record that failed on either release now loads after repair on both. See "
+      "`regressions/2026-12-18_contributor_without_name/`.\n")
     # 7
     a("## 7. Environment and module versions\n")
     a(f"Collected {meta_s['collected']} from the tenant entitlements API.\n")

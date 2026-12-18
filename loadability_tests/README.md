@@ -78,6 +78,6 @@ generated reports and the regression folders. Not committed: `runs/*/raw/` (job-
 
 ## Open items
 
-- Decide whether `marc_repair` should remove an unusable 100/110/111 (see HANDOFF.md).
+- (Done) `marc_repair --remove-1xx-without-name` handles the 100/110/111 regression; verified on trillium.
 - Holdings and items are not covered yet.
 - Cause of the trillium behaviour change is unconfirmed.

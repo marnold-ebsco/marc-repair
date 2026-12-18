@@ -109,13 +109,16 @@ Not confirmed:
 - Data loss: on trillium, the entire bib record is discarded (title, identifiers, holdings links, everything),
   not just the field. On sunflower the empty field was harmless.
 - Workaround before loading: remove any 100/110/111 that has no name text in `$a` (and no name-bearing subfield).
-  `marc_repair` currently flags such fields but leaves them in place; see "Follow-up" below.
+  `marc_repair --remove-1xx-without-name` (on by default) does this; see "Follow-up" below. Before 2026-12-18
+  `marc_repair` only flagged such fields and left them in place.
 
 ## Follow-up
 
-- Decide whether `marc_repair` should remove an unusable 100/110/111 (new registry switch, docs, tests), the way it
-  already removes unusable 7xx fields. This is a main-entry field, so the log entry would be a data-loss
-  entry, but the removed field had no name to keep.
+- **Done and verified (2026-12-18):** `marc_repair` now has `--remove-1xx-without-name` (default on; category
+  `removed_1xx_without_name`). It removes a 100/110/111 when `$a` is absent, empty or unusable and no name-bearing
+  subfield is left; this field carries no name, and Sunflower already discards it. The 350 trillium failures,
+  repaired with it, loaded with **0 errors** (trillium job 13891). Before the change 47 of the same 350 still
+  failed after repair (job 13885).
 - If FOLIO should look at it: ask on the FOLIO data-import channel or open an issue against
   `mod-source-record-manager` / `mod-inventory-storage` using the summary and replication steps above.
   Nothing has been reported yet.
