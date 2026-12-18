@@ -1,0 +1,389 @@
+{
+  "release": "trillium",
+  "tenant": "fs09000000",
+  "collected": "2026-12-18",
+  "modules": {
+    "mod-source-record-manager": [
+      "4.0.5"
+    ],
+    "mod-source-record-storage": [
+      "6.0.5"
+    ],
+    "mod-inventory-storage": [
+      "30.0.10"
+    ],
+    "mod-inventory": [
+      "22.0.7"
+    ],
+    "mod-data-import": [
+      "3.4.1"
+    ],
+    "mod-di-converter-storage": [
+      "2.5.0"
+    ]
+  },
+  "mapping_rules_vs_default": {
+    "tags_compared": 116,
+    "differences": [
+      {
+        "tag": "050",
+        "target": "classifications.classificationNumber",
+        "default": [
+          {
+            "conditions": [
+              "concat_subfields_by_name"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "050",
+        "target": "classifications.classificationTypeId",
+        "default": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "060",
+        "target": "classifications.classificationNumber",
+        "default": [
+          {
+            "conditions": [
+              "concat_subfields_by_name"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "060",
+        "target": "classifications.classificationTypeId",
+        "default": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "082",
+        "target": "classifications.classificationNumber",
+        "default": [
+          {
+            "conditions": [
+              "concat_subfields_by_name, remove_substring"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "remove_substring"
+            ],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "082",
+        "target": "classifications.classificationTypeId",
+        "default": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "090",
+        "target": "classifications.classificationNumber",
+        "default": [
+          {
+            "conditions": [
+              "concat_subfields_by_name"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "090",
+        "target": "classifications.classificationTypeId",
+        "default": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "set_classification_type_id"
+            ],
+            "requiredSubfield": null,
+            "subfield": "ab"
+          }
+        ]
+      },
+      {
+        "tag": "100",
+        "target": "contributors.name",
+        "default": [
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": [
+              "a"
+            ],
+            "subfield": "abcdfgjklnpqtu"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgjklnpqtu"
+          }
+        ]
+      },
+      {
+        "tag": "110",
+        "target": "contributors.name",
+        "default": [
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": [
+              "a"
+            ],
+            "subfield": "abcdfgklnptu"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgklnptu"
+          }
+        ]
+      },
+      {
+        "tag": "111",
+        "target": "contributors.name",
+        "default": [
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": [
+              "a"
+            ],
+            "subfield": "abcdfgklnptu"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgklnptu"
+          }
+        ]
+      },
+      {
+        "tag": "700",
+        "target": "contributors.name",
+        "default": [
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgjklnpqtu"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgjklnpqtu"
+          }
+        ]
+      },
+      {
+        "tag": "710",
+        "target": "contributors.name",
+        "default": [
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgklnptu"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgklnptu"
+          }
+        ]
+      },
+      {
+        "tag": "711",
+        "target": "contributors.name",
+        "default": [
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgklnptu"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "abcdfgklnptu"
+          }
+        ]
+      },
+      {
+        "tag": "720",
+        "target": "contributors.name",
+        "default": [
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          },
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          },
+          {
+            "conditions": [
+              "trim_punctuation"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          },
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          },
+          {
+            "conditions": [
+              "trim_period, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "a"
+          }
+        ]
+      }
+    ],
+    "default_source": "folio-org/mod-source-record-manager@v4.0.5"
+  }
+}

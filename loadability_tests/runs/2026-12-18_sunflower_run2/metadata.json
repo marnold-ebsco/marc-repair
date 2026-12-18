@@ -1,0 +1,65 @@
+{
+  "release": "sunflower",
+  "tenant": "fs09000000",
+  "collected": "2026-12-18",
+  "modules": {
+    "mod-source-record-manager": [
+      "3.10.14"
+    ],
+    "mod-source-record-storage": [
+      "5.10.16"
+    ],
+    "mod-inventory-storage": [
+      "29.0.23"
+    ],
+    "mod-inventory": [
+      "21.1.24"
+    ],
+    "mod-data-import": [
+      "3.3.6"
+    ],
+    "mod-di-converter-storage": [
+      "2.4.3"
+    ]
+  },
+  "mapping_rules_vs_default": {
+    "tags_compared": 118,
+    "differences": [
+      {
+        "tag": "856",
+        "target": "electronicAccess.linkText",
+        "default": [
+          {
+            "conditions": [
+              "remove_ending_punc, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "y"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "remove_ending_punc, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "yz"
+          }
+        ]
+      },
+      {
+        "tag": "907",
+        "target": "*",
+        "default": "absent",
+        "tenant": "present"
+      },
+      {
+        "tag": "998",
+        "target": "*",
+        "default": "absent",
+        "tenant": "present"
+      }
+    ],
+    "default_source": "folio-org/mod-source-record-manager@v3.10.14"
+  }
+}

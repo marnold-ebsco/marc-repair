@@ -87,7 +87,9 @@ def n_failed(env: str, ids=None) -> int:
     return sum(1 for rid, r in RES[env].items() if r["outcome"] == "FAILED" and (ids is None or rid in ids))
 
 
-DIFF = [rid for rid in IDS if RES["sunflower"][rid]["outcome"] != RES["trillium"][rid]["outcome"]]
+NOLOG = [rid for rid in IDS if "NO LOG" in (RES["sunflower"][rid]["outcome"], RES["trillium"][rid]["outcome"])]
+DIFF = [rid for rid in IDS if rid not in set(NOLOG)
+        and RES["sunflower"][rid]["outcome"] != RES["trillium"][rid]["outcome"]]
 SURPRISE_WORDS = re.compile(r"no \$a|empty|whitespace|blank|only|absent|missing|punct|tab|newline|null|dup|bad|short|"
                             r"zero|nbsp|ideographic|control|ws\b", re.I)
 meta_s, meta_b = META["sunflower"], META["trillium"]
@@ -385,11 +387,15 @@ def plain() -> str:
         ("What differs", [
             f"{len(DIFF)} of the {len(IDS)} test records behave differently on the two test tenants:",
             ""] + items("4A", [
-                "**Worse on Trillium (25 records):** a 100/110/111 with a missing or empty `$a` and only "
+                f"**Worse on Trillium ({sum(1 for r in DIFF if RES['trillium'][r]['outcome'] == 'FAILED')} "
+                "records):** a 100/110/111 with a missing or empty `$a` and only "
                 "subfields that carry no name (A4). Sunflower loaded the record without a contributor; Trillium "
                 "rejects the whole record.",
-                "**Better on Trillium (6 records):** a name `$a` that is only a comma loads.",
-                "Everything else tested behaves the same."])),
+                f"**Better on Trillium ({sum(1 for r in DIFF if RES['sunflower'][r]['outcome'] == 'FAILED')} "
+                "records):** a name `$a` that is only a comma loads.",
+                "Everything else tested behaves the same, except that "
+                f"{len(NOLOG)} encoding records have no job-log entry on at least one tenant (1C) and are left "
+                "out of this comparison."])),
         ("Why", [
             "**The cause is the tenant's mapping rules, not the FOLIO release.** The rules that turn a MARC "
             "record into an instance are stored in each tenant, so a tenant created or last refreshed under an "
@@ -484,7 +490,12 @@ def plain() -> str:
     return "\n".join(out)
 
 
-for name, text in (("technical_report", technical()), ("plain_language_report", plain())):
+for name, fn in (("technical_report", technical), ("plain_language_report", plain)):
+    try:
+        text = fn()
+    except FileNotFoundError as exc:  # e.g. no repair-bundle logs for this run: keep the existing report
+        print(f"skipped {name}: {exc.filename} not found (existing report kept)")
+        continue
     path = os.path.join(OUT, f"{name}_{DATE}.md")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)

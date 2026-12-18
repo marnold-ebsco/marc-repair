@@ -1,0 +1,1302 @@
+record_001	file	defect	outcome	error_class
+lt-control	1_core_fields_and_structure	no defect (control)	loaded	
+lt-no245	1_core_fields_and_structure	no 245	FAILED	Mapped Instance is invalid: [Field 'title' is a required field and can not be nu
+lt-245-no-a	1_core_fields_and_structure	245 present, no $a (only $b)	loaded	
+lt-245-ws-a	1_core_fields_and_structure	245 with whitespace-only $a	loaded	
+lt-245-punct-a	1_core_fields_and_structure	245 with punctuation-only $a (not yet detected)	loaded	
+lt-245-no-a-has-246	1_core_fields_and_structure	245 with no $a, usable 246 exists (fallback)	loaded	
+lt-no008	1_core_fields_and_structure	no 008	FAILED	Mapped Instance is invalid: [Field 'instanceTypeId' is a required field and can 
+lt-short008	1_core_fields_and_structure	008 only 30 characters	loaded	
+lt-long008-41	1_core_fields_and_structure	008 41 characters (one over the standard 40)	loaded	
+lt-long008-60	1_core_fields_and_structure	008 60 characters (20 over the standard 40)	loaded	
+lt-badtag	1_core_fields_and_structure	non-numeric tag (FMT)	FAILED	Failed to create MARC record in SRS, instanceId: '577e47af-aaf1-49cc-bc85-c57419
+lt-010-ws-a	1_core_fields_and_structure	010 with whitespace-only $a	FAILED	must not be null [identifiers[1].value]
+lt-010-z-only	1_core_fields_and_structure	010 with only $z (no $a at all)	loaded	
+lt-010-a-only	1_core_fields_and_structure	010 with $a only (expected to load)	loaded	
+lt-010-a-and-z	1_core_fields_and_structure	010 with $a and $z (expected to load)	loaded	
+lt-020-ws-a	1_core_fields_and_structure	020 with whitespace-only $a	FAILED	must not be null [identifiers[1].value]
+lt-035-ws-a	1_core_fields_and_structure	035 with whitespace-only $a	loaded	
+lt-019-ws-a	1_core_fields_and_structure	019 with whitespace-only $a	FAILED	must not be null [identifiers[1].value]
+lt-022-ws-a	1_core_fields_and_structure	022 with whitespace-only $a	FAILED	must not be null [identifiers[1].value]
+lt-024-ws-a	1_core_fields_and_structure	024 with whitespace-only $a	FAILED	must not be null [identifiers[1].value]
+lt-028-ws-a	1_core_fields_and_structure	028 with whitespace-only $a	FAILED	must not be null [identifiers[1].value]
+lt-074-ws-a	1_core_fields_and_structure	074 with whitespace-only $a	FAILED	must not be null [identifiers[1].value]
+lt-020-z-only	1_core_fields_and_structure	020 with only $z (no $a)	loaded	
+lt-022-z-only	1_core_fields_and_structure	022 with only $z (no $a)	loaded	
+lt-024-z-only	1_core_fields_and_structure	024 with only $z (no $a)	loaded	
+lt-028-b-only	1_core_fields_and_structure	028 with only $b (no $a)	loaded	
+lt-035-z-only	1_core_fields_and_structure	035 with only $z (no $a)	loaded	
+lt-074-z-only	1_core_fields_and_structure	074 with only $z (no $a)	loaded	
+lt-020-ws-a-and-z	1_core_fields_and_structure	020 whitespace $a plus a real $z (repair leaves $z only)	FAILED	must not be null [identifiers[1].value]
+lt-dup100	1_core_fields_and_structure	two 100 fields (non-repeatable)	loaded	
+lt-dup245	1_core_fields_and_structure	two 245 fields (non-repeatable)	loaded	
+lt-dup008	1_core_fields_and_structure	two 008 fields (non-repeatable)	loaded	
+lt-no907a	1_core_fields_and_structure	no 907 $a (Sierra only; has 001)	loaded	
+lt-856-no-a	1_core_fields_and_structure	856 with no $a (sweep)	loaded	
+lt-880-no-a	1_core_fields_and_structure	880 with no $a (sweep)	loaded	
+lt-880-no-6	1_core_fields_and_structure	880 with no $6	loaded	
+lt-856-no-u	1_core_fields_and_structure	856 with no $u (only $y)	loaded	
+lt-020-empty-a	1_core_fields_and_structure	020 with an empty $a	loaded	
+lt-245-empty-a	1_core_fields_and_structure	245 with an empty $a plus $c	loaded	
+lt-bad-indicator	1_core_fields_and_structure	650 with a non-standard indicator (x)	loaded	
+lt-bad-biblevel	1_core_fields_and_structure	leader/07 bibliographic level 'z'	loaded	
+lt-bad-status	1_core_fields_and_structure	leader/05 record status 'x'	loaded	
+lt-no001	1_core_fields_and_structure	no 001 (has 907 $a)	loaded	
+lt-dup001	1_core_fields_and_structure	two 001 fields	loaded	
+lt-empty008	1_core_fields_and_structure	008 present but zero-length	loaded	
+lt-blank008	1_core_fields_and_structure	008 of 40 spaces	loaded	
+lt-short008-39	1_core_fields_and_structure	008 39 characters (one short)	loaded	
+lt-nonascii008	1_core_fields_and_structure	008 with a non-ASCII character (e-acute) in the date area	loaded	
+lt-empty001	1_core_fields_and_structure	001 present but zero-length	loaded	
+lt-blank001	1_core_fields_and_structure	001 of one space	loaded	
+lt-space001	1_core_fields_and_structure	001 containing spaces	loaded	
+lt-long001	1_core_fields_and_structure	001 of 500 characters	loaded	
+lt-dupid-a	1_core_fields_and_structure	two records in the file share one 001 (lt-dupid-shared)	loaded	
+lt-dupid-b	1_core_fields_and_structure	two records in the file share one 001 (lt-dupid-shared)	loaded	
+lt-struct-650-no-subfields	1_core_fields_and_structure	650 with indicators but no subfields	loaded	
+lt-struct-245-no-subfields	1_core_fields_and_structure	245 with indicators but no subfields	FAILED	Mapped Instance is invalid: [Field 'title' is a required field and can not be nu
+lt-struct-650-code-1	1_core_fields_and_structure	650 with a numeric subfield code ($1)	loaded	
+lt-struct-650-code-upper	1_core_fields_and_structure	650 with an uppercase subfield code ($A)	loaded	
+lt-struct-245-many-subfields	1_core_fields_and_structure	245 with $a and 300 repeated $x subfields	loaded	
+lt-020-invalid	1_core_fields_and_structure	020 $a is text, not an ISBN	loaded	
+lt-020-long	1_core_fields_and_structure	020 $a of 2000 characters	loaded	
+lt-020-two-a	1_core_fields_and_structure	020 with two $a subfields, the second blank	FAILED	must not be null [identifiers[2].value]
+lt-022-invalid	1_core_fields_and_structure	022 $a is text, not an ISSN	loaded	
+lt-035-long	1_core_fields_and_structure	035 $a of 3000 characters	loaded	
+lt-010-long	1_core_fields_and_structure	010 $a of 1000 characters	loaded	
+lt-024-nonascii	1_core_fields_and_structure	024 $a with non-ASCII characters	loaded	
+lt-100-no-a	2_contributors_1xx	100 with no $a	FAILED	must not be null [contributors[0].name]
+lt-110-no-a	2_contributors_1xx	110 with no $a	FAILED	must not be null [contributors[0].name]
+lt-111-no-a	2_contributors_1xx	111 with no $a (sweep)	FAILED	must not be null [contributors[0].name]
+lt-130-no-a	2_contributors_1xx	130 with no $a (sweep)	loaded	
+lt2-100-empty-a-plus-b	2_contributors_1xx	100 empty $a plus only $b	loaded	
+lt2-100-empty-a-plus-c	2_contributors_1xx	100 empty $a plus only $c	loaded	
+lt2-100-empty-a-plus-d	2_contributors_1xx	100 empty $a plus only $d	loaded	
+lt2-100-empty-a-plus-e	2_contributors_1xx	100 empty $a plus only $e	FAILED	must not be null [contributors[0].name]
+lt2-100-empty-a-plus-f	2_contributors_1xx	100 empty $a plus only $f	loaded	
+lt2-100-empty-a-plus-g	2_contributors_1xx	100 empty $a plus only $g	loaded	
+lt2-100-empty-a-plus-j	2_contributors_1xx	100 empty $a plus only $j	loaded	
+lt2-100-empty-a-plus-k	2_contributors_1xx	100 empty $a plus only $k	loaded	
+lt2-100-empty-a-plus-l	2_contributors_1xx	100 empty $a plus only $l	loaded	
+lt2-100-empty-a-plus-n	2_contributors_1xx	100 empty $a plus only $n	loaded	
+lt2-100-empty-a-plus-p	2_contributors_1xx	100 empty $a plus only $p	loaded	
+lt2-100-empty-a-plus-q	2_contributors_1xx	100 empty $a plus only $q	loaded	
+lt2-100-empty-a-plus-t	2_contributors_1xx	100 empty $a plus only $t	loaded	
+lt2-100-empty-a-plus-u	2_contributors_1xx	100 empty $a plus only $u	loaded	
+lt2-100-empty-a-plus-0	2_contributors_1xx	100 empty $a plus only $0	FAILED	must not be null [contributors[0].name]
+lt2-100-empty-a-plus-4	2_contributors_1xx	100 empty $a plus only $4	FAILED	must not be null [contributors[0].name]
+lt2-110-empty-a-plus-b	2_contributors_1xx	110 empty $a plus only $b	loaded	
+lt2-110-empty-a-plus-c	2_contributors_1xx	110 empty $a plus only $c	loaded	
+lt2-110-empty-a-plus-d	2_contributors_1xx	110 empty $a plus only $d	loaded	
+lt2-110-empty-a-plus-e	2_contributors_1xx	110 empty $a plus only $e	FAILED	must not be null [contributors[0].name]
+lt2-110-empty-a-plus-f	2_contributors_1xx	110 empty $a plus only $f	loaded	
+lt2-110-empty-a-plus-g	2_contributors_1xx	110 empty $a plus only $g	loaded	
+lt2-110-empty-a-plus-k	2_contributors_1xx	110 empty $a plus only $k	loaded	
+lt2-110-empty-a-plus-l	2_contributors_1xx	110 empty $a plus only $l	loaded	
+lt2-110-empty-a-plus-n	2_contributors_1xx	110 empty $a plus only $n	loaded	
+lt2-110-empty-a-plus-p	2_contributors_1xx	110 empty $a plus only $p	loaded	
+lt2-110-empty-a-plus-t	2_contributors_1xx	110 empty $a plus only $t	loaded	
+lt2-110-empty-a-plus-u	2_contributors_1xx	110 empty $a plus only $u	loaded	
+lt2-110-empty-a-plus-0	2_contributors_1xx	110 empty $a plus only $0	FAILED	must not be null [contributors[0].name]
+lt2-110-empty-a-plus-4	2_contributors_1xx	110 empty $a plus only $4	FAILED	must not be null [contributors[0].name]
+lt2-111-empty-a-plus-c	2_contributors_1xx	111 empty $a plus only $c	loaded	
+lt2-111-empty-a-plus-d	2_contributors_1xx	111 empty $a plus only $d	loaded	
+lt2-111-empty-a-plus-e	2_contributors_1xx	111 empty $a plus only $e	FAILED	must not be null [contributors[0].name]
+lt2-111-empty-a-plus-f	2_contributors_1xx	111 empty $a plus only $f	loaded	
+lt2-111-empty-a-plus-g	2_contributors_1xx	111 empty $a plus only $g	loaded	
+lt2-111-empty-a-plus-j	2_contributors_1xx	111 empty $a plus only $j	FAILED	must not be null [contributors[0].name]
+lt2-111-empty-a-plus-k	2_contributors_1xx	111 empty $a plus only $k	loaded	
+lt2-111-empty-a-plus-l	2_contributors_1xx	111 empty $a plus only $l	loaded	
+lt2-111-empty-a-plus-n	2_contributors_1xx	111 empty $a plus only $n	loaded	
+lt2-111-empty-a-plus-p	2_contributors_1xx	111 empty $a plus only $p	loaded	
+lt2-111-empty-a-plus-q	2_contributors_1xx	111 empty $a plus only $q	FAILED	must not be null [contributors[0].name]
+lt2-111-empty-a-plus-t	2_contributors_1xx	111 empty $a plus only $t	loaded	
+lt2-111-empty-a-plus-u	2_contributors_1xx	111 empty $a plus only $u	loaded	
+lt2-111-empty-a-plus-0	2_contributors_1xx	111 empty $a plus only $0	FAILED	must not be null [contributors[0].name]
+lt2-111-empty-a-plus-4	2_contributors_1xx	111 empty $a plus only $4	FAILED	must not be null [contributors[0].name]
+lt2-130-empty-a-plus-d	2_contributors_1xx	130 empty $a plus only $d	loaded	
+lt2-130-empty-a-plus-f	2_contributors_1xx	130 empty $a plus only $f	loaded	
+lt2-130-empty-a-plus-g	2_contributors_1xx	130 empty $a plus only $g	loaded	
+lt2-130-empty-a-plus-h	2_contributors_1xx	130 empty $a plus only $h	loaded	
+lt2-130-empty-a-plus-k	2_contributors_1xx	130 empty $a plus only $k	loaded	
+lt2-130-empty-a-plus-l	2_contributors_1xx	130 empty $a plus only $l	loaded	
+lt2-130-empty-a-plus-m	2_contributors_1xx	130 empty $a plus only $m	loaded	
+lt2-130-empty-a-plus-n	2_contributors_1xx	130 empty $a plus only $n	loaded	
+lt2-130-empty-a-plus-o	2_contributors_1xx	130 empty $a plus only $o	loaded	
+lt2-130-empty-a-plus-p	2_contributors_1xx	130 empty $a plus only $p	loaded	
+lt2-130-empty-a-plus-r	2_contributors_1xx	130 empty $a plus only $r	loaded	
+lt2-130-empty-a-plus-s	2_contributors_1xx	130 empty $a plus only $s	loaded	
+lt2-130-empty-a-plus-t	2_contributors_1xx	130 empty $a plus only $t	loaded	
+lt2-130-empty-a-plus-0	2_contributors_1xx	130 empty $a plus only $0	loaded	
+lt3-100-a-absent-plus-b	2_contributors_1xx	100 $a absent plus only $b	loaded	
+lt3-100-a-absent-plus-c	2_contributors_1xx	100 $a absent plus only $c	loaded	
+lt3-100-a-absent-plus-d	2_contributors_1xx	100 $a absent plus only $d	loaded	
+lt3-100-a-absent-plus-e	2_contributors_1xx	100 $a absent plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-100-a-absent-plus-f	2_contributors_1xx	100 $a absent plus only $f	loaded	
+lt3-100-a-absent-plus-g	2_contributors_1xx	100 $a absent plus only $g	loaded	
+lt3-100-a-absent-plus-j	2_contributors_1xx	100 $a absent plus only $j	loaded	
+lt3-100-a-absent-plus-k	2_contributors_1xx	100 $a absent plus only $k	loaded	
+lt3-100-a-absent-plus-l	2_contributors_1xx	100 $a absent plus only $l	loaded	
+lt3-100-a-absent-plus-n	2_contributors_1xx	100 $a absent plus only $n	loaded	
+lt3-100-a-absent-plus-p	2_contributors_1xx	100 $a absent plus only $p	loaded	
+lt3-100-a-absent-plus-q	2_contributors_1xx	100 $a absent plus only $q	loaded	
+lt3-100-a-absent-plus-t	2_contributors_1xx	100 $a absent plus only $t	loaded	
+lt3-100-a-absent-plus-u	2_contributors_1xx	100 $a absent plus only $u	loaded	
+lt3-100-a-absent-plus-0	2_contributors_1xx	100 $a absent plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-100-a-absent-plus-4	2_contributors_1xx	100 $a absent plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-100-a-ws-plus-b	2_contributors_1xx	100 $a ws plus only $b	loaded	
+lt3-100-a-ws-plus-c	2_contributors_1xx	100 $a ws plus only $c	loaded	
+lt3-100-a-ws-plus-d	2_contributors_1xx	100 $a ws plus only $d	loaded	
+lt3-100-a-ws-plus-e	2_contributors_1xx	100 $a ws plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-100-a-ws-plus-f	2_contributors_1xx	100 $a ws plus only $f	loaded	
+lt3-100-a-ws-plus-g	2_contributors_1xx	100 $a ws plus only $g	loaded	
+lt3-100-a-ws-plus-j	2_contributors_1xx	100 $a ws plus only $j	loaded	
+lt3-100-a-ws-plus-k	2_contributors_1xx	100 $a ws plus only $k	loaded	
+lt3-100-a-ws-plus-l	2_contributors_1xx	100 $a ws plus only $l	loaded	
+lt3-100-a-ws-plus-n	2_contributors_1xx	100 $a ws plus only $n	loaded	
+lt3-100-a-ws-plus-p	2_contributors_1xx	100 $a ws plus only $p	loaded	
+lt3-100-a-ws-plus-q	2_contributors_1xx	100 $a ws plus only $q	loaded	
+lt3-100-a-ws-plus-t	2_contributors_1xx	100 $a ws plus only $t	loaded	
+lt3-100-a-ws-plus-u	2_contributors_1xx	100 $a ws plus only $u	loaded	
+lt3-100-a-ws-plus-0	2_contributors_1xx	100 $a ws plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-100-a-ws-plus-4	2_contributors_1xx	100 $a ws plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-100-a-punct-plus-b	2_contributors_1xx	100 $a punct plus only $b	loaded	
+lt3-100-a-punct-plus-c	2_contributors_1xx	100 $a punct plus only $c	loaded	
+lt3-100-a-punct-plus-d	2_contributors_1xx	100 $a punct plus only $d	loaded	
+lt3-100-a-punct-plus-e	2_contributors_1xx	100 $a punct plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-100-a-punct-plus-f	2_contributors_1xx	100 $a punct plus only $f	loaded	
+lt3-100-a-punct-plus-g	2_contributors_1xx	100 $a punct plus only $g	loaded	
+lt3-100-a-punct-plus-j	2_contributors_1xx	100 $a punct plus only $j	loaded	
+lt3-100-a-punct-plus-k	2_contributors_1xx	100 $a punct plus only $k	loaded	
+lt3-100-a-punct-plus-l	2_contributors_1xx	100 $a punct plus only $l	loaded	
+lt3-100-a-punct-plus-n	2_contributors_1xx	100 $a punct plus only $n	loaded	
+lt3-100-a-punct-plus-p	2_contributors_1xx	100 $a punct plus only $p	loaded	
+lt3-100-a-punct-plus-q	2_contributors_1xx	100 $a punct plus only $q	loaded	
+lt3-100-a-punct-plus-t	2_contributors_1xx	100 $a punct plus only $t	loaded	
+lt3-100-a-punct-plus-u	2_contributors_1xx	100 $a punct plus only $u	loaded	
+lt3-100-a-punct-plus-0	2_contributors_1xx	100 $a punct plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-100-a-punct-plus-4	2_contributors_1xx	100 $a punct plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-110-a-absent-plus-b	2_contributors_1xx	110 $a absent plus only $b	loaded	
+lt3-110-a-absent-plus-c	2_contributors_1xx	110 $a absent plus only $c	loaded	
+lt3-110-a-absent-plus-d	2_contributors_1xx	110 $a absent plus only $d	loaded	
+lt3-110-a-absent-plus-e	2_contributors_1xx	110 $a absent plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-110-a-absent-plus-f	2_contributors_1xx	110 $a absent plus only $f	loaded	
+lt3-110-a-absent-plus-g	2_contributors_1xx	110 $a absent plus only $g	loaded	
+lt3-110-a-absent-plus-k	2_contributors_1xx	110 $a absent plus only $k	loaded	
+lt3-110-a-absent-plus-l	2_contributors_1xx	110 $a absent plus only $l	loaded	
+lt3-110-a-absent-plus-n	2_contributors_1xx	110 $a absent plus only $n	loaded	
+lt3-110-a-absent-plus-p	2_contributors_1xx	110 $a absent plus only $p	loaded	
+lt3-110-a-absent-plus-t	2_contributors_1xx	110 $a absent plus only $t	loaded	
+lt3-110-a-absent-plus-u	2_contributors_1xx	110 $a absent plus only $u	loaded	
+lt3-110-a-absent-plus-0	2_contributors_1xx	110 $a absent plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-110-a-absent-plus-4	2_contributors_1xx	110 $a absent plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-110-a-ws-plus-b	2_contributors_1xx	110 $a ws plus only $b	loaded	
+lt3-110-a-ws-plus-c	2_contributors_1xx	110 $a ws plus only $c	loaded	
+lt3-110-a-ws-plus-d	2_contributors_1xx	110 $a ws plus only $d	loaded	
+lt3-110-a-ws-plus-e	2_contributors_1xx	110 $a ws plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-110-a-ws-plus-f	2_contributors_1xx	110 $a ws plus only $f	loaded	
+lt3-110-a-ws-plus-g	2_contributors_1xx	110 $a ws plus only $g	loaded	
+lt3-110-a-ws-plus-k	2_contributors_1xx	110 $a ws plus only $k	loaded	
+lt3-110-a-ws-plus-l	2_contributors_1xx	110 $a ws plus only $l	loaded	
+lt3-110-a-ws-plus-n	2_contributors_1xx	110 $a ws plus only $n	loaded	
+lt3-110-a-ws-plus-p	2_contributors_1xx	110 $a ws plus only $p	loaded	
+lt3-110-a-ws-plus-t	2_contributors_1xx	110 $a ws plus only $t	loaded	
+lt3-110-a-ws-plus-u	2_contributors_1xx	110 $a ws plus only $u	loaded	
+lt3-110-a-ws-plus-0	2_contributors_1xx	110 $a ws plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-110-a-ws-plus-4	2_contributors_1xx	110 $a ws plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-110-a-punct-plus-b	2_contributors_1xx	110 $a punct plus only $b	loaded	
+lt3-110-a-punct-plus-c	2_contributors_1xx	110 $a punct plus only $c	loaded	
+lt3-110-a-punct-plus-d	2_contributors_1xx	110 $a punct plus only $d	loaded	
+lt3-110-a-punct-plus-e	2_contributors_1xx	110 $a punct plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-110-a-punct-plus-f	2_contributors_1xx	110 $a punct plus only $f	loaded	
+lt3-110-a-punct-plus-g	2_contributors_1xx	110 $a punct plus only $g	loaded	
+lt3-110-a-punct-plus-k	2_contributors_1xx	110 $a punct plus only $k	loaded	
+lt3-110-a-punct-plus-l	2_contributors_1xx	110 $a punct plus only $l	loaded	
+lt3-110-a-punct-plus-n	2_contributors_1xx	110 $a punct plus only $n	loaded	
+lt3-110-a-punct-plus-p	2_contributors_1xx	110 $a punct plus only $p	loaded	
+lt3-110-a-punct-plus-t	2_contributors_1xx	110 $a punct plus only $t	loaded	
+lt3-110-a-punct-plus-u	2_contributors_1xx	110 $a punct plus only $u	loaded	
+lt3-110-a-punct-plus-0	2_contributors_1xx	110 $a punct plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-110-a-punct-plus-4	2_contributors_1xx	110 $a punct plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-111-a-absent-plus-c	2_contributors_1xx	111 $a absent plus only $c	loaded	
+lt3-111-a-absent-plus-d	2_contributors_1xx	111 $a absent plus only $d	loaded	
+lt3-111-a-absent-plus-e	2_contributors_1xx	111 $a absent plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-111-a-absent-plus-f	2_contributors_1xx	111 $a absent plus only $f	loaded	
+lt3-111-a-absent-plus-g	2_contributors_1xx	111 $a absent plus only $g	loaded	
+lt3-111-a-absent-plus-j	2_contributors_1xx	111 $a absent plus only $j	FAILED	must not be null [contributors[0].name]
+lt3-111-a-absent-plus-k	2_contributors_1xx	111 $a absent plus only $k	loaded	
+lt3-111-a-absent-plus-l	2_contributors_1xx	111 $a absent plus only $l	loaded	
+lt3-111-a-absent-plus-n	2_contributors_1xx	111 $a absent plus only $n	loaded	
+lt3-111-a-absent-plus-p	2_contributors_1xx	111 $a absent plus only $p	loaded	
+lt3-111-a-absent-plus-q	2_contributors_1xx	111 $a absent plus only $q	FAILED	must not be null [contributors[0].name]
+lt3-111-a-absent-plus-t	2_contributors_1xx	111 $a absent plus only $t	loaded	
+lt3-111-a-absent-plus-u	2_contributors_1xx	111 $a absent plus only $u	loaded	
+lt3-111-a-absent-plus-0	2_contributors_1xx	111 $a absent plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-111-a-absent-plus-4	2_contributors_1xx	111 $a absent plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-111-a-ws-plus-c	2_contributors_1xx	111 $a ws plus only $c	loaded	
+lt3-111-a-ws-plus-d	2_contributors_1xx	111 $a ws plus only $d	loaded	
+lt3-111-a-ws-plus-e	2_contributors_1xx	111 $a ws plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-111-a-ws-plus-f	2_contributors_1xx	111 $a ws plus only $f	loaded	
+lt3-111-a-ws-plus-g	2_contributors_1xx	111 $a ws plus only $g	loaded	
+lt3-111-a-ws-plus-j	2_contributors_1xx	111 $a ws plus only $j	FAILED	must not be null [contributors[0].name]
+lt3-111-a-ws-plus-k	2_contributors_1xx	111 $a ws plus only $k	loaded	
+lt3-111-a-ws-plus-l	2_contributors_1xx	111 $a ws plus only $l	loaded	
+lt3-111-a-ws-plus-n	2_contributors_1xx	111 $a ws plus only $n	loaded	
+lt3-111-a-ws-plus-p	2_contributors_1xx	111 $a ws plus only $p	loaded	
+lt3-111-a-ws-plus-q	2_contributors_1xx	111 $a ws plus only $q	FAILED	must not be null [contributors[0].name]
+lt3-111-a-ws-plus-t	2_contributors_1xx	111 $a ws plus only $t	loaded	
+lt3-111-a-ws-plus-u	2_contributors_1xx	111 $a ws plus only $u	loaded	
+lt3-111-a-ws-plus-0	2_contributors_1xx	111 $a ws plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-111-a-ws-plus-4	2_contributors_1xx	111 $a ws plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-111-a-punct-plus-c	2_contributors_1xx	111 $a punct plus only $c	loaded	
+lt3-111-a-punct-plus-d	2_contributors_1xx	111 $a punct plus only $d	loaded	
+lt3-111-a-punct-plus-e	2_contributors_1xx	111 $a punct plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-111-a-punct-plus-f	2_contributors_1xx	111 $a punct plus only $f	loaded	
+lt3-111-a-punct-plus-g	2_contributors_1xx	111 $a punct plus only $g	loaded	
+lt3-111-a-punct-plus-j	2_contributors_1xx	111 $a punct plus only $j	FAILED	must not be null [contributors[0].name]
+lt3-111-a-punct-plus-k	2_contributors_1xx	111 $a punct plus only $k	loaded	
+lt3-111-a-punct-plus-l	2_contributors_1xx	111 $a punct plus only $l	loaded	
+lt3-111-a-punct-plus-n	2_contributors_1xx	111 $a punct plus only $n	loaded	
+lt3-111-a-punct-plus-p	2_contributors_1xx	111 $a punct plus only $p	loaded	
+lt3-111-a-punct-plus-q	2_contributors_1xx	111 $a punct plus only $q	FAILED	must not be null [contributors[0].name]
+lt3-111-a-punct-plus-t	2_contributors_1xx	111 $a punct plus only $t	loaded	
+lt3-111-a-punct-plus-u	2_contributors_1xx	111 $a punct plus only $u	loaded	
+lt3-111-a-punct-plus-0	2_contributors_1xx	111 $a punct plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-111-a-punct-plus-4	2_contributors_1xx	111 $a punct plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-130-a-absent-plus-d	2_contributors_1xx	130 $a absent plus only $d	loaded	
+lt3-130-a-absent-plus-f	2_contributors_1xx	130 $a absent plus only $f	loaded	
+lt3-130-a-absent-plus-g	2_contributors_1xx	130 $a absent plus only $g	loaded	
+lt3-130-a-absent-plus-h	2_contributors_1xx	130 $a absent plus only $h	loaded	
+lt3-130-a-absent-plus-k	2_contributors_1xx	130 $a absent plus only $k	loaded	
+lt3-130-a-absent-plus-l	2_contributors_1xx	130 $a absent plus only $l	loaded	
+lt3-130-a-absent-plus-m	2_contributors_1xx	130 $a absent plus only $m	loaded	
+lt3-130-a-absent-plus-n	2_contributors_1xx	130 $a absent plus only $n	loaded	
+lt3-130-a-absent-plus-o	2_contributors_1xx	130 $a absent plus only $o	loaded	
+lt3-130-a-absent-plus-p	2_contributors_1xx	130 $a absent plus only $p	loaded	
+lt3-130-a-absent-plus-r	2_contributors_1xx	130 $a absent plus only $r	loaded	
+lt3-130-a-absent-plus-s	2_contributors_1xx	130 $a absent plus only $s	loaded	
+lt3-130-a-absent-plus-t	2_contributors_1xx	130 $a absent plus only $t	loaded	
+lt3-130-a-absent-plus-0	2_contributors_1xx	130 $a absent plus only $0	loaded	
+lt3-130-a-ws-plus-d	2_contributors_1xx	130 $a ws plus only $d	loaded	
+lt3-130-a-ws-plus-f	2_contributors_1xx	130 $a ws plus only $f	loaded	
+lt3-130-a-ws-plus-g	2_contributors_1xx	130 $a ws plus only $g	loaded	
+lt3-130-a-ws-plus-h	2_contributors_1xx	130 $a ws plus only $h	loaded	
+lt3-130-a-ws-plus-k	2_contributors_1xx	130 $a ws plus only $k	loaded	
+lt3-130-a-ws-plus-l	2_contributors_1xx	130 $a ws plus only $l	loaded	
+lt3-130-a-ws-plus-m	2_contributors_1xx	130 $a ws plus only $m	loaded	
+lt3-130-a-ws-plus-n	2_contributors_1xx	130 $a ws plus only $n	loaded	
+lt3-130-a-ws-plus-o	2_contributors_1xx	130 $a ws plus only $o	loaded	
+lt3-130-a-ws-plus-p	2_contributors_1xx	130 $a ws plus only $p	loaded	
+lt3-130-a-ws-plus-r	2_contributors_1xx	130 $a ws plus only $r	loaded	
+lt3-130-a-ws-plus-s	2_contributors_1xx	130 $a ws plus only $s	loaded	
+lt3-130-a-ws-plus-t	2_contributors_1xx	130 $a ws plus only $t	loaded	
+lt3-130-a-ws-plus-0	2_contributors_1xx	130 $a ws plus only $0	loaded	
+lt3-130-a-punct-plus-d	2_contributors_1xx	130 $a punct plus only $d	loaded	
+lt3-130-a-punct-plus-f	2_contributors_1xx	130 $a punct plus only $f	loaded	
+lt3-130-a-punct-plus-g	2_contributors_1xx	130 $a punct plus only $g	loaded	
+lt3-130-a-punct-plus-h	2_contributors_1xx	130 $a punct plus only $h	loaded	
+lt3-130-a-punct-plus-k	2_contributors_1xx	130 $a punct plus only $k	loaded	
+lt3-130-a-punct-plus-l	2_contributors_1xx	130 $a punct plus only $l	loaded	
+lt3-130-a-punct-plus-m	2_contributors_1xx	130 $a punct plus only $m	loaded	
+lt3-130-a-punct-plus-n	2_contributors_1xx	130 $a punct plus only $n	loaded	
+lt3-130-a-punct-plus-o	2_contributors_1xx	130 $a punct plus only $o	loaded	
+lt3-130-a-punct-plus-p	2_contributors_1xx	130 $a punct plus only $p	loaded	
+lt3-130-a-punct-plus-r	2_contributors_1xx	130 $a punct plus only $r	loaded	
+lt3-130-a-punct-plus-s	2_contributors_1xx	130 $a punct plus only $s	loaded	
+lt3-130-a-punct-plus-t	2_contributors_1xx	130 $a punct plus only $t	loaded	
+lt3-130-a-punct-plus-0	2_contributors_1xx	130 $a punct plus only $0	loaded	
+lt4-100-a-digit	2_contributors_1xx	100 $a only '1'	loaded	
+lt4-110-a-digit	2_contributors_1xx	110 $a only '1'	loaded	
+lt4-111-a-digit	2_contributors_1xx	111 $a only '1'	loaded	
+lt5-100-a-semicolon	2_contributors_1xx	100 $a only ';' (semicolon)	loaded	
+lt5-100-a-colon	2_contributors_1xx	100 $a only ':' (colon)	loaded	
+lt5-100-a-slash	2_contributors_1xx	100 $a only '/' (slash)	loaded	
+lt5-100-a-equals	2_contributors_1xx	100 $a only '=' (equals)	loaded	
+lt5-100-a-plus	2_contributors_1xx	100 $a only '+' (plus)	loaded	
+lt5-100-a-bang	2_contributors_1xx	100 $a only '!' (bang)	loaded	
+lt5-100-a-question	2_contributors_1xx	100 $a only '?' (question)	loaded	
+lt5-100-a-rparen	2_contributors_1xx	100 $a only ')' (rparen)	loaded	
+lt5-100-a-lparen	2_contributors_1xx	100 $a only '(' (lparen)	loaded	
+lt5-100-a-rbracket	2_contributors_1xx	100 $a only ']' (rbracket)	loaded	
+lt5-100-a-lbracket	2_contributors_1xx	100 $a only '[' (lbracket)	loaded	
+lt5-100-a-dquote	2_contributors_1xx	100 $a only '"' (dquote)	loaded	
+lt5-100-a-squote	2_contributors_1xx	100 $a only ''' (squote)	loaded	
+lt5-100-a-star	2_contributors_1xx	100 $a only '*' (star)	loaded	
+lt5-100-a-amp	2_contributors_1xx	100 $a only '&' (amp)	loaded	
+lt5-100-a-at	2_contributors_1xx	100 $a only '@' (at)	loaded	
+lt5-100-a-hash	2_contributors_1xx	100 $a only '#' (hash)	loaded	
+lt5-100-a-percent	2_contributors_1xx	100 $a only '%' (percent)	loaded	
+lt5-100-a-tilde	2_contributors_1xx	100 $a only '~' (tilde)	loaded	
+lt5-100-a-underscore	2_contributors_1xx	100 $a only '_' (underscore)	loaded	
+lt5-100-a-pipe	2_contributors_1xx	100 $a only '|' (pipe)	loaded	
+lt5-100-a-backslash	2_contributors_1xx	100 $a only '\' (backslash)	FAILED	must not be null [contributors[0].name]
+lt5-100-a-lt	2_contributors_1xx	100 $a only '<' (lt)	loaded	
+lt5-100-a-gt	2_contributors_1xx	100 $a only '>' (gt)	loaded	
+lt5-100-a-caret	2_contributors_1xx	100 $a only '^' (caret)	loaded	
+lt5-100-a-dollar	2_contributors_1xx	100 $a only '$' (dollar)	loaded	
+lt5-100-a-backtick	2_contributors_1xx	100 $a only '`' (backtick)	loaded	
+lt-700-no-a	3_contributors_7xx	700 with no $a	FAILED	must not be null [contributors[0].name]
+lt-710-no-a	3_contributors_7xx	710 with no $a	FAILED	must not be null [contributors[0].name]
+lt-711-no-a	3_contributors_7xx	711 with no $a	FAILED	must not be null [contributors[0].name]
+lt-720-no-a	3_contributors_7xx	720 with no $a (sweep)	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-e	3_contributors_7xx	700 empty $a plus $e	FAILED	must not be null [contributors[0].name]
+lt-700-ws-a-de	3_contributors_7xx	700 whitespace $a plus $d and $e	loaded	
+lt-700-empty-a-t	3_contributors_7xx	700 empty $a plus $t (title)	loaded	
+lt-700-punct-a-e	3_contributors_7xx	700 punctuation-only $a plus $e	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-e	3_contributors_7xx	710 empty $a plus $e	FAILED	must not be null [contributors[0].name]
+lt-710-ws-a-e	3_contributors_7xx	710 whitespace $a plus $e	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-b	3_contributors_7xx	700 empty $a plus only $b	loaded	
+lt-700-empty-a-plus-c	3_contributors_7xx	700 empty $a plus only $c	loaded	
+lt-700-empty-a-plus-d	3_contributors_7xx	700 empty $a plus only $d	loaded	
+lt-700-empty-a-plus-e	3_contributors_7xx	700 empty $a plus only $e	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-q	3_contributors_7xx	700 empty $a plus only $q	loaded	
+lt-700-empty-a-plus-n	3_contributors_7xx	700 empty $a plus only $n	loaded	
+lt-700-empty-a-plus-g	3_contributors_7xx	700 empty $a plus only $g	loaded	
+lt-700-empty-a-plus-f	3_contributors_7xx	700 empty $a plus only $f	loaded	
+lt-700-empty-a-plus-j	3_contributors_7xx	700 empty $a plus only $j	loaded	
+lt-700-empty-a-plus-k	3_contributors_7xx	700 empty $a plus only $k	loaded	
+lt-700-empty-a-plus-l	3_contributors_7xx	700 empty $a plus only $l	loaded	
+lt-700-empty-a-plus-m	3_contributors_7xx	700 empty $a plus only $m	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-o	3_contributors_7xx	700 empty $a plus only $o	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-p	3_contributors_7xx	700 empty $a plus only $p	loaded	
+lt-700-empty-a-plus-r	3_contributors_7xx	700 empty $a plus only $r	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-s	3_contributors_7xx	700 empty $a plus only $s	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-t	3_contributors_7xx	700 empty $a plus only $t	loaded	
+lt-700-empty-a-plus-u	3_contributors_7xx	700 empty $a plus only $u	loaded	
+lt-700-empty-a-plus-x	3_contributors_7xx	700 empty $a plus only $x	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-0	3_contributors_7xx	700 empty $a plus only $0	FAILED	must not be null [contributors[0].name]
+lt-700-empty-a-plus-4	3_contributors_7xx	700 empty $a plus only $4	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-b	3_contributors_7xx	710 empty $a plus only $b	loaded	
+lt-710-empty-a-plus-c	3_contributors_7xx	710 empty $a plus only $c	loaded	
+lt-710-empty-a-plus-d	3_contributors_7xx	710 empty $a plus only $d	loaded	
+lt-710-empty-a-plus-e	3_contributors_7xx	710 empty $a plus only $e	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-f	3_contributors_7xx	710 empty $a plus only $f	loaded	
+lt-710-empty-a-plus-g	3_contributors_7xx	710 empty $a plus only $g	loaded	
+lt-710-empty-a-plus-k	3_contributors_7xx	710 empty $a plus only $k	loaded	
+lt-710-empty-a-plus-l	3_contributors_7xx	710 empty $a plus only $l	loaded	
+lt-710-empty-a-plus-m	3_contributors_7xx	710 empty $a plus only $m	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-n	3_contributors_7xx	710 empty $a plus only $n	loaded	
+lt-710-empty-a-plus-o	3_contributors_7xx	710 empty $a plus only $o	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-p	3_contributors_7xx	710 empty $a plus only $p	loaded	
+lt-710-empty-a-plus-r	3_contributors_7xx	710 empty $a plus only $r	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-s	3_contributors_7xx	710 empty $a plus only $s	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-t	3_contributors_7xx	710 empty $a plus only $t	loaded	
+lt-710-empty-a-plus-u	3_contributors_7xx	710 empty $a plus only $u	loaded	
+lt-710-empty-a-plus-x	3_contributors_7xx	710 empty $a plus only $x	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-0	3_contributors_7xx	710 empty $a plus only $0	FAILED	must not be null [contributors[0].name]
+lt-710-empty-a-plus-4	3_contributors_7xx	710 empty $a plus only $4	FAILED	must not be null [contributors[0].name]
+lt-711-empty-a-plus-c	3_contributors_7xx	711 empty $a plus only $c	loaded	
+lt-711-empty-a-plus-d	3_contributors_7xx	711 empty $a plus only $d	loaded	
+lt-711-empty-a-plus-e	3_contributors_7xx	711 empty $a plus only $e	FAILED	must not be null [contributors[0].name]
+lt-711-empty-a-plus-f	3_contributors_7xx	711 empty $a plus only $f	loaded	
+lt-711-empty-a-plus-g	3_contributors_7xx	711 empty $a plus only $g	loaded	
+lt-711-empty-a-plus-j	3_contributors_7xx	711 empty $a plus only $j	FAILED	must not be null [contributors[0].name]
+lt-711-empty-a-plus-k	3_contributors_7xx	711 empty $a plus only $k	loaded	
+lt-711-empty-a-plus-l	3_contributors_7xx	711 empty $a plus only $l	loaded	
+lt-711-empty-a-plus-n	3_contributors_7xx	711 empty $a plus only $n	loaded	
+lt-711-empty-a-plus-p	3_contributors_7xx	711 empty $a plus only $p	loaded	
+lt-711-empty-a-plus-q	3_contributors_7xx	711 empty $a plus only $q	FAILED	must not be null [contributors[0].name]
+lt-711-empty-a-plus-s	3_contributors_7xx	711 empty $a plus only $s	FAILED	must not be null [contributors[0].name]
+lt-711-empty-a-plus-t	3_contributors_7xx	711 empty $a plus only $t	loaded	
+lt-711-empty-a-plus-u	3_contributors_7xx	711 empty $a plus only $u	loaded	
+lt-711-empty-a-plus-x	3_contributors_7xx	711 empty $a plus only $x	FAILED	must not be null [contributors[0].name]
+lt-711-empty-a-plus-0	3_contributors_7xx	711 empty $a plus only $0	FAILED	must not be null [contributors[0].name]
+lt-711-empty-a-plus-4	3_contributors_7xx	711 empty $a plus only $4	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-em	3_contributors_7xx	700 empty $a plus $e $m (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-eo	3_contributors_7xx	700 empty $a plus $e $o (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-er	3_contributors_7xx	700 empty $a plus $e $r (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-es	3_contributors_7xx	700 empty $a plus $e $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-ex	3_contributors_7xx	700 empty $a plus $e $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-e0	3_contributors_7xx	700 empty $a plus $e $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-e4	3_contributors_7xx	700 empty $a plus $e $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-mo	3_contributors_7xx	700 empty $a plus $m $o (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-mr	3_contributors_7xx	700 empty $a plus $m $r (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-ms	3_contributors_7xx	700 empty $a plus $m $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-mx	3_contributors_7xx	700 empty $a plus $m $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-m0	3_contributors_7xx	700 empty $a plus $m $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-m4	3_contributors_7xx	700 empty $a plus $m $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-or	3_contributors_7xx	700 empty $a plus $o $r (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-os	3_contributors_7xx	700 empty $a plus $o $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-ox	3_contributors_7xx	700 empty $a plus $o $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-o0	3_contributors_7xx	700 empty $a plus $o $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-o4	3_contributors_7xx	700 empty $a plus $o $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-rs	3_contributors_7xx	700 empty $a plus $r $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-rx	3_contributors_7xx	700 empty $a plus $r $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-r0	3_contributors_7xx	700 empty $a plus $r $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-r4	3_contributors_7xx	700 empty $a plus $r $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-sx	3_contributors_7xx	700 empty $a plus $s $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-s0	3_contributors_7xx	700 empty $a plus $s $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-s4	3_contributors_7xx	700 empty $a plus $s $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-x0	3_contributors_7xx	700 empty $a plus $x $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-x4	3_contributors_7xx	700 empty $a plus $x $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-04	3_contributors_7xx	700 empty $a plus $0 $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-combo-emorsx04	3_contributors_7xx	700 empty $a plus $e $m $o $r $s $x $0 $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-em	3_contributors_7xx	710 empty $a plus $e $m (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-eo	3_contributors_7xx	710 empty $a plus $e $o (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-er	3_contributors_7xx	710 empty $a plus $e $r (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-es	3_contributors_7xx	710 empty $a plus $e $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-ex	3_contributors_7xx	710 empty $a plus $e $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-e0	3_contributors_7xx	710 empty $a plus $e $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-e4	3_contributors_7xx	710 empty $a plus $e $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-mo	3_contributors_7xx	710 empty $a plus $m $o (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-mr	3_contributors_7xx	710 empty $a plus $m $r (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-ms	3_contributors_7xx	710 empty $a plus $m $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-mx	3_contributors_7xx	710 empty $a plus $m $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-m0	3_contributors_7xx	710 empty $a plus $m $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-m4	3_contributors_7xx	710 empty $a plus $m $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-or	3_contributors_7xx	710 empty $a plus $o $r (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-os	3_contributors_7xx	710 empty $a plus $o $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-ox	3_contributors_7xx	710 empty $a plus $o $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-o0	3_contributors_7xx	710 empty $a plus $o $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-o4	3_contributors_7xx	710 empty $a plus $o $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-rs	3_contributors_7xx	710 empty $a plus $r $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-rx	3_contributors_7xx	710 empty $a plus $r $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-r0	3_contributors_7xx	710 empty $a plus $r $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-r4	3_contributors_7xx	710 empty $a plus $r $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-sx	3_contributors_7xx	710 empty $a plus $s $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-s0	3_contributors_7xx	710 empty $a plus $s $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-s4	3_contributors_7xx	710 empty $a plus $s $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-x0	3_contributors_7xx	710 empty $a plus $x $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-x4	3_contributors_7xx	710 empty $a plus $x $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-04	3_contributors_7xx	710 empty $a plus $0 $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-combo-emorsx04	3_contributors_7xx	710 empty $a plus $e $m $o $r $s $x $0 $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-ej	3_contributors_7xx	711 empty $a plus $e $j (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-eq	3_contributors_7xx	711 empty $a plus $e $q (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-es	3_contributors_7xx	711 empty $a plus $e $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-ex	3_contributors_7xx	711 empty $a plus $e $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-e0	3_contributors_7xx	711 empty $a plus $e $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-e4	3_contributors_7xx	711 empty $a plus $e $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-jq	3_contributors_7xx	711 empty $a plus $j $q (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-js	3_contributors_7xx	711 empty $a plus $j $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-jx	3_contributors_7xx	711 empty $a plus $j $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-j0	3_contributors_7xx	711 empty $a plus $j $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-j4	3_contributors_7xx	711 empty $a plus $j $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-qs	3_contributors_7xx	711 empty $a plus $q $s (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-qx	3_contributors_7xx	711 empty $a plus $q $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-q0	3_contributors_7xx	711 empty $a plus $q $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-q4	3_contributors_7xx	711 empty $a plus $q $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-sx	3_contributors_7xx	711 empty $a plus $s $x (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-s0	3_contributors_7xx	711 empty $a plus $s $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-s4	3_contributors_7xx	711 empty $a plus $s $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-x0	3_contributors_7xx	711 empty $a plus $x $0 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-x4	3_contributors_7xx	711 empty $a plus $x $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-04	3_contributors_7xx	711 empty $a plus $0 $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-combo-ejqsx04	3_contributors_7xx	711 empty $a plus $e $j $q $s $x $0 $4 (each fails alone)	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-h	3_contributors_7xx	700 empty $a plus only $h	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-i	3_contributors_7xx	700 empty $a plus only $i	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-1	3_contributors_7xx	700 empty $a plus only $1	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-2	3_contributors_7xx	700 empty $a plus only $2	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-3	3_contributors_7xx	700 empty $a plus only $3	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-5	3_contributors_7xx	700 empty $a plus only $5	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-6	3_contributors_7xx	700 empty $a plus only $6	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-7	3_contributors_7xx	700 empty $a plus only $7	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-plus-8	3_contributors_7xx	700 empty $a plus only $8	FAILED	must not be null [contributors[0].name]
+lt2-700-empty-a-ALL-non-name	3_contributors_7xx	700 empty $a plus every non-name subfield: emorsx04hi1235678	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-h	3_contributors_7xx	710 empty $a plus only $h	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-i	3_contributors_7xx	710 empty $a plus only $i	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-1	3_contributors_7xx	710 empty $a plus only $1	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-2	3_contributors_7xx	710 empty $a plus only $2	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-3	3_contributors_7xx	710 empty $a plus only $3	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-5	3_contributors_7xx	710 empty $a plus only $5	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-6	3_contributors_7xx	710 empty $a plus only $6	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-7	3_contributors_7xx	710 empty $a plus only $7	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-plus-8	3_contributors_7xx	710 empty $a plus only $8	FAILED	must not be null [contributors[0].name]
+lt2-710-empty-a-ALL-non-name	3_contributors_7xx	710 empty $a plus every non-name subfield: emorsx04hi1235678	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-i	3_contributors_7xx	711 empty $a plus only $i	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-1	3_contributors_7xx	711 empty $a plus only $1	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-2	3_contributors_7xx	711 empty $a plus only $2	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-3	3_contributors_7xx	711 empty $a plus only $3	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-5	3_contributors_7xx	711 empty $a plus only $5	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-6	3_contributors_7xx	711 empty $a plus only $6	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-7	3_contributors_7xx	711 empty $a plus only $7	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-plus-8	3_contributors_7xx	711 empty $a plus only $8	FAILED	must not be null [contributors[0].name]
+lt2-711-empty-a-ALL-non-name	3_contributors_7xx	711 empty $a plus every non-name subfield: ejqsx04i1235678	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-b	3_contributors_7xx	700 $a absent plus only $b	loaded	
+lt3-700-a-absent-plus-c	3_contributors_7xx	700 $a absent plus only $c	loaded	
+lt3-700-a-absent-plus-d	3_contributors_7xx	700 $a absent plus only $d	loaded	
+lt3-700-a-absent-plus-e	3_contributors_7xx	700 $a absent plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-q	3_contributors_7xx	700 $a absent plus only $q	loaded	
+lt3-700-a-absent-plus-n	3_contributors_7xx	700 $a absent plus only $n	loaded	
+lt3-700-a-absent-plus-g	3_contributors_7xx	700 $a absent plus only $g	loaded	
+lt3-700-a-absent-plus-f	3_contributors_7xx	700 $a absent plus only $f	loaded	
+lt3-700-a-absent-plus-j	3_contributors_7xx	700 $a absent plus only $j	loaded	
+lt3-700-a-absent-plus-k	3_contributors_7xx	700 $a absent plus only $k	loaded	
+lt3-700-a-absent-plus-l	3_contributors_7xx	700 $a absent plus only $l	loaded	
+lt3-700-a-absent-plus-m	3_contributors_7xx	700 $a absent plus only $m	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-o	3_contributors_7xx	700 $a absent plus only $o	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-p	3_contributors_7xx	700 $a absent plus only $p	loaded	
+lt3-700-a-absent-plus-r	3_contributors_7xx	700 $a absent plus only $r	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-s	3_contributors_7xx	700 $a absent plus only $s	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-t	3_contributors_7xx	700 $a absent plus only $t	loaded	
+lt3-700-a-absent-plus-u	3_contributors_7xx	700 $a absent plus only $u	loaded	
+lt3-700-a-absent-plus-x	3_contributors_7xx	700 $a absent plus only $x	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-0	3_contributors_7xx	700 $a absent plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-4	3_contributors_7xx	700 $a absent plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-h	3_contributors_7xx	700 $a absent plus only $h	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-i	3_contributors_7xx	700 $a absent plus only $i	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-1	3_contributors_7xx	700 $a absent plus only $1	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-2	3_contributors_7xx	700 $a absent plus only $2	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-3	3_contributors_7xx	700 $a absent plus only $3	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-5	3_contributors_7xx	700 $a absent plus only $5	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-6	3_contributors_7xx	700 $a absent plus only $6	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-7	3_contributors_7xx	700 $a absent plus only $7	FAILED	must not be null [contributors[0].name]
+lt3-700-a-absent-plus-8	3_contributors_7xx	700 $a absent plus only $8	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-b	3_contributors_7xx	710 $a absent plus only $b	loaded	
+lt3-710-a-absent-plus-c	3_contributors_7xx	710 $a absent plus only $c	loaded	
+lt3-710-a-absent-plus-d	3_contributors_7xx	710 $a absent plus only $d	loaded	
+lt3-710-a-absent-plus-e	3_contributors_7xx	710 $a absent plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-f	3_contributors_7xx	710 $a absent plus only $f	loaded	
+lt3-710-a-absent-plus-g	3_contributors_7xx	710 $a absent plus only $g	loaded	
+lt3-710-a-absent-plus-k	3_contributors_7xx	710 $a absent plus only $k	loaded	
+lt3-710-a-absent-plus-l	3_contributors_7xx	710 $a absent plus only $l	loaded	
+lt3-710-a-absent-plus-m	3_contributors_7xx	710 $a absent plus only $m	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-n	3_contributors_7xx	710 $a absent plus only $n	loaded	
+lt3-710-a-absent-plus-o	3_contributors_7xx	710 $a absent plus only $o	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-p	3_contributors_7xx	710 $a absent plus only $p	loaded	
+lt3-710-a-absent-plus-r	3_contributors_7xx	710 $a absent plus only $r	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-s	3_contributors_7xx	710 $a absent plus only $s	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-t	3_contributors_7xx	710 $a absent plus only $t	loaded	
+lt3-710-a-absent-plus-u	3_contributors_7xx	710 $a absent plus only $u	loaded	
+lt3-710-a-absent-plus-x	3_contributors_7xx	710 $a absent plus only $x	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-0	3_contributors_7xx	710 $a absent plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-4	3_contributors_7xx	710 $a absent plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-h	3_contributors_7xx	710 $a absent plus only $h	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-i	3_contributors_7xx	710 $a absent plus only $i	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-1	3_contributors_7xx	710 $a absent plus only $1	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-2	3_contributors_7xx	710 $a absent plus only $2	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-3	3_contributors_7xx	710 $a absent plus only $3	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-5	3_contributors_7xx	710 $a absent plus only $5	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-6	3_contributors_7xx	710 $a absent plus only $6	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-7	3_contributors_7xx	710 $a absent plus only $7	FAILED	must not be null [contributors[0].name]
+lt3-710-a-absent-plus-8	3_contributors_7xx	710 $a absent plus only $8	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-c	3_contributors_7xx	711 $a absent plus only $c	loaded	
+lt3-711-a-absent-plus-d	3_contributors_7xx	711 $a absent plus only $d	loaded	
+lt3-711-a-absent-plus-e	3_contributors_7xx	711 $a absent plus only $e	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-f	3_contributors_7xx	711 $a absent plus only $f	loaded	
+lt3-711-a-absent-plus-g	3_contributors_7xx	711 $a absent plus only $g	loaded	
+lt3-711-a-absent-plus-j	3_contributors_7xx	711 $a absent plus only $j	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-k	3_contributors_7xx	711 $a absent plus only $k	loaded	
+lt3-711-a-absent-plus-l	3_contributors_7xx	711 $a absent plus only $l	loaded	
+lt3-711-a-absent-plus-n	3_contributors_7xx	711 $a absent plus only $n	loaded	
+lt3-711-a-absent-plus-p	3_contributors_7xx	711 $a absent plus only $p	loaded	
+lt3-711-a-absent-plus-q	3_contributors_7xx	711 $a absent plus only $q	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-s	3_contributors_7xx	711 $a absent plus only $s	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-t	3_contributors_7xx	711 $a absent plus only $t	loaded	
+lt3-711-a-absent-plus-u	3_contributors_7xx	711 $a absent plus only $u	loaded	
+lt3-711-a-absent-plus-x	3_contributors_7xx	711 $a absent plus only $x	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-0	3_contributors_7xx	711 $a absent plus only $0	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-4	3_contributors_7xx	711 $a absent plus only $4	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-i	3_contributors_7xx	711 $a absent plus only $i	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-1	3_contributors_7xx	711 $a absent plus only $1	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-2	3_contributors_7xx	711 $a absent plus only $2	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-3	3_contributors_7xx	711 $a absent plus only $3	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-5	3_contributors_7xx	711 $a absent plus only $5	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-6	3_contributors_7xx	711 $a absent plus only $6	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-7	3_contributors_7xx	711 $a absent plus only $7	FAILED	must not be null [contributors[0].name]
+lt3-711-a-absent-plus-8	3_contributors_7xx	711 $a absent plus only $8	FAILED	must not be null [contributors[0].name]
+lt4-700-a-paren	3_contributors_7xx	700 $a only 'paren', no other subfield	loaded	
+lt4-700-a-digit	3_contributors_7xx	700 $a only 'digit', no other subfield	loaded	
+lt4-700-a-x	3_contributors_7xx	700 $a only 'x', no other subfield	loaded	
+lt4-700-d-1	3_contributors_7xx	700 no $a, $d only '1'	loaded	
+lt4-710-a-paren	3_contributors_7xx	710 $a only 'paren', no other subfield	loaded	
+lt4-710-a-digit	3_contributors_7xx	710 $a only 'digit', no other subfield	loaded	
+lt4-710-a-x	3_contributors_7xx	710 $a only 'x', no other subfield	loaded	
+lt4-710-b-1	3_contributors_7xx	710 no $a, $b only '1'	loaded	
+lt4-711-a-paren	3_contributors_7xx	711 $a only 'paren', no other subfield	loaded	
+lt4-711-a-digit	3_contributors_7xx	711 $a only 'digit', no other subfield	loaded	
+lt4-711-a-x	3_contributors_7xx	711 $a only 'x', no other subfield	loaded	
+lt4-711-c-1	3_contributors_7xx	711 no $a, $c only '1'	loaded	
+lt4-720-a-paren	3_contributors_7xx	720 $a only 'paren', no other subfield	loaded	
+lt4-720-a-digit	3_contributors_7xx	720 $a only 'digit', no other subfield	loaded	
+lt4-720-a-x	3_contributors_7xx	720 $a only 'x', no other subfield	loaded	
+lt5-700-a-semicolon	3_contributors_7xx	700 $a only ';' (semicolon)	loaded	
+lt5-700-a-colon	3_contributors_7xx	700 $a only ':' (colon)	loaded	
+lt5-700-a-slash	3_contributors_7xx	700 $a only '/' (slash)	loaded	
+lt5-700-a-equals	3_contributors_7xx	700 $a only '=' (equals)	loaded	
+lt5-700-a-plus	3_contributors_7xx	700 $a only '+' (plus)	loaded	
+lt5-700-a-bang	3_contributors_7xx	700 $a only '!' (bang)	loaded	
+lt5-700-a-question	3_contributors_7xx	700 $a only '?' (question)	loaded	
+lt5-700-a-rparen	3_contributors_7xx	700 $a only ')' (rparen)	loaded	
+lt5-700-a-lparen	3_contributors_7xx	700 $a only '(' (lparen)	loaded	
+lt5-700-a-rbracket	3_contributors_7xx	700 $a only ']' (rbracket)	loaded	
+lt5-700-a-lbracket	3_contributors_7xx	700 $a only '[' (lbracket)	loaded	
+lt5-700-a-dquote	3_contributors_7xx	700 $a only '"' (dquote)	loaded	
+lt5-700-a-squote	3_contributors_7xx	700 $a only ''' (squote)	loaded	
+lt5-700-a-star	3_contributors_7xx	700 $a only '*' (star)	loaded	
+lt5-700-a-amp	3_contributors_7xx	700 $a only '&' (amp)	loaded	
+lt5-700-a-at	3_contributors_7xx	700 $a only '@' (at)	loaded	
+lt5-700-a-hash	3_contributors_7xx	700 $a only '#' (hash)	loaded	
+lt5-700-a-percent	3_contributors_7xx	700 $a only '%' (percent)	loaded	
+lt5-700-a-tilde	3_contributors_7xx	700 $a only '~' (tilde)	loaded	
+lt5-700-a-underscore	3_contributors_7xx	700 $a only '_' (underscore)	loaded	
+lt5-700-a-pipe	3_contributors_7xx	700 $a only '|' (pipe)	loaded	
+lt5-700-a-backslash	3_contributors_7xx	700 $a only '\' (backslash)	FAILED	must not be null [contributors[0].name]
+lt5-700-a-lt	3_contributors_7xx	700 $a only '<' (lt)	loaded	
+lt5-700-a-gt	3_contributors_7xx	700 $a only '>' (gt)	loaded	
+lt5-700-a-caret	3_contributors_7xx	700 $a only '^' (caret)	loaded	
+lt5-700-a-dollar	3_contributors_7xx	700 $a only '$' (dollar)	loaded	
+lt5-700-a-backtick	3_contributors_7xx	700 $a only '`' (backtick)	loaded	
+lt5-700-d-semicolon	3_contributors_7xx	700 no $a, $d only ';' (semicolon)	loaded	
+lt5-700-d-colon	3_contributors_7xx	700 no $a, $d only ':' (colon)	loaded	
+lt5-700-d-slash	3_contributors_7xx	700 no $a, $d only '/' (slash)	loaded	
+lt5-700-d-equals	3_contributors_7xx	700 no $a, $d only '=' (equals)	loaded	
+lt5-700-d-plus	3_contributors_7xx	700 no $a, $d only '+' (plus)	loaded	
+lt-600-no-a	4_titles_and_other_tags_no_a	600 with no $a	loaded	
+lt-650-no-a	4_titles_and_other_tags_no_a	650 with no $a	loaded	
+lt-611-no-a	4_titles_and_other_tags_no_a	611 with no $a	loaded	
+lt-651-no-a	4_titles_and_other_tags_no_a	651 with no $a	loaded	
+lt-730-no-a	4_titles_and_other_tags_no_a	730 with no $a	loaded	
+lt-610-no-a	4_titles_and_other_tags_no_a	610 with no $a (sweep)	loaded	
+lt-630-no-a	4_titles_and_other_tags_no_a	630 with no $a (sweep)	loaded	
+lt-647-no-a	4_titles_and_other_tags_no_a	647 with no $a (sweep)	loaded	
+lt-648-no-a	4_titles_and_other_tags_no_a	648 with no $a (sweep)	loaded	
+lt-653-no-a	4_titles_and_other_tags_no_a	653 with no $a (sweep)	loaded	
+lt-654-no-a	4_titles_and_other_tags_no_a	654 with no $a (sweep)	loaded	
+lt-655-no-a	4_titles_and_other_tags_no_a	655 with no $a (sweep)	loaded	
+lt-656-no-a	4_titles_and_other_tags_no_a	656 with no $a (sweep)	loaded	
+lt-657-no-a	4_titles_and_other_tags_no_a	657 with no $a (sweep)	loaded	
+lt-658-no-a	4_titles_and_other_tags_no_a	658 with no $a (sweep)	loaded	
+lt-662-no-a	4_titles_and_other_tags_no_a	662 with no $a (sweep)	loaded	
+lt-688-no-a	4_titles_and_other_tags_no_a	688 with no $a (sweep)	loaded	
+lt-690-no-a	4_titles_and_other_tags_no_a	690 with no $a (sweep)	loaded	
+lt-740-no-a	4_titles_and_other_tags_no_a	740 with no $a (sweep)	loaded	
+lt-751-no-a	4_titles_and_other_tags_no_a	751 with no $a (sweep)	loaded	
+lt-752-no-a	4_titles_and_other_tags_no_a	752 with no $a (sweep)	loaded	
+lt-753-no-a	4_titles_and_other_tags_no_a	753 with no $a (sweep)	loaded	
+lt-754-no-a	4_titles_and_other_tags_no_a	754 with no $a (sweep)	loaded	
+lt-758-no-a	4_titles_and_other_tags_no_a	758 with no $a (sweep)	loaded	
+lt-760-no-a	4_titles_and_other_tags_no_a	760 with no $a (sweep)	loaded	
+lt-762-no-a	4_titles_and_other_tags_no_a	762 with no $a (sweep)	loaded	
+lt-765-no-a	4_titles_and_other_tags_no_a	765 with no $a (sweep)	loaded	
+lt-767-no-a	4_titles_and_other_tags_no_a	767 with no $a (sweep)	loaded	
+lt-770-no-a	4_titles_and_other_tags_no_a	770 with no $a (sweep)	loaded	
+lt-772-no-a	4_titles_and_other_tags_no_a	772 with no $a (sweep)	loaded	
+lt-773-no-a	4_titles_and_other_tags_no_a	773 with no $a (sweep)	loaded	
+lt-774-no-a	4_titles_and_other_tags_no_a	774 with no $a (sweep)	loaded	
+lt-775-no-a	4_titles_and_other_tags_no_a	775 with no $a (sweep)	loaded	
+lt-776-no-a	4_titles_and_other_tags_no_a	776 with no $a (sweep)	loaded	
+lt-777-no-a	4_titles_and_other_tags_no_a	777 with no $a (sweep)	loaded	
+lt-780-no-a	4_titles_and_other_tags_no_a	780 with no $a (sweep)	loaded	
+lt-785-no-a	4_titles_and_other_tags_no_a	785 with no $a (sweep)	loaded	
+lt-786-no-a	4_titles_and_other_tags_no_a	786 with no $a (sweep)	loaded	
+lt-787-no-a	4_titles_and_other_tags_no_a	787 with no $a (sweep)	loaded	
+lt-788-no-a	4_titles_and_other_tags_no_a	788 with no $a (sweep)	loaded	
+lt-799-no-a	4_titles_and_other_tags_no_a	799 with no $a (sweep)	loaded	
+lt-800-no-a	4_titles_and_other_tags_no_a	800 with no $a (sweep)	loaded	
+lt-810-no-a	4_titles_and_other_tags_no_a	810 with no $a (sweep)	loaded	
+lt-811-no-a	4_titles_and_other_tags_no_a	811 with no $a (sweep)	loaded	
+lt-830-no-a	4_titles_and_other_tags_no_a	830 with no $a (sweep)	loaded	
+lt-841-no-a	4_titles_and_other_tags_no_a	841 with no $a (sweep)	loaded	
+lt-842-no-a	4_titles_and_other_tags_no_a	842 with no $a (sweep)	loaded	
+lt-843-no-a	4_titles_and_other_tags_no_a	843 with no $a (sweep)	loaded	
+lt-844-no-a	4_titles_and_other_tags_no_a	844 with no $a (sweep)	loaded	
+lt-845-no-a	4_titles_and_other_tags_no_a	845 with no $a (sweep)	loaded	
+lt-850-no-a	4_titles_and_other_tags_no_a	850 with no $a (sweep)	loaded	
+lt-852-no-a	4_titles_and_other_tags_no_a	852 with no $a (sweep)	loaded	
+lt-853-no-a	4_titles_and_other_tags_no_a	853 with no $a (sweep)	loaded	
+lt-854-no-a	4_titles_and_other_tags_no_a	854 with no $a (sweep)	loaded	
+lt-855-no-a	4_titles_and_other_tags_no_a	855 with no $a (sweep)	loaded	
+lt-857-no-a	4_titles_and_other_tags_no_a	857 with no $a (sweep)	loaded	
+lt-863-no-a	4_titles_and_other_tags_no_a	863 with no $a (sweep)	loaded	
+lt-864-no-a	4_titles_and_other_tags_no_a	864 with no $a (sweep)	loaded	
+lt-865-no-a	4_titles_and_other_tags_no_a	865 with no $a (sweep)	loaded	
+lt-866-no-a	4_titles_and_other_tags_no_a	866 with no $a (sweep)	loaded	
+lt-867-no-a	4_titles_and_other_tags_no_a	867 with no $a (sweep)	loaded	
+lt-868-no-a	4_titles_and_other_tags_no_a	868 with no $a (sweep)	loaded	
+lt-876-no-a	4_titles_and_other_tags_no_a	876 with no $a (sweep)	loaded	
+lt-877-no-a	4_titles_and_other_tags_no_a	877 with no $a (sweep)	loaded	
+lt-878-no-a	4_titles_and_other_tags_no_a	878 with no $a (sweep)	loaded	
+lt-881-no-a	4_titles_and_other_tags_no_a	881 with no $a (sweep)	loaded	
+lt-882-no-a	4_titles_and_other_tags_no_a	882 with no $a (sweep)	loaded	
+lt-883-no-a	4_titles_and_other_tags_no_a	883 with no $a (sweep)	loaded	
+lt-884-no-a	4_titles_and_other_tags_no_a	884 with no $a (sweep)	loaded	
+lt-885-no-a	4_titles_and_other_tags_no_a	885 with no $a (sweep)	loaded	
+lt-886-no-a	4_titles_and_other_tags_no_a	886 with no $a (sweep)	loaded	
+lt-887-no-a	4_titles_and_other_tags_no_a	887 with no $a (sweep)	loaded	
+lt-650-empty-a	4_titles_and_other_tags_no_a	650 with an empty $a plus $x	loaded	
+lt-041-bad-lang	4_titles_and_other_tags_no_a	041 $a with an invalid language code	loaded	
+lt-008-bad-lang	4_titles_and_other_tags_no_a	008 language code 'abc' (not a MARC code)	loaded	
+lt-600-empty-a-d	4_titles_and_other_tags_no_a	600 empty $a plus $d	loaded	
+lt-600-ws-a-d	4_titles_and_other_tags_no_a	600 whitespace $a plus $d	loaded	
+lt-650-ws-a-x	4_titles_and_other_tags_no_a	650 whitespace $a plus $x	loaded	
+lt-650-punct-a-x	4_titles_and_other_tags_no_a	650 punctuation-only $a plus $x	loaded	
+lt2-240-empty-a-plus-d	4_titles_and_other_tags_no_a	240 empty $a plus only $d	loaded	
+lt2-240-empty-a-plus-f	4_titles_and_other_tags_no_a	240 empty $a plus only $f	loaded	
+lt2-240-empty-a-plus-g	4_titles_and_other_tags_no_a	240 empty $a plus only $g	loaded	
+lt2-240-empty-a-plus-h	4_titles_and_other_tags_no_a	240 empty $a plus only $h	loaded	
+lt2-240-empty-a-plus-k	4_titles_and_other_tags_no_a	240 empty $a plus only $k	loaded	
+lt2-240-empty-a-plus-l	4_titles_and_other_tags_no_a	240 empty $a plus only $l	loaded	
+lt2-240-empty-a-plus-m	4_titles_and_other_tags_no_a	240 empty $a plus only $m	loaded	
+lt2-240-empty-a-plus-n	4_titles_and_other_tags_no_a	240 empty $a plus only $n	loaded	
+lt2-240-empty-a-plus-o	4_titles_and_other_tags_no_a	240 empty $a plus only $o	loaded	
+lt2-240-empty-a-plus-p	4_titles_and_other_tags_no_a	240 empty $a plus only $p	loaded	
+lt2-240-empty-a-plus-r	4_titles_and_other_tags_no_a	240 empty $a plus only $r	loaded	
+lt2-240-empty-a-plus-s	4_titles_and_other_tags_no_a	240 empty $a plus only $s	loaded	
+lt2-240-empty-a-plus-0	4_titles_and_other_tags_no_a	240 empty $a plus only $0	loaded	
+lt2-242-empty-a-plus-b	4_titles_and_other_tags_no_a	242 empty $a plus only $b	loaded	
+lt2-242-empty-a-plus-c	4_titles_and_other_tags_no_a	242 empty $a plus only $c	loaded	
+lt2-242-empty-a-plus-h	4_titles_and_other_tags_no_a	242 empty $a plus only $h	loaded	
+lt2-242-empty-a-plus-n	4_titles_and_other_tags_no_a	242 empty $a plus only $n	loaded	
+lt2-242-empty-a-plus-p	4_titles_and_other_tags_no_a	242 empty $a plus only $p	loaded	
+lt2-242-empty-a-plus-y	4_titles_and_other_tags_no_a	242 empty $a plus only $y	loaded	
+lt2-245-empty-a-plus-b	4_titles_and_other_tags_no_a	245 empty $a plus only $b	loaded	
+lt2-245-empty-a-plus-c	4_titles_and_other_tags_no_a	245 empty $a plus only $c	loaded	
+lt2-245-empty-a-plus-f	4_titles_and_other_tags_no_a	245 empty $a plus only $f	loaded	
+lt2-245-empty-a-plus-g	4_titles_and_other_tags_no_a	245 empty $a plus only $g	loaded	
+lt2-245-empty-a-plus-h	4_titles_and_other_tags_no_a	245 empty $a plus only $h	loaded	
+lt2-245-empty-a-plus-k	4_titles_and_other_tags_no_a	245 empty $a plus only $k	loaded	
+lt2-245-empty-a-plus-n	4_titles_and_other_tags_no_a	245 empty $a plus only $n	loaded	
+lt2-245-empty-a-plus-p	4_titles_and_other_tags_no_a	245 empty $a plus only $p	loaded	
+lt2-245-empty-a-plus-s	4_titles_and_other_tags_no_a	245 empty $a plus only $s	loaded	
+lt2-246-empty-a-plus-b	4_titles_and_other_tags_no_a	246 empty $a plus only $b	loaded	
+lt2-246-empty-a-plus-f	4_titles_and_other_tags_no_a	246 empty $a plus only $f	loaded	
+lt2-246-empty-a-plus-g	4_titles_and_other_tags_no_a	246 empty $a plus only $g	loaded	
+lt2-246-empty-a-plus-h	4_titles_and_other_tags_no_a	246 empty $a plus only $h	loaded	
+lt2-246-empty-a-plus-i	4_titles_and_other_tags_no_a	246 empty $a plus only $i	loaded	
+lt2-246-empty-a-plus-n	4_titles_and_other_tags_no_a	246 empty $a plus only $n	loaded	
+lt2-246-empty-a-plus-p	4_titles_and_other_tags_no_a	246 empty $a plus only $p	loaded	
+lt2-210-empty-a-plus-b	4_titles_and_other_tags_no_a	210 empty $a plus only $b	loaded	
+lt2-222-empty-a-plus-b	4_titles_and_other_tags_no_a	222 empty $a plus only $b	loaded	
+lt2-247-empty-a-plus-b	4_titles_and_other_tags_no_a	247 empty $a plus only $b	loaded	
+lt2-247-empty-a-plus-f	4_titles_and_other_tags_no_a	247 empty $a plus only $f	loaded	
+lt2-247-empty-a-plus-g	4_titles_and_other_tags_no_a	247 empty $a plus only $g	loaded	
+lt2-247-empty-a-plus-h	4_titles_and_other_tags_no_a	247 empty $a plus only $h	loaded	
+lt2-247-empty-a-plus-n	4_titles_and_other_tags_no_a	247 empty $a plus only $n	loaded	
+lt2-247-empty-a-plus-p	4_titles_and_other_tags_no_a	247 empty $a plus only $p	loaded	
+lt2-247-empty-a-plus-x	4_titles_and_other_tags_no_a	247 empty $a plus only $x	loaded	
+lt2-012-no-a	4_titles_and_other_tags_no_a	012 with no $a (only $8)	loaded	
+lt2-013-no-a	4_titles_and_other_tags_no_a	013 with no $a (only $8)	loaded	
+lt2-015-no-a	4_titles_and_other_tags_no_a	015 with no $a (only $8)	loaded	
+lt2-016-no-a	4_titles_and_other_tags_no_a	016 with no $a (only $8)	loaded	
+lt2-017-no-a	4_titles_and_other_tags_no_a	017 with no $a (only $8)	loaded	
+lt2-018-no-a	4_titles_and_other_tags_no_a	018 with no $a (only $8)	loaded	
+lt2-023-no-a	4_titles_and_other_tags_no_a	023 with no $a (only $8)	loaded	
+lt2-025-no-a	4_titles_and_other_tags_no_a	025 with no $a (only $8)	loaded	
+lt2-026-no-a	4_titles_and_other_tags_no_a	026 with no $a (only $8)	loaded	
+lt2-027-no-a	4_titles_and_other_tags_no_a	027 with no $a (only $8)	loaded	
+lt2-029-no-a	4_titles_and_other_tags_no_a	029 with no $a (only $8)	loaded	
+lt2-030-no-a	4_titles_and_other_tags_no_a	030 with no $a (only $8)	loaded	
+lt2-031-no-a	4_titles_and_other_tags_no_a	031 with no $a (only $8)	loaded	
+lt2-032-no-a	4_titles_and_other_tags_no_a	032 with no $a (only $8)	loaded	
+lt2-033-no-a	4_titles_and_other_tags_no_a	033 with no $a (only $8)	loaded	
+lt2-034-no-a	4_titles_and_other_tags_no_a	034 with no $a (only $8)	loaded	
+lt2-036-no-a	4_titles_and_other_tags_no_a	036 with no $a (only $8)	loaded	
+lt2-037-no-a	4_titles_and_other_tags_no_a	037 with no $a (only $8)	loaded	
+lt2-038-no-a	4_titles_and_other_tags_no_a	038 with no $a (only $8)	loaded	
+lt2-040-no-a	4_titles_and_other_tags_no_a	040 with no $a (only $8)	loaded	
+lt2-041-no-a	4_titles_and_other_tags_no_a	041 with no $a (only $8)	loaded	
+lt2-042-no-a	4_titles_and_other_tags_no_a	042 with no $a (only $8)	loaded	
+lt2-043-no-a	4_titles_and_other_tags_no_a	043 with no $a (only $8)	loaded	
+lt2-044-no-a	4_titles_and_other_tags_no_a	044 with no $a (only $8)	loaded	
+lt2-045-no-a	4_titles_and_other_tags_no_a	045 with no $a (only $8)	loaded	
+lt2-046-no-a	4_titles_and_other_tags_no_a	046 with no $a (only $8)	loaded	
+lt2-047-no-a	4_titles_and_other_tags_no_a	047 with no $a (only $8)	loaded	
+lt2-048-no-a	4_titles_and_other_tags_no_a	048 with no $a (only $8)	loaded	
+lt2-049-no-a	4_titles_and_other_tags_no_a	049 with no $a (only $8)	loaded	
+lt2-050-no-a	4_titles_and_other_tags_no_a	050 with no $a (only $8)	loaded	
+lt2-051-no-a	4_titles_and_other_tags_no_a	051 with no $a (only $8)	loaded	
+lt2-052-no-a	4_titles_and_other_tags_no_a	052 with no $a (only $8)	loaded	
+lt2-055-no-a	4_titles_and_other_tags_no_a	055 with no $a (only $8)	loaded	
+lt2-060-no-a	4_titles_and_other_tags_no_a	060 with no $a (only $8)	loaded	
+lt2-061-no-a	4_titles_and_other_tags_no_a	061 with no $a (only $8)	loaded	
+lt2-066-no-a	4_titles_and_other_tags_no_a	066 with no $a (only $8)	loaded	
+lt2-069-no-a	4_titles_and_other_tags_no_a	069 with no $a (only $8)	loaded	
+lt2-070-no-a	4_titles_and_other_tags_no_a	070 with no $a (only $8)	loaded	
+lt2-071-no-a	4_titles_and_other_tags_no_a	071 with no $a (only $8)	loaded	
+lt2-072-no-a	4_titles_and_other_tags_no_a	072 with no $a (only $8)	loaded	
+lt2-080-no-a	4_titles_and_other_tags_no_a	080 with no $a (only $8)	loaded	
+lt2-082-no-a	4_titles_and_other_tags_no_a	082 with no $a (only $8)	loaded	
+lt2-083-no-a	4_titles_and_other_tags_no_a	083 with no $a (only $8)	loaded	
+lt2-084-no-a	4_titles_and_other_tags_no_a	084 with no $a (only $8)	loaded	
+lt2-085-no-a	4_titles_and_other_tags_no_a	085 with no $a (only $8)	loaded	
+lt2-086-no-a	4_titles_and_other_tags_no_a	086 with no $a (only $8)	loaded	
+lt2-088-no-a	4_titles_and_other_tags_no_a	088 with no $a (only $8)	loaded	
+lt2-090-no-a	4_titles_and_other_tags_no_a	090 with no $a (only $8)	loaded	
+lt2-092-no-a	4_titles_and_other_tags_no_a	092 with no $a (only $8)	loaded	
+lt2-096-no-a	4_titles_and_other_tags_no_a	096 with no $a (only $8)	loaded	
+lt2-099-no-a	4_titles_and_other_tags_no_a	099 with no $a (only $8)	loaded	
+lt2-243-no-a	4_titles_and_other_tags_no_a	243 with no $a (only $8)	loaded	
+lt2-250-no-a	4_titles_and_other_tags_no_a	250 with no $a (only $8)	loaded	
+lt2-251-no-a	4_titles_and_other_tags_no_a	251 with no $a (only $8)	loaded	
+lt2-254-no-a	4_titles_and_other_tags_no_a	254 with no $a (only $8)	loaded	
+lt2-255-no-a	4_titles_and_other_tags_no_a	255 with no $a (only $8)	loaded	
+lt2-256-no-a	4_titles_and_other_tags_no_a	256 with no $a (only $8)	loaded	
+lt2-257-no-a	4_titles_and_other_tags_no_a	257 with no $a (only $8)	loaded	
+lt2-258-no-a	4_titles_and_other_tags_no_a	258 with no $a (only $8)	loaded	
+lt2-260-no-a	4_titles_and_other_tags_no_a	260 with no $a (only $8)	loaded	
+lt2-261-no-a	4_titles_and_other_tags_no_a	261 with no $a (only $8)	loaded	
+lt2-262-no-a	4_titles_and_other_tags_no_a	262 with no $a (only $8)	loaded	
+lt2-263-no-a	4_titles_and_other_tags_no_a	263 with no $a (only $8)	loaded	
+lt2-264-no-a	4_titles_and_other_tags_no_a	264 with no $a (only $8)	loaded	
+lt2-265-no-a	4_titles_and_other_tags_no_a	265 with no $a (only $8)	loaded	
+lt2-270-no-a	4_titles_and_other_tags_no_a	270 with no $a (only $8)	loaded	
+lt2-300-no-a	4_titles_and_other_tags_no_a	300 with no $a (only $8)	loaded	
+lt2-306-no-a	4_titles_and_other_tags_no_a	306 with no $a (only $8)	loaded	
+lt2-307-no-a	4_titles_and_other_tags_no_a	307 with no $a (only $8)	loaded	
+lt2-310-no-a	4_titles_and_other_tags_no_a	310 with no $a (only $8)	loaded	
+lt2-321-no-a	4_titles_and_other_tags_no_a	321 with no $a (only $8)	loaded	
+lt2-334-no-a	4_titles_and_other_tags_no_a	334 with no $a (only $8)	loaded	
+lt2-335-no-a	4_titles_and_other_tags_no_a	335 with no $a (only $8)	loaded	
+lt2-336-no-a	4_titles_and_other_tags_no_a	336 with no $a (only $8)	loaded	
+lt2-337-no-a	4_titles_and_other_tags_no_a	337 with no $a (only $8)	loaded	
+lt2-338-no-a	4_titles_and_other_tags_no_a	338 with no $a (only $8)	loaded	
+lt2-340-no-a	4_titles_and_other_tags_no_a	340 with no $a (only $8)	loaded	
+lt2-341-no-a	4_titles_and_other_tags_no_a	341 with no $a (only $8)	loaded	
+lt2-342-no-a	4_titles_and_other_tags_no_a	342 with no $a (only $8)	loaded	
+lt2-343-no-a	4_titles_and_other_tags_no_a	343 with no $a (only $8)	loaded	
+lt2-344-no-a	4_titles_and_other_tags_no_a	344 with no $a (only $8)	loaded	
+lt2-345-no-a	4_titles_and_other_tags_no_a	345 with no $a (only $8)	loaded	
+lt2-346-no-a	4_titles_and_other_tags_no_a	346 with no $a (only $8)	loaded	
+lt2-347-no-a	4_titles_and_other_tags_no_a	347 with no $a (only $8)	loaded	
+lt2-348-no-a	4_titles_and_other_tags_no_a	348 with no $a (only $8)	loaded	
+lt2-351-no-a	4_titles_and_other_tags_no_a	351 with no $a (only $8)	loaded	
+lt2-352-no-a	4_titles_and_other_tags_no_a	352 with no $a (only $8)	loaded	
+lt2-353-no-a	4_titles_and_other_tags_no_a	353 with no $a (only $8)	loaded	
+lt2-355-no-a	4_titles_and_other_tags_no_a	355 with no $a (only $8)	loaded	
+lt2-357-no-a	4_titles_and_other_tags_no_a	357 with no $a (only $8)	loaded	
+lt2-358-no-a	4_titles_and_other_tags_no_a	358 with no $a (only $8)	loaded	
+lt2-361-no-a	4_titles_and_other_tags_no_a	361 with no $a (only $8)	loaded	
+lt2-362-no-a	4_titles_and_other_tags_no_a	362 with no $a (only $8)	loaded	
+lt2-363-no-a	4_titles_and_other_tags_no_a	363 with no $a (only $8)	loaded	
+lt2-365-no-a	4_titles_and_other_tags_no_a	365 with no $a (only $8)	loaded	
+lt2-366-no-a	4_titles_and_other_tags_no_a	366 with no $a (only $8)	loaded	
+lt2-370-no-a	4_titles_and_other_tags_no_a	370 with no $a (only $8)	loaded	
+lt2-371-no-a	4_titles_and_other_tags_no_a	371 with no $a (only $8)	loaded	
+lt2-372-no-a	4_titles_and_other_tags_no_a	372 with no $a (only $8)	loaded	
+lt2-373-no-a	4_titles_and_other_tags_no_a	373 with no $a (only $8)	loaded	
+lt2-374-no-a	4_titles_and_other_tags_no_a	374 with no $a (only $8)	loaded	
+lt2-375-no-a	4_titles_and_other_tags_no_a	375 with no $a (only $8)	loaded	
+lt2-376-no-a	4_titles_and_other_tags_no_a	376 with no $a (only $8)	loaded	
+lt2-377-no-a	4_titles_and_other_tags_no_a	377 with no $a (only $8)	loaded	
+lt2-378-no-a	4_titles_and_other_tags_no_a	378 with no $a (only $8)	loaded	
+lt2-380-no-a	4_titles_and_other_tags_no_a	380 with no $a (only $8)	loaded	
+lt2-381-no-a	4_titles_and_other_tags_no_a	381 with no $a (only $8)	loaded	
+lt2-382-no-a	4_titles_and_other_tags_no_a	382 with no $a (only $8)	loaded	
+lt2-383-no-a	4_titles_and_other_tags_no_a	383 with no $a (only $8)	loaded	
+lt2-384-no-a	4_titles_and_other_tags_no_a	384 with no $a (only $8)	loaded	
+lt2-385-no-a	4_titles_and_other_tags_no_a	385 with no $a (only $8)	loaded	
+lt2-386-no-a	4_titles_and_other_tags_no_a	386 with no $a (only $8)	loaded	
+lt2-387-no-a	4_titles_and_other_tags_no_a	387 with no $a (only $8)	loaded	
+lt2-388-no-a	4_titles_and_other_tags_no_a	388 with no $a (only $8)	loaded	
+lt2-400-no-a	4_titles_and_other_tags_no_a	400 with no $a (only $8)	loaded	
+lt2-410-no-a	4_titles_and_other_tags_no_a	410 with no $a (only $8)	loaded	
+lt2-411-no-a	4_titles_and_other_tags_no_a	411 with no $a (only $8)	loaded	
+lt2-440-no-a	4_titles_and_other_tags_no_a	440 with no $a (only $8)	loaded	
+lt2-490-no-a	4_titles_and_other_tags_no_a	490 with no $a (only $8)	loaded	
+lt2-500-no-a	4_titles_and_other_tags_no_a	500 with no $a (only $8)	loaded	
+lt2-501-no-a	4_titles_and_other_tags_no_a	501 with no $a (only $8)	loaded	
+lt2-502-no-a	4_titles_and_other_tags_no_a	502 with no $a (only $8)	loaded	
+lt2-504-no-a	4_titles_and_other_tags_no_a	504 with no $a (only $8)	loaded	
+lt2-505-no-a	4_titles_and_other_tags_no_a	505 with no $a (only $8)	loaded	
+lt2-506-no-a	4_titles_and_other_tags_no_a	506 with no $a (only $8)	loaded	
+lt2-507-no-a	4_titles_and_other_tags_no_a	507 with no $a (only $8)	loaded	
+lt2-508-no-a	4_titles_and_other_tags_no_a	508 with no $a (only $8)	loaded	
+lt2-510-no-a	4_titles_and_other_tags_no_a	510 with no $a (only $8)	loaded	
+lt2-511-no-a	4_titles_and_other_tags_no_a	511 with no $a (only $8)	loaded	
+lt2-513-no-a	4_titles_and_other_tags_no_a	513 with no $a (only $8)	loaded	
+lt2-514-no-a	4_titles_and_other_tags_no_a	514 with no $a (only $8)	loaded	
+lt2-515-no-a	4_titles_and_other_tags_no_a	515 with no $a (only $8)	loaded	
+lt2-516-no-a	4_titles_and_other_tags_no_a	516 with no $a (only $8)	loaded	
+lt2-518-no-a	4_titles_and_other_tags_no_a	518 with no $a (only $8)	loaded	
+lt2-520-no-a	4_titles_and_other_tags_no_a	520 with no $a (only $8)	loaded	
+lt2-521-no-a	4_titles_and_other_tags_no_a	521 with no $a (only $8)	loaded	
+lt2-522-no-a	4_titles_and_other_tags_no_a	522 with no $a (only $8)	loaded	
+lt2-524-no-a	4_titles_and_other_tags_no_a	524 with no $a (only $8)	loaded	
+lt2-525-no-a	4_titles_and_other_tags_no_a	525 with no $a (only $8)	loaded	
+lt2-526-no-a	4_titles_and_other_tags_no_a	526 with no $a (only $8)	loaded	
+lt2-530-no-a	4_titles_and_other_tags_no_a	530 with no $a (only $8)	loaded	
+lt2-532-no-a	4_titles_and_other_tags_no_a	532 with no $a (only $8)	loaded	
+lt2-533-no-a	4_titles_and_other_tags_no_a	533 with no $a (only $8)	loaded	
+lt2-534-no-a	4_titles_and_other_tags_no_a	534 with no $a (only $8)	loaded	
+lt2-535-no-a	4_titles_and_other_tags_no_a	535 with no $a (only $8)	loaded	
+lt2-536-no-a	4_titles_and_other_tags_no_a	536 with no $a (only $8)	loaded	
+lt2-538-no-a	4_titles_and_other_tags_no_a	538 with no $a (only $8)	loaded	
+lt2-540-no-a	4_titles_and_other_tags_no_a	540 with no $a (only $8)	loaded	
+lt2-541-no-a	4_titles_and_other_tags_no_a	541 with no $a (only $8)	loaded	
+lt2-542-no-a	4_titles_and_other_tags_no_a	542 with no $a (only $8)	loaded	
+lt2-544-no-a	4_titles_and_other_tags_no_a	544 with no $a (only $8)	loaded	
+lt2-545-no-a	4_titles_and_other_tags_no_a	545 with no $a (only $8)	loaded	
+lt2-546-no-a	4_titles_and_other_tags_no_a	546 with no $a (only $8)	loaded	
+lt2-547-no-a	4_titles_and_other_tags_no_a	547 with no $a (only $8)	loaded	
+lt2-550-no-a	4_titles_and_other_tags_no_a	550 with no $a (only $8)	loaded	
+lt2-552-no-a	4_titles_and_other_tags_no_a	552 with no $a (only $8)	loaded	
+lt2-555-no-a	4_titles_and_other_tags_no_a	555 with no $a (only $8)	loaded	
+lt2-556-no-a	4_titles_and_other_tags_no_a	556 with no $a (only $8)	loaded	
+lt2-561-no-a	4_titles_and_other_tags_no_a	561 with no $a (only $8)	loaded	
+lt2-562-no-a	4_titles_and_other_tags_no_a	562 with no $a (only $8)	loaded	
+lt2-563-no-a	4_titles_and_other_tags_no_a	563 with no $a (only $8)	loaded	
+lt2-565-no-a	4_titles_and_other_tags_no_a	565 with no $a (only $8)	loaded	
+lt2-567-no-a	4_titles_and_other_tags_no_a	567 with no $a (only $8)	loaded	
+lt2-580-no-a	4_titles_and_other_tags_no_a	580 with no $a (only $8)	loaded	
+lt2-581-no-a	4_titles_and_other_tags_no_a	581 with no $a (only $8)	loaded	
+lt2-583-no-a	4_titles_and_other_tags_no_a	583 with no $a (only $8)	loaded	
+lt2-584-no-a	4_titles_and_other_tags_no_a	584 with no $a (only $8)	loaded	
+lt2-585-no-a	4_titles_and_other_tags_no_a	585 with no $a (only $8)	loaded	
+lt2-586-no-a	4_titles_and_other_tags_no_a	586 with no $a (only $8)	loaded	
+lt2-588-no-a	4_titles_and_other_tags_no_a	588 with no $a (only $8)	loaded	
+lt2-590-no-a	4_titles_and_other_tags_no_a	590 with no $a (only $8)	loaded	
+lt2-599-no-a	4_titles_and_other_tags_no_a	599 with no $a (only $8)	loaded	
+lt3-240-a-absent-plus-d	4_titles_and_other_tags_no_a	240 $a absent plus only $d	loaded	
+lt3-240-a-absent-plus-f	4_titles_and_other_tags_no_a	240 $a absent plus only $f	loaded	
+lt3-240-a-absent-plus-g	4_titles_and_other_tags_no_a	240 $a absent plus only $g	loaded	
+lt3-240-a-absent-plus-h	4_titles_and_other_tags_no_a	240 $a absent plus only $h	loaded	
+lt3-240-a-absent-plus-k	4_titles_and_other_tags_no_a	240 $a absent plus only $k	loaded	
+lt3-240-a-absent-plus-l	4_titles_and_other_tags_no_a	240 $a absent plus only $l	loaded	
+lt3-240-a-absent-plus-m	4_titles_and_other_tags_no_a	240 $a absent plus only $m	loaded	
+lt3-240-a-absent-plus-n	4_titles_and_other_tags_no_a	240 $a absent plus only $n	loaded	
+lt3-240-a-absent-plus-o	4_titles_and_other_tags_no_a	240 $a absent plus only $o	loaded	
+lt3-240-a-absent-plus-p	4_titles_and_other_tags_no_a	240 $a absent plus only $p	loaded	
+lt3-240-a-absent-plus-r	4_titles_and_other_tags_no_a	240 $a absent plus only $r	loaded	
+lt3-240-a-absent-plus-s	4_titles_and_other_tags_no_a	240 $a absent plus only $s	loaded	
+lt3-240-a-absent-plus-0	4_titles_and_other_tags_no_a	240 $a absent plus only $0	loaded	
+lt3-240-a-ws-plus-d	4_titles_and_other_tags_no_a	240 $a ws plus only $d	loaded	
+lt3-240-a-ws-plus-f	4_titles_and_other_tags_no_a	240 $a ws plus only $f	loaded	
+lt3-240-a-ws-plus-g	4_titles_and_other_tags_no_a	240 $a ws plus only $g	loaded	
+lt3-240-a-ws-plus-h	4_titles_and_other_tags_no_a	240 $a ws plus only $h	loaded	
+lt3-240-a-ws-plus-k	4_titles_and_other_tags_no_a	240 $a ws plus only $k	loaded	
+lt3-240-a-ws-plus-l	4_titles_and_other_tags_no_a	240 $a ws plus only $l	loaded	
+lt3-240-a-ws-plus-m	4_titles_and_other_tags_no_a	240 $a ws plus only $m	loaded	
+lt3-240-a-ws-plus-n	4_titles_and_other_tags_no_a	240 $a ws plus only $n	loaded	
+lt3-240-a-ws-plus-o	4_titles_and_other_tags_no_a	240 $a ws plus only $o	loaded	
+lt3-240-a-ws-plus-p	4_titles_and_other_tags_no_a	240 $a ws plus only $p	loaded	
+lt3-240-a-ws-plus-r	4_titles_and_other_tags_no_a	240 $a ws plus only $r	loaded	
+lt3-240-a-ws-plus-s	4_titles_and_other_tags_no_a	240 $a ws plus only $s	loaded	
+lt3-240-a-ws-plus-0	4_titles_and_other_tags_no_a	240 $a ws plus only $0	loaded	
+lt3-240-a-punct-plus-d	4_titles_and_other_tags_no_a	240 $a punct plus only $d	loaded	
+lt3-240-a-punct-plus-f	4_titles_and_other_tags_no_a	240 $a punct plus only $f	loaded	
+lt3-240-a-punct-plus-g	4_titles_and_other_tags_no_a	240 $a punct plus only $g	loaded	
+lt3-240-a-punct-plus-h	4_titles_and_other_tags_no_a	240 $a punct plus only $h	loaded	
+lt3-240-a-punct-plus-k	4_titles_and_other_tags_no_a	240 $a punct plus only $k	loaded	
+lt3-240-a-punct-plus-l	4_titles_and_other_tags_no_a	240 $a punct plus only $l	loaded	
+lt3-240-a-punct-plus-m	4_titles_and_other_tags_no_a	240 $a punct plus only $m	loaded	
+lt3-240-a-punct-plus-n	4_titles_and_other_tags_no_a	240 $a punct plus only $n	loaded	
+lt3-240-a-punct-plus-o	4_titles_and_other_tags_no_a	240 $a punct plus only $o	loaded	
+lt3-240-a-punct-plus-p	4_titles_and_other_tags_no_a	240 $a punct plus only $p	loaded	
+lt3-240-a-punct-plus-r	4_titles_and_other_tags_no_a	240 $a punct plus only $r	loaded	
+lt3-240-a-punct-plus-s	4_titles_and_other_tags_no_a	240 $a punct plus only $s	loaded	
+lt3-240-a-punct-plus-0	4_titles_and_other_tags_no_a	240 $a punct plus only $0	loaded	
+lt3-242-a-absent-plus-b	4_titles_and_other_tags_no_a	242 $a absent plus only $b	loaded	
+lt3-242-a-absent-plus-c	4_titles_and_other_tags_no_a	242 $a absent plus only $c	loaded	
+lt3-242-a-absent-plus-h	4_titles_and_other_tags_no_a	242 $a absent plus only $h	loaded	
+lt3-242-a-absent-plus-n	4_titles_and_other_tags_no_a	242 $a absent plus only $n	loaded	
+lt3-242-a-absent-plus-p	4_titles_and_other_tags_no_a	242 $a absent plus only $p	loaded	
+lt3-242-a-absent-plus-y	4_titles_and_other_tags_no_a	242 $a absent plus only $y	loaded	
+lt3-242-a-ws-plus-b	4_titles_and_other_tags_no_a	242 $a ws plus only $b	loaded	
+lt3-242-a-ws-plus-c	4_titles_and_other_tags_no_a	242 $a ws plus only $c	loaded	
+lt3-242-a-ws-plus-h	4_titles_and_other_tags_no_a	242 $a ws plus only $h	loaded	
+lt3-242-a-ws-plus-n	4_titles_and_other_tags_no_a	242 $a ws plus only $n	loaded	
+lt3-242-a-ws-plus-p	4_titles_and_other_tags_no_a	242 $a ws plus only $p	loaded	
+lt3-242-a-ws-plus-y	4_titles_and_other_tags_no_a	242 $a ws plus only $y	loaded	
+lt3-242-a-punct-plus-b	4_titles_and_other_tags_no_a	242 $a punct plus only $b	loaded	
+lt3-242-a-punct-plus-c	4_titles_and_other_tags_no_a	242 $a punct plus only $c	loaded	
+lt3-242-a-punct-plus-h	4_titles_and_other_tags_no_a	242 $a punct plus only $h	loaded	
+lt3-242-a-punct-plus-n	4_titles_and_other_tags_no_a	242 $a punct plus only $n	loaded	
+lt3-242-a-punct-plus-p	4_titles_and_other_tags_no_a	242 $a punct plus only $p	loaded	
+lt3-242-a-punct-plus-y	4_titles_and_other_tags_no_a	242 $a punct plus only $y	loaded	
+lt3-245-a-absent-plus-b	4_titles_and_other_tags_no_a	245 $a absent plus only $b	loaded	
+lt3-245-a-absent-plus-c	4_titles_and_other_tags_no_a	245 $a absent plus only $c	loaded	
+lt3-245-a-absent-plus-f	4_titles_and_other_tags_no_a	245 $a absent plus only $f	loaded	
+lt3-245-a-absent-plus-g	4_titles_and_other_tags_no_a	245 $a absent plus only $g	loaded	
+lt3-245-a-absent-plus-h	4_titles_and_other_tags_no_a	245 $a absent plus only $h	loaded	
+lt3-245-a-absent-plus-k	4_titles_and_other_tags_no_a	245 $a absent plus only $k	loaded	
+lt3-245-a-absent-plus-n	4_titles_and_other_tags_no_a	245 $a absent plus only $n	loaded	
+lt3-245-a-absent-plus-p	4_titles_and_other_tags_no_a	245 $a absent plus only $p	loaded	
+lt3-245-a-absent-plus-s	4_titles_and_other_tags_no_a	245 $a absent plus only $s	loaded	
+lt3-245-a-ws-plus-b	4_titles_and_other_tags_no_a	245 $a ws plus only $b	loaded	
+lt3-245-a-ws-plus-c	4_titles_and_other_tags_no_a	245 $a ws plus only $c	loaded	
+lt3-245-a-ws-plus-f	4_titles_and_other_tags_no_a	245 $a ws plus only $f	loaded	
+lt3-245-a-ws-plus-g	4_titles_and_other_tags_no_a	245 $a ws plus only $g	loaded	
+lt3-245-a-ws-plus-h	4_titles_and_other_tags_no_a	245 $a ws plus only $h	loaded	
+lt3-245-a-ws-plus-k	4_titles_and_other_tags_no_a	245 $a ws plus only $k	loaded	
+lt3-245-a-ws-plus-n	4_titles_and_other_tags_no_a	245 $a ws plus only $n	loaded	
+lt3-245-a-ws-plus-p	4_titles_and_other_tags_no_a	245 $a ws plus only $p	loaded	
+lt3-245-a-ws-plus-s	4_titles_and_other_tags_no_a	245 $a ws plus only $s	loaded	
+lt3-245-a-punct-plus-b	4_titles_and_other_tags_no_a	245 $a punct plus only $b	loaded	
+lt3-245-a-punct-plus-c	4_titles_and_other_tags_no_a	245 $a punct plus only $c	loaded	
+lt3-245-a-punct-plus-f	4_titles_and_other_tags_no_a	245 $a punct plus only $f	loaded	
+lt3-245-a-punct-plus-g	4_titles_and_other_tags_no_a	245 $a punct plus only $g	loaded	
+lt3-245-a-punct-plus-h	4_titles_and_other_tags_no_a	245 $a punct plus only $h	loaded	
+lt3-245-a-punct-plus-k	4_titles_and_other_tags_no_a	245 $a punct plus only $k	loaded	
+lt3-245-a-punct-plus-n	4_titles_and_other_tags_no_a	245 $a punct plus only $n	loaded	
+lt3-245-a-punct-plus-p	4_titles_and_other_tags_no_a	245 $a punct plus only $p	loaded	
+lt3-245-a-punct-plus-s	4_titles_and_other_tags_no_a	245 $a punct plus only $s	loaded	
+lt3-246-a-absent-plus-b	4_titles_and_other_tags_no_a	246 $a absent plus only $b	loaded	
+lt3-246-a-absent-plus-f	4_titles_and_other_tags_no_a	246 $a absent plus only $f	loaded	
+lt3-246-a-absent-plus-g	4_titles_and_other_tags_no_a	246 $a absent plus only $g	loaded	
+lt3-246-a-absent-plus-h	4_titles_and_other_tags_no_a	246 $a absent plus only $h	loaded	
+lt3-246-a-absent-plus-i	4_titles_and_other_tags_no_a	246 $a absent plus only $i	loaded	
+lt3-246-a-absent-plus-n	4_titles_and_other_tags_no_a	246 $a absent plus only $n	loaded	
+lt3-246-a-absent-plus-p	4_titles_and_other_tags_no_a	246 $a absent plus only $p	loaded	
+lt3-246-a-ws-plus-b	4_titles_and_other_tags_no_a	246 $a ws plus only $b	loaded	
+lt3-246-a-ws-plus-f	4_titles_and_other_tags_no_a	246 $a ws plus only $f	loaded	
+lt3-246-a-ws-plus-g	4_titles_and_other_tags_no_a	246 $a ws plus only $g	loaded	
+lt3-246-a-ws-plus-h	4_titles_and_other_tags_no_a	246 $a ws plus only $h	loaded	
+lt3-246-a-ws-plus-i	4_titles_and_other_tags_no_a	246 $a ws plus only $i	loaded	
+lt3-246-a-ws-plus-n	4_titles_and_other_tags_no_a	246 $a ws plus only $n	loaded	
+lt3-246-a-ws-plus-p	4_titles_and_other_tags_no_a	246 $a ws plus only $p	loaded	
+lt3-246-a-punct-plus-b	4_titles_and_other_tags_no_a	246 $a punct plus only $b	loaded	
+lt3-246-a-punct-plus-f	4_titles_and_other_tags_no_a	246 $a punct plus only $f	loaded	
+lt3-246-a-punct-plus-g	4_titles_and_other_tags_no_a	246 $a punct plus only $g	loaded	
+lt3-246-a-punct-plus-h	4_titles_and_other_tags_no_a	246 $a punct plus only $h	loaded	
+lt3-246-a-punct-plus-i	4_titles_and_other_tags_no_a	246 $a punct plus only $i	loaded	
+lt3-246-a-punct-plus-n	4_titles_and_other_tags_no_a	246 $a punct plus only $n	loaded	
+lt3-246-a-punct-plus-p	4_titles_and_other_tags_no_a	246 $a punct plus only $p	loaded	
+lt3-210-a-absent-plus-b	4_titles_and_other_tags_no_a	210 $a absent plus only $b	loaded	
+lt3-210-a-ws-plus-b	4_titles_and_other_tags_no_a	210 $a ws plus only $b	loaded	
+lt3-210-a-punct-plus-b	4_titles_and_other_tags_no_a	210 $a punct plus only $b	loaded	
+lt3-222-a-absent-plus-b	4_titles_and_other_tags_no_a	222 $a absent plus only $b	loaded	
+lt3-222-a-ws-plus-b	4_titles_and_other_tags_no_a	222 $a ws plus only $b	loaded	
+lt3-222-a-punct-plus-b	4_titles_and_other_tags_no_a	222 $a punct plus only $b	loaded	
+lt3-247-a-absent-plus-b	4_titles_and_other_tags_no_a	247 $a absent plus only $b	loaded	
+lt3-247-a-absent-plus-f	4_titles_and_other_tags_no_a	247 $a absent plus only $f	loaded	
+lt3-247-a-absent-plus-g	4_titles_and_other_tags_no_a	247 $a absent plus only $g	loaded	
+lt3-247-a-absent-plus-h	4_titles_and_other_tags_no_a	247 $a absent plus only $h	loaded	
+lt3-247-a-absent-plus-n	4_titles_and_other_tags_no_a	247 $a absent plus only $n	loaded	
+lt3-247-a-absent-plus-p	4_titles_and_other_tags_no_a	247 $a absent plus only $p	loaded	
+lt3-247-a-absent-plus-x	4_titles_and_other_tags_no_a	247 $a absent plus only $x	loaded	
+lt3-247-a-ws-plus-b	4_titles_and_other_tags_no_a	247 $a ws plus only $b	loaded	
+lt3-247-a-ws-plus-f	4_titles_and_other_tags_no_a	247 $a ws plus only $f	loaded	
+lt3-247-a-ws-plus-g	4_titles_and_other_tags_no_a	247 $a ws plus only $g	loaded	
+lt3-247-a-ws-plus-h	4_titles_and_other_tags_no_a	247 $a ws plus only $h	loaded	
+lt3-247-a-ws-plus-n	4_titles_and_other_tags_no_a	247 $a ws plus only $n	loaded	
+lt3-247-a-ws-plus-p	4_titles_and_other_tags_no_a	247 $a ws plus only $p	loaded	
+lt3-247-a-ws-plus-x	4_titles_and_other_tags_no_a	247 $a ws plus only $x	loaded	
+lt3-247-a-punct-plus-b	4_titles_and_other_tags_no_a	247 $a punct plus only $b	loaded	
+lt3-247-a-punct-plus-f	4_titles_and_other_tags_no_a	247 $a punct plus only $f	loaded	
+lt3-247-a-punct-plus-g	4_titles_and_other_tags_no_a	247 $a punct plus only $g	loaded	
+lt3-247-a-punct-plus-h	4_titles_and_other_tags_no_a	247 $a punct plus only $h	loaded	
+lt3-247-a-punct-plus-n	4_titles_and_other_tags_no_a	247 $a punct plus only $n	loaded	
+lt3-247-a-punct-plus-p	4_titles_and_other_tags_no_a	247 $a punct plus only $p	loaded	
+lt3-247-a-punct-plus-x	4_titles_and_other_tags_no_a	247 $a punct plus only $x	loaded	
+lt4-010-empty-a	5_blank_and_punctuation_edge_cases	010 with only an empty $a	loaded	
+lt4-010-empty-a-z	5_blank_and_punctuation_edge_cases	010 empty $a plus real $z	loaded	
+lt4-010-ws-a-z	5_blank_and_punctuation_edge_cases	010 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt4-010-punct-a	5_blank_and_punctuation_edge_cases	010 punctuation-only $a	loaded	
+lt4-010-tab-a	5_blank_and_punctuation_edge_cases	010 $a only tab	FAILED	must not be null [identifiers[1].value]
+lt4-010-newline-a	5_blank_and_punctuation_edge_cases	010 $a only newline	FAILED	must not be null [identifiers[1].value]
+lt4-010-nbsp-a	5_blank_and_punctuation_edge_cases	010 $a only nbsp	loaded	
+lt4-010-ideographic-space-a	5_blank_and_punctuation_edge_cases	010 $a only ideographic-space	loaded	
+lt4-010-zero-width-space-a	5_blank_and_punctuation_edge_cases	010 $a only zero-width-space	loaded	
+lt4-010-mixed-ws-a	5_blank_and_punctuation_edge_cases	010 $a only mixed-ws	FAILED	must not be null [identifiers[1].value]
+lt4-019-empty-a	5_blank_and_punctuation_edge_cases	019 with only an empty $a	loaded	
+lt4-019-empty-a-z	5_blank_and_punctuation_edge_cases	019 empty $a plus real $z	loaded	
+lt4-019-ws-a-z	5_blank_and_punctuation_edge_cases	019 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt4-019-punct-a	5_blank_and_punctuation_edge_cases	019 punctuation-only $a	loaded	
+lt4-019-tab-a	5_blank_and_punctuation_edge_cases	019 $a only tab	FAILED	must not be null [identifiers[1].value]
+lt4-019-newline-a	5_blank_and_punctuation_edge_cases	019 $a only newline	FAILED	must not be null [identifiers[1].value]
+lt4-019-nbsp-a	5_blank_and_punctuation_edge_cases	019 $a only nbsp	loaded	
+lt4-019-ideographic-space-a	5_blank_and_punctuation_edge_cases	019 $a only ideographic-space	loaded	
+lt4-019-zero-width-space-a	5_blank_and_punctuation_edge_cases	019 $a only zero-width-space	loaded	
+lt4-019-mixed-ws-a	5_blank_and_punctuation_edge_cases	019 $a only mixed-ws	FAILED	must not be null [identifiers[1].value]
+lt4-020-empty-a	5_blank_and_punctuation_edge_cases	020 with only an empty $a	loaded	
+lt4-020-empty-a-z	5_blank_and_punctuation_edge_cases	020 empty $a plus real $z	loaded	
+lt4-020-ws-a-z	5_blank_and_punctuation_edge_cases	020 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt4-020-punct-a	5_blank_and_punctuation_edge_cases	020 punctuation-only $a	loaded	
+lt4-020-tab-a	5_blank_and_punctuation_edge_cases	020 $a only tab	FAILED	must not be null [identifiers[1].value]
+lt4-020-newline-a	5_blank_and_punctuation_edge_cases	020 $a only newline	FAILED	must not be null [identifiers[1].value]
+lt4-020-nbsp-a	5_blank_and_punctuation_edge_cases	020 $a only nbsp	loaded	
+lt4-020-ideographic-space-a	5_blank_and_punctuation_edge_cases	020 $a only ideographic-space	loaded	
+lt4-020-zero-width-space-a	5_blank_and_punctuation_edge_cases	020 $a only zero-width-space	loaded	
+lt4-020-mixed-ws-a	5_blank_and_punctuation_edge_cases	020 $a only mixed-ws	FAILED	must not be null [identifiers[1].value]
+lt4-022-empty-a	5_blank_and_punctuation_edge_cases	022 with only an empty $a	loaded	
+lt4-022-empty-a-z	5_blank_and_punctuation_edge_cases	022 empty $a plus real $z	loaded	
+lt4-022-ws-a-z	5_blank_and_punctuation_edge_cases	022 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt4-022-punct-a	5_blank_and_punctuation_edge_cases	022 punctuation-only $a	loaded	
+lt4-022-tab-a	5_blank_and_punctuation_edge_cases	022 $a only tab	FAILED	must not be null [identifiers[1].value]
+lt4-022-newline-a	5_blank_and_punctuation_edge_cases	022 $a only newline	FAILED	must not be null [identifiers[1].value]
+lt4-022-nbsp-a	5_blank_and_punctuation_edge_cases	022 $a only nbsp	loaded	
+lt4-022-ideographic-space-a	5_blank_and_punctuation_edge_cases	022 $a only ideographic-space	loaded	
+lt4-022-zero-width-space-a	5_blank_and_punctuation_edge_cases	022 $a only zero-width-space	loaded	
+lt4-022-mixed-ws-a	5_blank_and_punctuation_edge_cases	022 $a only mixed-ws	FAILED	must not be null [identifiers[1].value]
+lt4-024-empty-a	5_blank_and_punctuation_edge_cases	024 with only an empty $a	loaded	
+lt4-024-empty-a-z	5_blank_and_punctuation_edge_cases	024 empty $a plus real $z	loaded	
+lt4-024-ws-a-z	5_blank_and_punctuation_edge_cases	024 space-only $a plus real $z	loaded	
+lt4-024-punct-a	5_blank_and_punctuation_edge_cases	024 punctuation-only $a	loaded	
+lt4-024-tab-a	5_blank_and_punctuation_edge_cases	024 $a only tab	FAILED	must not be null [identifiers[1].value]
+lt4-024-newline-a	5_blank_and_punctuation_edge_cases	024 $a only newline	FAILED	must not be null [identifiers[1].value]
+lt4-024-nbsp-a	5_blank_and_punctuation_edge_cases	024 $a only nbsp	loaded	
+lt4-024-ideographic-space-a	5_blank_and_punctuation_edge_cases	024 $a only ideographic-space	loaded	
+lt4-024-zero-width-space-a	5_blank_and_punctuation_edge_cases	024 $a only zero-width-space	loaded	
+lt4-024-mixed-ws-a	5_blank_and_punctuation_edge_cases	024 $a only mixed-ws	FAILED	must not be null [identifiers[1].value]
+lt4-028-empty-a	5_blank_and_punctuation_edge_cases	028 with only an empty $a	loaded	
+lt4-028-empty-a-z	5_blank_and_punctuation_edge_cases	028 empty $a plus real $z	loaded	
+lt4-028-ws-a-z	5_blank_and_punctuation_edge_cases	028 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt4-028-punct-a	5_blank_and_punctuation_edge_cases	028 punctuation-only $a	loaded	
+lt4-028-tab-a	5_blank_and_punctuation_edge_cases	028 $a only tab	FAILED	must not be null [identifiers[1].value]
+lt4-028-newline-a	5_blank_and_punctuation_edge_cases	028 $a only newline	FAILED	must not be null [identifiers[1].value]
+lt4-028-nbsp-a	5_blank_and_punctuation_edge_cases	028 $a only nbsp	loaded	
+lt4-028-ideographic-space-a	5_blank_and_punctuation_edge_cases	028 $a only ideographic-space	loaded	
+lt4-028-zero-width-space-a	5_blank_and_punctuation_edge_cases	028 $a only zero-width-space	loaded	
+lt4-028-mixed-ws-a	5_blank_and_punctuation_edge_cases	028 $a only mixed-ws	FAILED	must not be null [identifiers[1].value]
+lt4-035-empty-a	5_blank_and_punctuation_edge_cases	035 with only an empty $a	loaded	
+lt4-035-empty-a-z	5_blank_and_punctuation_edge_cases	035 empty $a plus real $z	loaded	
+lt4-035-ws-a-z	5_blank_and_punctuation_edge_cases	035 space-only $a plus real $z	loaded	
+lt4-035-punct-a	5_blank_and_punctuation_edge_cases	035 punctuation-only $a	loaded	
+lt4-035-tab-a	5_blank_and_punctuation_edge_cases	035 $a only tab	loaded	
+lt4-035-newline-a	5_blank_and_punctuation_edge_cases	035 $a only newline	loaded	
+lt4-035-nbsp-a	5_blank_and_punctuation_edge_cases	035 $a only nbsp	loaded	
+lt4-035-ideographic-space-a	5_blank_and_punctuation_edge_cases	035 $a only ideographic-space	loaded	
+lt4-035-zero-width-space-a	5_blank_and_punctuation_edge_cases	035 $a only zero-width-space	loaded	
+lt4-035-mixed-ws-a	5_blank_and_punctuation_edge_cases	035 $a only mixed-ws	loaded	
+lt4-074-empty-a	5_blank_and_punctuation_edge_cases	074 with only an empty $a	loaded	
+lt4-074-empty-a-z	5_blank_and_punctuation_edge_cases	074 empty $a plus real $z	loaded	
+lt4-074-ws-a-z	5_blank_and_punctuation_edge_cases	074 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt4-074-punct-a	5_blank_and_punctuation_edge_cases	074 punctuation-only $a	loaded	
+lt4-074-tab-a	5_blank_and_punctuation_edge_cases	074 $a only tab	FAILED	must not be null [identifiers[1].value]
+lt4-074-newline-a	5_blank_and_punctuation_edge_cases	074 $a only newline	FAILED	must not be null [identifiers[1].value]
+lt4-074-nbsp-a	5_blank_and_punctuation_edge_cases	074 $a only nbsp	loaded	
+lt4-074-ideographic-space-a	5_blank_and_punctuation_edge_cases	074 $a only ideographic-space	loaded	
+lt4-074-zero-width-space-a	5_blank_and_punctuation_edge_cases	074 $a only zero-width-space	loaded	
+lt4-074-mixed-ws-a	5_blank_and_punctuation_edge_cases	074 $a only mixed-ws	FAILED	must not be null [identifiers[1].value]
+lt4-700-a-dash	5_blank_and_punctuation_edge_cases	700 $a only 'dash', no other subfield	loaded	
+lt4-700-a-comma	5_blank_and_punctuation_edge_cases	700 $a only 'comma', no other subfield	loaded	
+lt4-700-a-zero	5_blank_and_punctuation_edge_cases	700 $a only 'zero', no other subfield	loaded	
+lt4-700-a-tab	5_blank_and_punctuation_edge_cases	700 $a only 'tab', no other subfield	FAILED	must not be null [contributors[0].name]
+lt4-700-a-nbsp	5_blank_and_punctuation_edge_cases	700 $a only 'nbsp', no other subfield	loaded	
+lt4-700-a-zero-width-space	5_blank_and_punctuation_edge_cases	700 $a only 'zero-width-space', no other subfield	loaded	
+lt4-700-d-dot	5_blank_and_punctuation_edge_cases	700 no $a, $d only 'dot'	FAILED	must not be null [contributors[0].name]
+lt4-700-d-space	5_blank_and_punctuation_edge_cases	700 no $a, $d only 'space'	FAILED	must not be null [contributors[0].name]
+lt4-700-d-nbsp	5_blank_and_punctuation_edge_cases	700 no $a, $d only 'nbsp'	loaded	
+lt4-700-ws-a-real-d	5_blank_and_punctuation_edge_cases	700 space-only $a plus real $d	loaded	
+lt4-710-a-dash	5_blank_and_punctuation_edge_cases	710 $a only 'dash', no other subfield	loaded	
+lt4-710-a-comma	5_blank_and_punctuation_edge_cases	710 $a only 'comma', no other subfield	loaded	
+lt4-710-a-zero	5_blank_and_punctuation_edge_cases	710 $a only 'zero', no other subfield	loaded	
+lt4-710-a-tab	5_blank_and_punctuation_edge_cases	710 $a only 'tab', no other subfield	FAILED	must not be null [contributors[0].name]
+lt4-710-a-nbsp	5_blank_and_punctuation_edge_cases	710 $a only 'nbsp', no other subfield	loaded	
+lt4-710-a-zero-width-space	5_blank_and_punctuation_edge_cases	710 $a only 'zero-width-space', no other subfield	loaded	
+lt4-710-b-dot	5_blank_and_punctuation_edge_cases	710 no $a, $b only 'dot'	FAILED	must not be null [contributors[0].name]
+lt4-710-b-space	5_blank_and_punctuation_edge_cases	710 no $a, $b only 'space'	FAILED	must not be null [contributors[0].name]
+lt4-710-b-nbsp	5_blank_and_punctuation_edge_cases	710 no $a, $b only 'nbsp'	loaded	
+lt4-710-ws-a-real-b	5_blank_and_punctuation_edge_cases	710 space-only $a plus real $b	loaded	
+lt4-711-a-dash	5_blank_and_punctuation_edge_cases	711 $a only 'dash', no other subfield	loaded	
+lt4-711-a-comma	5_blank_and_punctuation_edge_cases	711 $a only 'comma', no other subfield	loaded	
+lt4-711-a-zero	5_blank_and_punctuation_edge_cases	711 $a only 'zero', no other subfield	loaded	
+lt4-711-a-tab	5_blank_and_punctuation_edge_cases	711 $a only 'tab', no other subfield	FAILED	must not be null [contributors[0].name]
+lt4-711-a-nbsp	5_blank_and_punctuation_edge_cases	711 $a only 'nbsp', no other subfield	loaded	
+lt4-711-a-zero-width-space	5_blank_and_punctuation_edge_cases	711 $a only 'zero-width-space', no other subfield	loaded	
+lt4-711-c-dot	5_blank_and_punctuation_edge_cases	711 no $a, $c only 'dot'	FAILED	must not be null [contributors[0].name]
+lt4-711-c-space	5_blank_and_punctuation_edge_cases	711 no $a, $c only 'space'	FAILED	must not be null [contributors[0].name]
+lt4-711-c-nbsp	5_blank_and_punctuation_edge_cases	711 no $a, $c only 'nbsp'	loaded	
+lt4-711-ws-a-real-c	5_blank_and_punctuation_edge_cases	711 space-only $a plus real $c	loaded	
+lt4-720-a-dash	5_blank_and_punctuation_edge_cases	720 $a only 'dash', no other subfield	loaded	
+lt4-720-a-comma	5_blank_and_punctuation_edge_cases	720 $a only 'comma', no other subfield	loaded	
+lt4-720-a-zero	5_blank_and_punctuation_edge_cases	720 $a only 'zero', no other subfield	loaded	
+lt4-720-a-tab	5_blank_and_punctuation_edge_cases	720 $a only 'tab', no other subfield	FAILED	must not be null [contributors[0].name]
+lt4-720-a-nbsp	5_blank_and_punctuation_edge_cases	720 $a only 'nbsp', no other subfield	loaded	
+lt4-720-a-zero-width-space	5_blank_and_punctuation_edge_cases	720 $a only 'zero-width-space', no other subfield	loaded	
+lt4-720-ws-a-real-a	5_blank_and_punctuation_edge_cases	720 space-only $a plus real $a	FAILED	must not be null [contributors[0].name]
+lt4-100-a-tab	5_blank_and_punctuation_edge_cases	100 $a only tab, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-100-a-newline	5_blank_and_punctuation_edge_cases	100 $a only newline, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-100-a-nbsp	5_blank_and_punctuation_edge_cases	100 $a only nbsp, no name subfield	loaded	
+lt4-100-a-ideographic-space	5_blank_and_punctuation_edge_cases	100 $a only ideographic-space, no name subfield	loaded	
+lt4-100-a-zero-width-space	5_blank_and_punctuation_edge_cases	100 $a only zero-width-space, no name subfield	loaded	
+lt4-100-a-mixed-ws	5_blank_and_punctuation_edge_cases	100 $a only mixed-ws, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-110-a-tab	5_blank_and_punctuation_edge_cases	110 $a only tab, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-110-a-newline	5_blank_and_punctuation_edge_cases	110 $a only newline, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-110-a-nbsp	5_blank_and_punctuation_edge_cases	110 $a only nbsp, no name subfield	loaded	
+lt4-110-a-ideographic-space	5_blank_and_punctuation_edge_cases	110 $a only ideographic-space, no name subfield	loaded	
+lt4-110-a-zero-width-space	5_blank_and_punctuation_edge_cases	110 $a only zero-width-space, no name subfield	loaded	
+lt4-110-a-mixed-ws	5_blank_and_punctuation_edge_cases	110 $a only mixed-ws, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-111-a-tab	5_blank_and_punctuation_edge_cases	111 $a only tab, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-111-a-newline	5_blank_and_punctuation_edge_cases	111 $a only newline, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-111-a-nbsp	5_blank_and_punctuation_edge_cases	111 $a only nbsp, no name subfield	loaded	
+lt4-111-a-ideographic-space	5_blank_and_punctuation_edge_cases	111 $a only ideographic-space, no name subfield	loaded	
+lt4-111-a-zero-width-space	5_blank_and_punctuation_edge_cases	111 $a only zero-width-space, no name subfield	loaded	
+lt4-111-a-mixed-ws	5_blank_and_punctuation_edge_cases	111 $a only mixed-ws, no name subfield	FAILED	must not be null [contributors[0].name]
+lt4-245-a-tab	5_blank_and_punctuation_edge_cases	245 $a only tab	loaded	
+lt4-245-a-newline	5_blank_and_punctuation_edge_cases	245 $a only newline	loaded	
+lt4-245-a-nbsp	5_blank_and_punctuation_edge_cases	245 $a only nbsp	loaded	
+lt4-245-a-ideographic-space	5_blank_and_punctuation_edge_cases	245 $a only ideographic-space	loaded	
+lt4-245-a-zero-width-space	5_blank_and_punctuation_edge_cases	245 $a only zero-width-space	loaded	
+lt4-245-a-mixed-ws	5_blank_and_punctuation_edge_cases	245 $a only mixed-ws	loaded	
+lt5-010-soh-a	5_blank_and_punctuation_edge_cases	010 $a only control char soh	FAILED	must not be null [identifiers[1].value]
+lt5-010-bs-a	5_blank_and_punctuation_edge_cases	010 $a only control char bs	FAILED	must not be null [identifiers[1].value]
+lt5-010-vt-a	5_blank_and_punctuation_edge_cases	010 $a only control char vt	FAILED	must not be null [identifiers[1].value]
+lt5-010-ff-a	5_blank_and_punctuation_edge_cases	010 $a only control char ff	FAILED	must not be null [identifiers[1].value]
+lt5-010-cr-a	5_blank_and_punctuation_edge_cases	010 $a only control char cr	FAILED	must not be null [identifiers[1].value]
+lt5-010-dle-a	5_blank_and_punctuation_edge_cases	010 $a only control char dle	FAILED	must not be null [identifiers[1].value]
+lt5-010-del-a	5_blank_and_punctuation_edge_cases	010 $a only control char del	loaded	
+lt5-010-space-soh-a	5_blank_and_punctuation_edge_cases	010 $a only space + control char soh	FAILED	must not be null [identifiers[1].value]
+lt5-020-soh-a	5_blank_and_punctuation_edge_cases	020 $a only control char soh	FAILED	must not be null [identifiers[1].value]
+lt5-020-bs-a	5_blank_and_punctuation_edge_cases	020 $a only control char bs	FAILED	must not be null [identifiers[1].value]
+lt5-020-vt-a	5_blank_and_punctuation_edge_cases	020 $a only control char vt	FAILED	must not be null [identifiers[1].value]
+lt5-020-ff-a	5_blank_and_punctuation_edge_cases	020 $a only control char ff	FAILED	must not be null [identifiers[1].value]
+lt5-020-cr-a	5_blank_and_punctuation_edge_cases	020 $a only control char cr	FAILED	must not be null [identifiers[1].value]
+lt5-020-dle-a	5_blank_and_punctuation_edge_cases	020 $a only control char dle	FAILED	must not be null [identifiers[1].value]
+lt5-020-del-a	5_blank_and_punctuation_edge_cases	020 $a only control char del	loaded	
+lt5-020-space-soh-a	5_blank_and_punctuation_edge_cases	020 $a only space + control char soh	FAILED	must not be null [identifiers[1].value]
+lt5-024-soh-a	5_blank_and_punctuation_edge_cases	024 $a only control char soh	FAILED	must not be null [identifiers[1].value]
+lt5-024-bs-a	5_blank_and_punctuation_edge_cases	024 $a only control char bs	FAILED	must not be null [identifiers[1].value]
+lt5-024-vt-a	5_blank_and_punctuation_edge_cases	024 $a only control char vt	FAILED	must not be null [identifiers[1].value]
+lt5-024-ff-a	5_blank_and_punctuation_edge_cases	024 $a only control char ff	FAILED	must not be null [identifiers[1].value]
+lt5-024-cr-a	5_blank_and_punctuation_edge_cases	024 $a only control char cr	FAILED	must not be null [identifiers[1].value]
+lt5-024-dle-a	5_blank_and_punctuation_edge_cases	024 $a only control char dle	FAILED	must not be null [identifiers[1].value]
+lt5-024-del-a	5_blank_and_punctuation_edge_cases	024 $a only control char del	loaded	
+lt5-024-space-soh-a	5_blank_and_punctuation_edge_cases	024 $a only space + control char soh	FAILED	must not be null [identifiers[1].value]
+lt5-100-soh-a	5_blank_and_punctuation_edge_cases	100 $a only control char soh	FAILED	must not be null [contributors[0].name]
+lt5-100-bs-a	5_blank_and_punctuation_edge_cases	100 $a only control char bs	FAILED	must not be null [contributors[0].name]
+lt5-100-vt-a	5_blank_and_punctuation_edge_cases	100 $a only control char vt	FAILED	must not be null [contributors[0].name]
+lt5-100-ff-a	5_blank_and_punctuation_edge_cases	100 $a only control char ff	FAILED	must not be null [contributors[0].name]
+lt5-100-cr-a	5_blank_and_punctuation_edge_cases	100 $a only control char cr	FAILED	must not be null [contributors[0].name]
+lt5-100-dle-a	5_blank_and_punctuation_edge_cases	100 $a only control char dle	FAILED	must not be null [contributors[0].name]
+lt5-100-del-a	5_blank_and_punctuation_edge_cases	100 $a only control char del	loaded	
+lt5-100-space-soh-a	5_blank_and_punctuation_edge_cases	100 $a only space + control char soh	FAILED	must not be null [contributors[0].name]
+lt5-700-soh-a	5_blank_and_punctuation_edge_cases	700 $a only control char soh	FAILED	must not be null [contributors[0].name]
+lt5-700-bs-a	5_blank_and_punctuation_edge_cases	700 $a only control char bs	FAILED	must not be null [contributors[0].name]
+lt5-700-vt-a	5_blank_and_punctuation_edge_cases	700 $a only control char vt	FAILED	must not be null [contributors[0].name]
+lt5-700-ff-a	5_blank_and_punctuation_edge_cases	700 $a only control char ff	FAILED	must not be null [contributors[0].name]
+lt5-700-cr-a	5_blank_and_punctuation_edge_cases	700 $a only control char cr	FAILED	must not be null [contributors[0].name]
+lt5-700-dle-a	5_blank_and_punctuation_edge_cases	700 $a only control char dle	FAILED	must not be null [contributors[0].name]
+lt5-700-del-a	5_blank_and_punctuation_edge_cases	700 $a only control char del	loaded	
+lt5-700-space-soh-a	5_blank_and_punctuation_edge_cases	700 $a only space + control char soh	FAILED	must not be null [contributors[0].name]
+lt5-720-soh-a	5_blank_and_punctuation_edge_cases	720 $a only control char soh	FAILED	must not be null [contributors[0].name]
+lt5-720-bs-a	5_blank_and_punctuation_edge_cases	720 $a only control char bs	FAILED	must not be null [contributors[0].name]
+lt5-720-vt-a	5_blank_and_punctuation_edge_cases	720 $a only control char vt	FAILED	must not be null [contributors[0].name]
+lt5-720-ff-a	5_blank_and_punctuation_edge_cases	720 $a only control char ff	FAILED	must not be null [contributors[0].name]
+lt5-720-cr-a	5_blank_and_punctuation_edge_cases	720 $a only control char cr	FAILED	must not be null [contributors[0].name]
+lt5-720-dle-a	5_blank_and_punctuation_edge_cases	720 $a only control char dle	FAILED	must not be null [contributors[0].name]
+lt5-720-del-a	5_blank_and_punctuation_edge_cases	720 $a only control char del	loaded	
+lt5-720-space-soh-a	5_blank_and_punctuation_edge_cases	720 $a only space + control char soh	FAILED	must not be null [contributors[0].name]
+lt5-024-i0-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=0 space-only $a plus real $z	loaded	
+lt5-024-i0-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=0 space-only $a alone	FAILED	must not be null [identifiers[1].value]
+lt5-024-i1-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=1 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt5-024-i1-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=1 space-only $a alone	FAILED	must not be null [identifiers[1].value]
+lt5-024-i2-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=2 space-only $a plus real $z	FAILED	must not be null [identifiers[1].value]
+lt5-024-i2-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=2 space-only $a alone	FAILED	must not be null [identifiers[1].value]
+lt5-024-i3-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=3 space-only $a plus real $z	loaded	
+lt5-024-i3-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=3 space-only $a alone	FAILED	must not be null [identifiers[1].value]
+lt5-024-i4-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=4 space-only $a plus real $z	loaded	
+lt5-024-i4-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=4 space-only $a alone	FAILED	must not be null [identifiers[1].value]
+lt5-024-i5-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=5 space-only $a plus real $z	loaded	
+lt5-024-i5-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=5 space-only $a alone	FAILED	must not be null [identifiers[1].value]
+lt5-024-i7-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=7 space-only $a plus real $z	loaded	
+lt5-024-i7-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=7 space-only $a alone	loaded	
+lt5-024-i8-ws-a-z	5_blank_and_punctuation_edge_cases	024 ind1=8 space-only $a plus real $z	loaded	
+lt5-024-i8-ws-a	5_blank_and_punctuation_edge_cases	024 ind1=8 space-only $a alone	FAILED	must not be null [identifiers[1].value]
+lt5-024-ws-a-c	5_blank_and_punctuation_edge_cases	024 space-only $a plus $c	loaded	
+lt5-024-ws-a-d	5_blank_and_punctuation_edge_cases	024 space-only $a plus $d	loaded	
+lt5-024-ws-a-q	5_blank_and_punctuation_edge_cases	024 space-only $a plus $q	loaded	
+lt5-020-ws-a-q	5_blank_and_punctuation_edge_cases	020 space-only $a plus $q	loaded	
+lt5-020-ws-a-c	5_blank_and_punctuation_edge_cases	020 space-only $a plus $c	loaded	
+lt5-022-ws-a-y	5_blank_and_punctuation_edge_cases	022 space-only $a plus $y	FAILED	must not be null [identifiers[1].value]
+lt5-028-ws-a-b	5_blank_and_punctuation_edge_cases	028 space-only $a plus $b	loaded	
+lt5-028-ws-a-q	5_blank_and_punctuation_edge_cases	028 space-only $a plus $q	loaded	
+lt5-010-ws-a-b	5_blank_and_punctuation_edge_cases	010 space-only $a plus $b	FAILED	must not be null [identifiers[1].value]
+lt5-074-ws-a-z	5_blank_and_punctuation_edge_cases	074 space-only $a plus $z	FAILED	must not be null [identifiers[1].value]
+lt5-100-a-dot-dot	5_blank_and_punctuation_edge_cases	100 $a only '..' (dot-dot)	loaded	
+lt5-100-a-dot-comma	5_blank_and_punctuation_edge_cases	100 $a only '.,' (dot-comma)	loaded	
+lt5-100-a-dot-space-comma	5_blank_and_punctuation_edge_cases	100 $a only '. ,' (dot-space-comma)	loaded	
+lt5-100-a-dash-dot	5_blank_and_punctuation_edge_cases	100 $a only '-.' (dash-dot)	loaded	
+lt5-100-a-space-comma-space	5_blank_and_punctuation_edge_cases	100 $a only ' , ' (space-comma-space)	loaded	
+lt5-700-a-dot-dot	5_blank_and_punctuation_edge_cases	700 $a only '..' (dot-dot)	loaded	
+lt5-700-a-dot-comma	5_blank_and_punctuation_edge_cases	700 $a only '.,' (dot-comma)	loaded	
+lt5-700-a-dot-space-comma	5_blank_and_punctuation_edge_cases	700 $a only '. ,' (dot-space-comma)	loaded	
+lt5-700-a-dash-dot	5_blank_and_punctuation_edge_cases	700 $a only '-.' (dash-dot)	loaded	
+lt5-700-a-space-comma-space	5_blank_and_punctuation_edge_cases	700 $a only ' , ' (space-comma-space)	loaded	
+lt-enc-badutf8	6_encoding	invalid UTF-8 bytes (ff fe c3 28) at the start of the title	NO LOG	no job-log entry
+lt-enc-marc8-leader-utf8-bytes	6_encoding	leader/09 blank (MARC-8) but the title holds UTF-8 bytes	loaded	
+lt-enc-latin1-leader-blank	6_encoding	leader/09 blank and the title holds a Latin-1 e-acute byte (e9)	NO LOG	no job-log entry
+lt-enc-nul-in-title	6_encoding	NUL (0x00) inside the title	NO LOG	no job-log entry
+lt-enc-esc-in-title	6_encoding	ESC (0x1b) inside the title	loaded	
+lt-enc-emoji	6_encoding	4-byte UTF-8 character in the title	loaded	
+lt-enc-combining	6_encoding	combining accent in the title	loaded	

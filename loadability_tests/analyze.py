@@ -42,11 +42,18 @@ for path in sorted(glob.glob(os.path.join(HERE, "records", "[1-9]_*.manifest.tsv
     base = os.path.basename(path)[: -len(".manifest.tsv")]
     n = base.split("_")[0]
     manifest = [ln.rstrip("\n").split("\t") for ln in open(path, encoding="utf-8")][1:]
-    ents = sorted(json.load(open(os.path.join(log_dir, f"log_{n}b.json"))),
-                  key=lambda e: int(e["sourceRecordOrder"]))
-    if len(ents) != len(manifest):
-        print(f"WARNING file {n}: {len(ents)} log entries vs {len(manifest)} records")
-    for (rid, why), e in zip(manifest, ents):
+    ents = json.load(open(os.path.join(log_dir, f"log_{n}b.json")))
+    by_order: dict[int, list] = {}
+    for e in ents:
+        by_order.setdefault(int(e["sourceRecordOrder"]), []).append(e)
+    if len(ents) != len(manifest) or len(by_order) != len(ents):
+        print(f"WARNING file {n}: {len(ents)} log entries ({len(by_order)} positions) vs {len(manifest)} records")
+    for pos, (rid, why) in enumerate(manifest):
+        cands = by_order.get(pos)
+        if not cands:  # Data Import dropped this record's log entry (see README: damaged records)
+            rows.append((rid, base, why, "NO LOG", "no job-log entry"))
+            continue
+        e = next((c for c in cands if rid in (c.get("sourceRecordTitle") or "")), cands[-1])
         t = err_text(e)
         rows.append((rid, base, why, "FAILED" if t else "loaded", err_class(t)))
         if t:

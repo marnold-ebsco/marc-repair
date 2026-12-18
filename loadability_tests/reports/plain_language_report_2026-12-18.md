@@ -1,6 +1,6 @@
 # Why MARC records fail FOLIO Data Import: a practical guide
 
-Based on 1270 test records loaded into FOLIO bugfest tenants on 2026-12-18: **Sunflower** (mod-source-record-manager 3.10.14) and **Trillium** (mod-source-record-manager 4.0.5). Each test record was valid except for one defect, so every result points at exactly one cause. The job profile was *Default - Create instance and SRS MARC Bib*.
+Based on 1301 test records loaded into FOLIO bugfest tenants on 2026-12-18: **Sunflower** (mod-source-record-manager 3.10.14) and **Trillium** (mod-source-record-manager 4.0.5). Each test record was valid except for one defect, so every result points at exactly one cause. The job profile was *Default - Create instance and SRS MARC Bib*.
 
 Every section is numbered and every subsection lettered, so any point can be cited by reference: "see 2C" means section 2, subsection C; "2C.3" means the third point in it. Terms such as "blank" and "name-bearing subfield" are defined in Appendix A (A1, A4) and referred to from the text.
 
@@ -40,7 +40,7 @@ Every section is numbered and every subsection lettered, so any point can be cit
 
 ### 1B. How common failures are
 
-> Of the 1270 test records, 331 failed on Sunflower and 350 on Trillium. Almost everything that looks wrong in a MARC record loads anyway; the causes of failure are few.
+> Of the 1301 test records, 333 failed on Sunflower and 352 on Trillium. Almost everything that looks wrong in a MARC record loads anyway; the causes of failure are few.
 
 ### 1C. Damaged records can stop a whole import
 
@@ -117,11 +117,11 @@ Every section is numbered and every subsection lettered, so any point can be cit
 
 ### 4A. What differs
 
-> 31 of the 1270 test records behave differently on the two test tenants:
+> 31 of the 1301 test records behave differently on the two test tenants:
 >
 > - **4A.1** **Worse on Trillium (25 records):** a 100/110/111 with a missing or empty `$a` and only subfields that carry no name (A4). Sunflower loaded the record without a contributor; Trillium rejects the whole record.
 > - **4A.2** **Better on Trillium (6 records):** a name `$a` that is only a comma loads.
-> - **4A.3** Everything else tested behaves the same.
+> - **4A.3** Everything else tested behaves the same, except that 6 encoding records have no job-log entry on at least one tenant (1C) and are left out of this comparison.
 
 ### 4B. Why
 
