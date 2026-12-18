@@ -29,7 +29,7 @@ Environments: **bugfest-sunflower** and **bugfest-trillium** (tenant `fs09000000
 | 5_blank_and_punctuation_edge_cases | 225 | 107 | 101 |
 | **total** | 1270 | 331 | 350 |
 
-31 records behave differently on the two releases (section 3). Every failure is an all-or-nothing failure of the single record: the rest of the file loads.
+31 records behave differently on the two tenants (section 3). Every failure is an all-or-nothing failure of the single record: the rest of the file loads.
 
 ## 2. What breaks Data Import, and why
 
@@ -39,9 +39,9 @@ Failure classes seen in the job logs (the error names an array slot, such as `co
 |---|---|---|
 | must not be null [contributors[n].name] | 260 | 279 |
 | must not be null [identifiers[n].value] | 68 | 68 |
-| Mapped Instance is invalid: [Field 'title' is a required field and can not be nu | 1 | 1 |
-| Mapped Instance is invalid: [Field 'instanceTypeId' is a required field and can  | 1 | 1 |
 | Failed to create MARC record in SRS | 1 | 1 |
+| Mapped Instance is invalid: [Field 'instanceTypeId' is a required field and can  | 1 | 1 |
+| Mapped Instance is invalid: [Field 'title' is a required field and can not be nu | 1 | 1 |
 
 What each class means for the MARC record:
 
@@ -89,8 +89,9 @@ Everything else in the suite behaves the same on both releases. The differences:
 | lt5-100-a-space-comma-space | 100 $a only ' , ' (space-comma-space) | FAILED | loaded |
 | lt5-700-a-space-comma-space | 700 $a only ' , ' (space-comma-space) | FAILED | loaded |
 
-- **Regression (25 records):** 100/110/111 with an absent or empty `$a` and only non-name subfields load on sunflower (the empty field is dropped, the instance has no contributor) and are discarded on trillium. Write-up and 10-record repro file: `loadability_tests/regressions/2026-12-18_contributor_without_name/`.
-- **Improvement (6 records):** a name `$a` that is only a comma now loads on trillium.
+- **Worse on trillium (25 records):** 100/110/111 with an absent or empty `$a` and only non-name subfields load on sunflower (the empty field is skipped, the instance has no contributor) and are discarded on trillium.
+- **Better on trillium (6 records):** a name `$a` that is only a comma now loads.
+- **Cause:** not the FOLIO release. The two tenants store different MARC-to-instance mapping rules: trillium's rules for 100/110/111 have no required `$a` and normalise names with `trim_period, trim`, which are the module defaults from before June 2023; sunflower's match the current defaults (section 7). FOLIO fixed this default in December 2023 (MODSOURMAN-1085). Write-up, evidence and a 10-record repro file: `loadability_tests/regressions/2026-12-18_contributor_name_mapping_rules/`.
 
 ## 4. Defects that look fatal but load
 
@@ -113,7 +114,7 @@ This is the first run of the categorised suite, so there is no earlier suite run
 | sunflower | 331 | job 32452: 331 fail | job 32455: 0 fail |
 | trillium | 350 | job 13882: 350 fail | job 13885: 47 fail |
 
-After the first repair every failing record loads on sunflower. On trillium 47 still failed (13 x 100, 13 x 110, 21 x 111): the 100/110/111 regression above, plus junk-`$a` fields that become a field with no `$a` once the junk is removed.
+After the first repair every failing record loads on sunflower. On trillium 47 still failed (13 x 100, 13 x 110, 21 x 111): the 100/110/111 difference above, plus junk-`$a` fields that become a field with no `$a` once the junk is removed.
 
 `marc_repair` then gained `--remove-1xx-without-name` (on by default), which removes a 100/110/111 with no usable name. The same trillium bundle repaired with it:
 
@@ -121,7 +122,7 @@ After the first repair every failing record loads on sunflower. On trillium 47 s
 |---|---|
 | trillium | job 13891: 0 fail of 350 |
 
-Every record that failed on either release now loads after repair on both. See `regressions/2026-12-18_contributor_without_name/`.
+Every record that failed on either release now loads after repair on both. See `regressions/2026-12-18_contributor_name_mapping_rules/`.
 
 ## 7. Environment and module versions
 
@@ -136,6 +137,17 @@ Collected 2026-12-18 from the tenant entitlements API.
 | mod-source-record-manager | 3.10.14 | 4.0.5 |
 | mod-source-record-storage | 5.10.16 | 6.0.5 |
 | data-import-processing-core (library in mod-source-record-manager) | 4.4.9 | 5.0.0 |
+
+### Mapping rules versus the module defaults
+
+The MARC-to-instance mapping rules are tenant data, not code: a tenant keeps the rules it was created or last refreshed with, so results depend on them. Compared with the default rules of the installed mod-source-record-manager version (`rules_diff.py`):
+
+| tenant | defaults compared | differences | tags that differ | 100 contributor-name rule |
+|---|---|---|---|---|
+| sunflower | folio-org/mod-source-record-manager@v3.10.14 | 3 | 856, 907, 998 | same as the default |
+| trillium | folio-org/mod-source-record-manager@v4.0.5 | 15 | 050, 060, 082, 090, 100, 110, 111, 700, 710, 711, 720 | requiredSubfield ['a'] -> None; normalisation trim_punctuation -> trim_period, trim |
+
+Sunflower's differences are local additions (856, 907, 998); trillium's contributor, call-number (050/060/082/090) and 7xx rules are older than the current defaults.
 
 Job ids (parent job hrId), in load order:
 

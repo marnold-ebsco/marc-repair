@@ -344,7 +344,8 @@ INTRO_OPENING = (
     "of those changes can cause data loss. This log documents those changes. It also "
     "reports other things about your records that you may want to know about. A category "
     "marked UNLOADABLE WITHOUT REMEDIATION covers a defect that, based on testing, keeps a "
-    "record from loading in FOLIO until it is corrected; this is separate from data loss."
+    "record from loading in FOLIO until it is corrected; this is separate from data loss. "
+    "What loads can also depend on your FOLIO tenant's MARC-to-instance mapping rules."
 )
 INTRO_LEAD = "The sections below run from most to least urgent:"
 INTRO_SECTIONS = (

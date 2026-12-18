@@ -73,11 +73,12 @@ generated reports and the regression folders. Not committed: `runs/*/raw/` (job-
 
 ## Regressions
 
-- [2026-12-18 contributor without name](regressions/2026-12-18_contributor_without_name/README.md): a 100/110/111
-  with an absent or empty `$a` loads on sunflower and is rejected on trillium.
+- [2026-12-18 contributor name / mapping rules](regressions/2026-12-18_contributor_name_mapping_rules/README.md): a
+  100/110/111 with an absent or empty `$a` loads on sunflower and is rejected on trillium. Cause: the trillium tenant
+  stores pre-2023 mapping rules (tenant data, not the release). `marc_repair --remove-1xx-without-name` handles it.
 
 ## Open items
 
 - (Done) `marc_repair --remove-1xx-without-name` handles the 100/110/111 regression; verified on trillium.
 - Holdings and items are not covered yet.
-- Cause of the trillium behaviour change is unconfirmed.
+- Run `rules_diff.py` for each environment: results depend on the tenant's stored MARC-to-instance mapping rules.

@@ -129,7 +129,7 @@ def technical() -> str:
         rows.append([f, len(ids), n_failed("sunflower", set(ids)), n_failed("trillium", set(ids))])
     rows.append(["**total**", len(IDS), n_failed("sunflower"), n_failed("trillium")])
     a(table(["file", "records", "failed on sunflower", "failed on trillium"], rows))
-    a(f"{len(DIFF)} records behave differently on the two releases (section 3). "
+    a(f"{len(DIFF)} records behave differently on the two tenants (section 3). "
       f"Every failure is an all-or-nothing failure of the single record: the rest of the file loads.\n")
     # 2
     a("## 2. What breaks Data Import, and why\n")
@@ -159,12 +159,15 @@ def technical() -> str:
             [[rid, BASE[rid]["defect"], BASE[rid]["outcome"], RES["trillium"][rid]["outcome"]] for rid in DIFF]))
     worse = [r for r in DIFF if RES["trillium"][r]["outcome"] == "FAILED"]
     better = [r for r in DIFF if RES["sunflower"][r]["outcome"] == "FAILED"]
-    a(f"- **Regression ({len(worse)} records):** 100/110/111 with an absent or empty `$a` and only non-name subfields "
-      "load on sunflower (the empty field is dropped, the instance has no contributor) and are discarded on "
-      "trillium. Write-up and 10-record repro file: "
-      "`loadability_tests/regressions/2026-12-18_contributor_without_name/`.")
-    a(f"- **Improvement ({len(better)} records):** a name `$a` that is only a comma now loads on trillium.\n")
-    # 4
+    a(f"- **Worse on trillium ({len(worse)} records):** 100/110/111 with an absent or empty `$a` and only non-name "
+      "subfields load on sunflower (the empty field is skipped, the instance has no contributor) and are discarded "
+      "on trillium.")
+    a(f"- **Better on trillium ({len(better)} records):** a name `$a` that is only a comma now loads.")
+    a("- **Cause:** not the FOLIO release. The two tenants store different MARC-to-instance mapping rules: "
+      "trillium's rules for 100/110/111 have no required `$a` and normalise names with `trim_period, trim`, which "
+      "are the module defaults from before June 2023; sunflower's match the current defaults (section 7). "
+      "FOLIO fixed this default in December 2023 (MODSOURMAN-1085). Write-up, evidence and a 10-record repro "
+      "file: `loadability_tests/regressions/2026-12-18_contributor_name_mapping_rules/`.\n")    # 4
     a("## 4. Defects that look fatal but load\n")
     a("Records whose defect description suggests they should fail, but that loaded on both releases. "
       "Practitioners often assume these are the cause of a failed record; they are not.\n")
@@ -198,7 +201,7 @@ def technical() -> str:
     left = bundle_failures("trillium", "repaired")
     cc = Counter(tag_of(r) for r in left)
     a(f"After the first repair every failing record loads on sunflower. On trillium {len(left)} still failed "
-      f"({', '.join(f'{v} x {k}' for k, v in sorted(cc.items()))}): the 100/110/111 regression above, plus "
+      f"({', '.join(f'{v} x {k}' for k, v in sorted(cc.items()))}): the 100/110/111 difference above, plus "
       "junk-`$a` fields that become a field with no `$a` once the junk is removed.\n")
     v2 = bundle_failures("trillium", "repaired_v2")
     a("`marc_repair` then gained `--remove-1xx-without-name` (on by default), which removes a 100/110/111 with "
@@ -206,11 +209,31 @@ def technical() -> str:
     a(table(["environment", "loaded after repair (with the new rule)"],
             [["trillium", f"job {JOBS['trillium']['repaired_v2']}: {len(v2)} fail of {n_failed('trillium')}"]]))
     a("Every record that failed on either release now loads after repair on both. See "
-      "`regressions/2026-12-18_contributor_without_name/`.\n")
+      "`regressions/2026-12-18_contributor_name_mapping_rules/`.\n")
     # 7
     a("## 7. Environment and module versions\n")
     a(f"Collected {meta_s['collected']} from the tenant entitlements API.\n")
     a(versions_table())
+    a("### Mapping rules versus the module defaults\n")
+    a("The MARC-to-instance mapping rules are tenant data, not code: a tenant keeps the rules it was created or "
+      "last refreshed with, so results depend on them. Compared with the default rules of the installed "
+      "mod-source-record-manager version (`rules_diff.py`):\n")
+    rrows = []
+    for env, _ in ENVS:
+        mv = META[env].get("mapping_rules_vs_default", {})
+        diffs = mv.get("differences", [])
+        name = [c for c in diffs if c["tag"] == "100" and c["target"] == "contributors.name"]
+        if name:
+            d0, t0 = name[0]["default"][0], name[0]["tenant"][0]
+            rule = (f"requiredSubfield {d0['requiredSubfield']} -> {t0['requiredSubfield']}; "
+                    f"normalisation {', '.join(d0['conditions'])} -> {', '.join(t0['conditions'])}")
+        else:
+            rule = "same as the default"
+        rrows.append([env, mv.get("default_source", "?"), len(diffs),
+                      ", ".join(sorted({c["tag"] for c in diffs})), rule])
+    a(table(["tenant", "defaults compared", "differences", "tags that differ", "100 contributor-name rule"], rrows))
+    a("Sunflower's differences are local additions (856, 907, 998); trillium's contributor, call-number "
+      "(050/060/082/090) and 7xx rules are older than the current defaults.\n")
     a("Job ids (parent job hrId), in load order:\n")
     a(table(["step", "sunflower", "trillium"],
             [[k, JOBS["sunflower"][k], JOBS["trillium"][k]] for k in ("1", "2", "3", "4", "5", "bundle", "repaired")]))
@@ -284,7 +307,7 @@ def plain() -> str:
       "subfield. For 100/110 the subfields that carry no name are `$e`, `$0`, `$4`; for 111 also `$j`, `$q`.")
     a("- **A missing or empty `$a`** with only those subfields: loads on **Sunflower** (the empty "
       "field is dropped, the instance simply has no contributor) but **the whole record is rejected on "
-      "Trillium**. This is the one significant change between the two releases.")
+      "Trillium**. This depends on the tenant's mapping rules (section 5).")
     a("- 130 (and 240, 242, 245, 246, 210, 222, 247) never fail, with or without `$a`.\n")
     a("### Added entries: 700, 710, 711, 720\n")
     a("- **Loads:** a real name in `$a`, or no `$a` but one of the name-bearing subfields: 700 `b c d f g j k l n "
@@ -322,15 +345,24 @@ def plain() -> str:
     a("Not a cause: wrong indicators, short 008, bad leader values, language codes, duplicate 245/100/008, "
       "missing 001, and the loaded-fine cases in section 2.\n")
     a("## 5. Differences between Sunflower and Trillium\n")
-    a(f"{len(DIFF)} of the {len(IDS)} test records behave differently:\n")
+    a(f"{len(DIFF)} of the {len(IDS)} test records behave differently on the two test tenants:\n")
     a("- **Worse on Trillium (25 records):** a 100/110/111 with a missing or empty `$a` and only non-name "
       "subfields. Sunflower loaded the record without a contributor; Trillium rejects the whole record.")
-    a("- **Better on Trillium (6 records):** a name `$a` that is only a comma now loads.")
+    a("- **Better on Trillium (6 records):** a name `$a` that is only a comma loads.")
     a("- Everything else tested behaves the same.\n")
+    a("**The cause is the tenant's mapping rules, not the FOLIO release.** The rules that turn a MARC record into "
+      "an instance are stored in each tenant, so a tenant created or last refreshed under an older release keeps "
+      "the older rules after an upgrade. Trillium's test tenant stores rules from before June 2023, in which the "
+      "100/110/111 name has no required `$a` and trailing punctuation is trimmed differently; Sunflower's match "
+      "the current defaults, which skip a name field with no `$a`. FOLIO changed the default in December 2023 "
+      "(MODSOURMAN-1085). To check your own tenant, read `GET /mapping-rules/marc-bib`, tag 100, the entity whose "
+      "target is `contributors.name`: `requiredSubfield` should be `[\"a\"]`.\n")
     a("## 6. Limits of this testing\n")
     a("- Bibliographic records only; holdings and items were not tested.")
     a("- The default Create instance and SRS MARC Bib profile; custom field mapping profiles can change what "
       "is required.")
+    a("- Results depend on the tenant's MARC-to-instance mapping rules (section 5), which differ between the two "
+      "test tenants. Check your own tenant's rules before relying on a single result.")
     a("- Two test releases on one shared test system. Results can change with a FOLIO upgrade; the "
       "suite is re-run after major releases.")
     a("- The oversized-record case comes from an earlier run and was not re-loaded in this one.\n")

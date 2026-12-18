@@ -13,13 +13,23 @@ current state and open items.
 Done: category files `loadability_tests/records/1_..5_*.mrc` (+ `oversized.mrc`), `build.py`/`build_parts.py`,
 `analyze.py` (log JSON -> `results.tsv`), `bundle.py`, `probe_upload.py`, runs in
 `loadability_tests/runs/2026-12-18_{sunflower,trillium}_run1/` (results, failing bundles, repaired bundles), and the
-regression write-up + repro records in `loadability_tests/regressions/2026-12-18_contributor_without_name/`.
+regression write-up + repro records in `loadability_tests/regressions/2026-12-18_contributor_name_mapping_rules/`.
 Findings: the Data Import API upload works but the job then stalls at NEW/INITIALIZATION, so loads are done in the UI,
 ONE job at a time (running five at once truncated logs and stalled two jobs). Job logs: a parent job has a child job;
 read the child's `/metadata-provider/jobLogEntries/{id}`; `sourceRecordOrder` is the 0-based file order. All 331
 sunflower and 350 trillium failures load after `marc_repair` EXCEPT 47 on trillium (see below).
 Still to do: reports (`loadability_tests/reports/`), suite README, commit.
 
+### KEY FINDING (2026-12-18) -- FOLIO load results depend on the tenant's stored MARC-to-instance mapping rules
+
+The sunflower-vs-trillium "regression" (100/110/111 with no `$a`) is NOT a release change. Mapping rules are tenant data
+(`GET /mapping-rules/marc-bib`): trillium's stored 100/110/111 name rule has no `requiredSubfield: ["a"]` and uses
+`trim_period, trim` (the module defaults from before June 2023); sunflower's equal the current defaults (FOLIO fixed
+the default in Dec 2023, MODSOURMAN-1085, which changed only the default file). `loadability_tests/rules_diff.py`
+records each tenant's differences from the module defaults in `metadata.json` (defaults are fetched from GitHub for
+the installed SRM version; nothing is archived). Documented in the regression README, both reports, the main README
+("What loads in FOLIO depends on"), the PDF log intro and docs/REPAIR_CATEGORIES.md. Unknown: why the trillium tenant
+has old rules. Do NOT call the restore-default-rules endpoint on the shared bugfest tenants without asking.
 ### DONE (committed fe840e2, 2026-12-18; VERIFIED on trillium, job 13891: 0 of 350 failed) -- `--remove-1xx-without-name` (default on)
 
 Decided with the user: remove the whole 100/110/111 when it has no usable name (new category `removed_1xx_without_name`,

@@ -39,7 +39,7 @@ Loaded fine: a 245 with no `$a` (only `$b`, only `$c`, whitespace or `.`), a 008
 
 - **Loads:** a real name in `$a`; any field that has a name-bearing subfield even if `$a` is blank.
 - **Fails:** a `$a` that is only whitespace or punctuation, when the field has no name-bearing subfield. For 100/110 the subfields that carry no name are `$e`, `$0`, `$4`; for 111 also `$j`, `$q`.
-- **A missing or empty `$a`** with only those subfields: loads on **Sunflower** (the empty field is dropped, the instance simply has no contributor) but **the whole record is rejected on Trillium**. This is the one significant change between the two releases.
+- **A missing or empty `$a`** with only those subfields: loads on **Sunflower** (the empty field is dropped, the instance simply has no contributor) but **the whole record is rejected on Trillium**. This depends on the tenant's mapping rules (section 5).
 - 130 (and 240, 242, 245, 246, 210, 222, 247) never fail, with or without `$a`.
 
 ### Added entries: 700, 710, 711, 720
@@ -72,15 +72,18 @@ Not a cause: wrong indicators, short 008, bad leader values, language codes, dup
 
 ## 5. Differences between Sunflower and Trillium
 
-31 of the 1270 test records behave differently:
+31 of the 1270 test records behave differently on the two test tenants:
 
 - **Worse on Trillium (25 records):** a 100/110/111 with a missing or empty `$a` and only non-name subfields. Sunflower loaded the record without a contributor; Trillium rejects the whole record.
-- **Better on Trillium (6 records):** a name `$a` that is only a comma now loads.
+- **Better on Trillium (6 records):** a name `$a` that is only a comma loads.
 - Everything else tested behaves the same.
+
+**The cause is the tenant's mapping rules, not the FOLIO release.** The rules that turn a MARC record into an instance are stored in each tenant, so a tenant created or last refreshed under an older release keeps the older rules after an upgrade. Trillium's test tenant stores rules from before June 2023, in which the 100/110/111 name has no required `$a` and trailing punctuation is trimmed differently; Sunflower's match the current defaults, which skip a name field with no `$a`. FOLIO changed the default in December 2023 (MODSOURMAN-1085). To check your own tenant, read `GET /mapping-rules/marc-bib`, tag 100, the entity whose target is `contributors.name`: `requiredSubfield` should be `["a"]`.
 
 ## 6. Limits of this testing
 
 - Bibliographic records only; holdings and items were not tested.
 - The default Create instance and SRS MARC Bib profile; custom field mapping profiles can change what is required.
+- Results depend on the tenant's MARC-to-instance mapping rules (section 5), which differ between the two test tenants. Check your own tenant's rules before relying on a single result.
 - Two test releases on one shared test system. Results can change with a FOLIO upgrade; the suite is re-run after major releases.
 - The oversized-record case comes from an earlier run and was not re-loaded in this one.

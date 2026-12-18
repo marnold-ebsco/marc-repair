@@ -258,6 +258,19 @@ Once `working/b2_lexicon.json` exists, `marc_repair.py` picks it up
 automatically; no flag needed unless you want a different path
 (`--b2-lexicon PATH`) or want it off (`--no-b2-lexicon`).
 
+### What "loads in FOLIO" depends on
+
+The **UNLOADABLE WITHOUT REMEDIATION** labels, and the rules behind them (what FOLIO treats as a blank or
+unusable name, which empty `$a` fields it rejects, and so on), come from test loads into FOLIO test tenants
+(bugfest Sunflower and Trillium; see `loadability_tests/`). They are a guide, not a guarantee, because what Data
+Import accepts depends partly on the tenant's **MARC-to-instance mapping rules**. Those rules are tenant data
+(stored by mod-source-record-manager, `/mapping-rules/marc-bib`), so a tenant created or last refreshed under an
+older release keeps the older rules even after an upgrade, and loads some records differently from a tenant on
+the current defaults. Example: a 100/110/111 with no `$a` loads on a tenant with the current default rules (the
+empty field is skipped) but the whole record is rejected on a tenant with the pre-December-2023 rules.
+The repairs are chosen to be safe under both. `loadability_tests/rules_diff.py` shows how a tenant's stored rules
+differ from the module defaults (it keeps only the differences; default rule sets are fetched on demand, not
+archived).
 ### Logging
 
 Every run that changes or flags anything writes one combined,

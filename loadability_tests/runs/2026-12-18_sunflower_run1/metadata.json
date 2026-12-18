@@ -21,5 +21,45 @@
     "mod-di-converter-storage": [
       "2.4.3"
     ]
+  },
+  "mapping_rules_vs_default": {
+    "tags_compared": 118,
+    "differences": [
+      {
+        "tag": "856",
+        "target": "electronicAccess.linkText",
+        "default": [
+          {
+            "conditions": [
+              "remove_ending_punc, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "y"
+          }
+        ],
+        "tenant": [
+          {
+            "conditions": [
+              "remove_ending_punc, trim"
+            ],
+            "requiredSubfield": null,
+            "subfield": "yz"
+          }
+        ]
+      },
+      {
+        "tag": "907",
+        "target": "*",
+        "default": "absent",
+        "tenant": "present"
+      },
+      {
+        "tag": "998",
+        "target": "*",
+        "default": "absent",
+        "tenant": "present"
+      }
+    ],
+    "default_source": "folio-org/mod-source-record-manager@v3.10.14"
   }
 }

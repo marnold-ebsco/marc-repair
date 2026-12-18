@@ -1,6 +1,6 @@
 """Build repro_records.mrc for the contributor-without-name regression.
 
-Run: .venv/bin/python loadability_tests/regressions/2026-12-18_contributor_without_name/build_repro.py
+Run: .venv/bin/python loadability_tests/regressions/2026-12-18_contributor_name_mapping_rules/build_repro.py
 Records reuse the suite's valid baseline (001, 008, 245, 907) with one 1xx field each.
 """
 

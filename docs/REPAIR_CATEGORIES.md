@@ -18,6 +18,10 @@ line covers a defect that keeps the record from loading in FOLIO Data Import as
 delivered (the record, not this tool's output). It is separate from the DATA LOSS
 call and printed once per category, never per detail line. The set lives in
 `_CHECK_UNLOADABLE` in `marc_repair_lib/report.py`.
+Whether a record loads can also depend on the FOLIO tenant's stored MARC-to-instance mapping
+rules (tenant data, kept from the release the tenant was created or last refreshed under), so the
+label reflects test loads into FOLIO test tenants and is not a guarantee. See the README section on
+what loading in FOLIO depends on.
 
 "Logged by default" below means *listed in full* (every matching record,
 not just the header + count): a small curated set of categories -- real
