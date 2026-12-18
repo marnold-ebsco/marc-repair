@@ -325,8 +325,8 @@ def plain() -> str:
                 "A 245 with **no `$a`**: the field has only `$b`, or only `$c`.",
                 "A 245 whose `$a` is **present but blank** (only spaces; see A1) or contains **only a period** "
                 "(`.`).",
-                "A 008 **shorter** than 40 characters (tested at 30). A 008 **longer** than 40 characters was "
-                "not tested.",
+                "A 008 **shorter** than 40 characters (tested at 30 and 39), an empty or all-blank 008, and a "
+                "008 **longer** than 40 characters (tested at 41 and 60).",
                 "No 001, or two 001s.",
                 "Duplicate 100, 245 or 008 fields.",
                 "Wrong indicators.",
@@ -451,7 +451,7 @@ def plain() -> str:
             "test tenants. Check your own tenant's rules before relying on a single result.",
             "Two test releases on one shared test system. Results can change with a FOLIO upgrade; the suite is "
             "re-run after major releases.",
-            "A 008 longer than 40 characters was not tested."])),
+            "A 008 longer than 40 characters was tested only at 41 and 60 characters."])),
         ("Malformed records", [
             "Malformed records (A5) will not import, and certain kinds can cause Data Import to reject the whole "
             "file or to drop log entries for good records around them. We did not have the time to trace which "

@@ -62,7 +62,7 @@ Every section is numbered and every subsection lettered, so any point can be cit
 >
 > - **2A.1** A 245 with **no `$a`**: the field has only `$b`, or only `$c`.
 > - **2A.2** A 245 whose `$a` is **present but blank** (only spaces; see A1) or contains **only a period** (`.`).
-> - **2A.3** A 008 **shorter** than 40 characters (tested at 30). A 008 **longer** than 40 characters was not tested.
+> - **2A.3** A 008 **shorter** than 40 characters (tested at 30 and 39), an empty or all-blank 008, and a 008 **longer** than 40 characters (tested at 41 and 60).
 > - **2A.4** No 001, or two 001s.
 > - **2A.5** Duplicate 100, 245 or 008 fields.
 > - **2A.6** Wrong indicators.
@@ -167,7 +167,7 @@ Every section is numbered and every subsection lettered, so any point can be cit
 > - **B1.2** The default Create instance and SRS MARC Bib profile; custom field mapping profiles can change what is required.
 > - **B1.3** Results depend on the tenant's MARC-to-instance mapping rules (4B), which differ between the two test tenants. Check your own tenant's rules before relying on a single result.
 > - **B1.4** Two test releases on one shared test system. Results can change with a FOLIO upgrade; the suite is re-run after major releases.
-> - **B1.5** A 008 longer than 40 characters was not tested.
+> - **B1.5** A 008 longer than 40 characters was tested only at 41 and 60 characters.
 
 ### B2. Malformed records
 
