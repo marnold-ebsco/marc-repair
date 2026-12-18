@@ -4709,6 +4709,75 @@ class TestNormalizeSubfield9To0:
 # normalize_smart_characters -- typographic Unicode -> plain ASCII
 # ---------------------------------------------------------------------------
 
+class TestStripControlChars:
+    def _parsed(self, text):
+        return m.ParsedRecord(
+            leader="000000000a" + "0" * 14, entries=[],
+            fields=[m.Field_("245", "10", [("a", text)])],
+        )
+
+    def test_strips_nul(self):
+        parsed = self._parsed("A\x00B")
+        details = m.strip_control_chars(parsed)
+        assert parsed.fields[0].subfields == [("a", "AB")]
+        assert details == ["removed 1 NUL character(s) from =245 $a"]
+
+    def test_strips_whole_esc_designation(self):
+        parsed = self._parsed("A\x1b(BB\x1b$1C")
+        details = m.strip_control_chars(parsed)
+        assert parsed.fields[0].subfields == [("a", "ABC")]
+        assert details == ["removed 2 ESC character(s) from =245 $a"]
+
+    def test_lone_esc_and_clean_text(self):
+        parsed = self._parsed("A\x1bB")
+        m.strip_control_chars(parsed)
+        assert parsed.fields[0].subfields == [("a", "AB")]
+        clean = self._parsed("plain")
+        assert m.strip_control_chars(clean) == []
+
+    def test_control_fields_untouched(self):
+        parsed = m.ParsedRecord(
+            leader="0" * 24, entries=[],
+            fields=[m.Field_("008", None, None, content="a\x00b")],
+        )
+        assert m.strip_control_chars(parsed) == []
+
+    def test_switch_off_leaves_text(self, tmp_path):
+        parsed = m.ParsedRecord(
+            leader=_SYNTHETIC_LEADER, entries=[],
+            fields=[
+                m.Field_("001", None, None, content="rec9"),
+                m.Field_("008", None, None, content="x" * 40),
+                m.Field_("245", "10", [("a", "A\x00B")]),
+            ],
+        )
+        src = tmp_path / "c.mrc"
+        src.write_bytes(m.assemble_marc(parsed))
+        out = tmp_path / "out.mrc"
+        assert m.main([str(src), "-o", str(out), "--no-strip-control-chars",
+                       "--log", str(tmp_path / "r.log")]) == 0
+        assert b"\x00" in out.read_bytes().split(b"\x1e", 1)[1]
+
+    def test_default_run_strips_and_logs(self, tmp_path):
+        parsed = m.ParsedRecord(
+            leader=_SYNTHETIC_LEADER, entries=[],
+            fields=[
+                m.Field_("001", None, None, content="rec8"),
+                m.Field_("008", None, None, content="x" * 40),
+                m.Field_("245", "10", [("a", "A\x00B\x1b(B")]),
+            ],
+        )
+        src = tmp_path / "c.mrc"
+        src.write_bytes(m.assemble_marc(parsed))
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "r.log"
+        assert m.main([str(src), "-o", str(out), "--log", str(log)]) == 0
+        results = m.repair_text(m._read_text(str(out)))
+        f245 = next(f for f in results[0].fields if f.tag == "245")
+        assert f245.subfields == [("a", "AB")]
+        assert "stripped_control_chars" in _resolve_log(log).read_text(encoding="utf-8")
+
+
 class TestNormalizeSmartCharacters:
     def test_replaces_curly_quotes_and_em_dash(self):
         parsed = m.ParsedRecord(

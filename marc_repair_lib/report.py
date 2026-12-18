@@ -99,6 +99,7 @@ _INFORMATIONAL = {
     "fixed_misplaced_subfield_code",
     "invalid_tag",
     "normalized_smart_characters",
+    "stripped_control_chars",
     "transcoded_marc8",
     "dangling_880_link",
     "invalid_isbn_issn_checksum",
@@ -483,6 +484,8 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "authority-control-number code).",
     "normalized_smart_characters": 'Typographic ("smart") quotes/dashes were flattened to their plain-ASCII '
     "equivalents.",
+    "stripped_control_chars": "Stray NUL (0x00) and ESC (0x1b) control characters were removed from "
+    "subfield text; they are not valid in UTF-8 and can make a record fail to load.",
     "transcoded_marc8": "A MARC-8/ANSEL-encoded record was converted to UTF-8 and the leader's "
     "encoding byte flipped to match.",
     "fixed_misplaced_subfield_code": "A space was detected between the subfield delimiter character and the "
@@ -719,6 +722,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "moved_extra_852_c_to_z": "NO DATA LOSS",
     "normalized_subfield_9_to_0": "NO DATA LOSS",
     "normalized_smart_characters": "NO DATA LOSS",
+    "stripped_control_chars": "NO DATA LOSS",
     "transcoded_marc8": "NO DATA LOSS",
     "fixed_misplaced_subfield_code": "NO DATA LOSS",
     "removed_null_identifier": "NO DATA LOSS",

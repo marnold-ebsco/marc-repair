@@ -221,6 +221,14 @@ BIB_ROWS = [
         '`--no-normalize-subfield-9`',
     ),
     CategoryRow(
+        "Control-character removal", "Removed NUL/ESC characters",
+        "Yes (`--no-remove-control-chars`)",
+        "`stripped_control_chars`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, "
+        "not even via --log-full",
+        '`--no-remove-control-chars`',
+    ),
+    CategoryRow(
         "Smart-character normalization", "Replaced characters",
         "Yes (`--no-normalize-smart-characters`)",
         "`normalized_smart_characters`", "INFORMATIONAL",
@@ -893,6 +901,13 @@ HOLDINGS_ROWS = [
     CategoryRow(
         "$9 -> $0 normalization", "Renamed subfield code", "Yes, always",
         "`normalized_subfield_9_to_0`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, "
+        "not even via --log-full",
+        "-- (no switch -- always runs and always logged)",
+    ),
+    CategoryRow(
+        "Control-character removal", "Removed NUL/ESC characters",
+        "Yes, always", "`stripped_control_chars`", "INFORMATIONAL",
         "No -- INFORMATIONAL categories are never listed in full, "
         "not even via --log-full",
         "-- (no switch -- always runs and always logged)",

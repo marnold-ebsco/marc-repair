@@ -93,6 +93,7 @@ infer it from a category's DATA LOSS/POSSIBLE DATA LOSS label alone.
 | 999 -> 945 remap | Renamed field tag | **No** (`--remap-999-to-945` to enable) | `remapped_999_to_945` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--remap-999-to-945` |
 | 999 -> 949 move (never with `--source-system sirsi`) | Renamed field tag | Yes (`--no-move-999-to-949`) | `moved_999_to_949` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-move-999-to-949` |
 | $9 -> $0 normalization | Renamed subfield code | Yes (`--no-normalize-subfield-9`) | `normalized_subfield_9_to_0` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-normalize-subfield-9` |
+| Control-character removal | Removed NUL/ESC characters | Yes (`--no-remove-control-chars`) | `stripped_control_chars` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-remove-control-chars` |
 | Smart-character normalization | Replaced characters | Yes (`--no-normalize-smart-characters`) | `normalized_smart_characters` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-normalize-smart-characters` |
 | Misplaced subfield code (a stray space right after the delimiter, immediately followed by the real code, e.g. raw `\x1f c2000.` meaning `$c` "c2000.") | Corrected code/data split -- runs before invalid-code removal below, so these are recovered instead of discarded | Yes (`--no-fix-misplaced-subfield-codes`) | `fixed_misplaced_subfield_code` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | `--no-fix-misplaced-subfield-codes` (leaves it for invalid subfield code removal below instead) |
 | Invalid subfield code removal | Removed subfield | Yes, always | `removed_invalid_subfield` | FIXED/REQUIRES ATTENTION | **Yes** | -- (no switch -- unusable data with no safe way to guess what it should have been, always removed) |
@@ -167,6 +168,7 @@ infer it from a category's DATA LOSS/POSSIBLE DATA LOSS label alone.
 | Mojibake fix | Re-decoded field data | Yes, always | `fixed_mojibake` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
 | Leader bytes 05/06/17 defaulted (holdings-specific byte 6 -> `u`, byte 17 code set) | Defaulted leader byte | Yes, always | `holdings_leader_byte_defaulted` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
 | $9 -> $0 normalization | Renamed subfield code | Yes, always | `normalized_subfield_9_to_0` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
+| Control-character removal | Removed NUL/ESC characters | Yes, always | `stripped_control_chars` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
 | Smart-character normalization | Replaced characters | Yes, always | `normalized_smart_characters` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
 | Misplaced subfield code (a stray space right after the delimiter, immediately followed by the real code, e.g. raw `\x1f c2000.` meaning `$c` "c2000.") | Corrected code/data split -- runs before invalid-code removal below, so these are recovered instead of discarded | Yes, always | `fixed_misplaced_subfield_code` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- |
 | Invalid subfield code removal | Removed subfield | Yes, always | `removed_invalid_subfield` | FIXED/REQUIRES ATTENTION | **Yes** | -- (no switch -- always runs and always logged) |
@@ -222,6 +224,7 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 | `--fix-bad-indicators` | both | on | `fix_bad_indicators` | `padded_indicators` |  |
 | `--fix-mojibake` | both | on | `fix_mojibake` | `fixed_mojibake` |  |
 | `--fix-invalid-leader-bytes` | both | on | `fix_invalid_leader_bytes` | `leader_byte_defaulted`, `holdings_leader_byte_defaulted` |  |
+| `--remove-control-chars` | both | on | `strip_control_chars` | `stripped_control_chars` | `--strip-control-chars`, `--no-strip-control-chars` |
 | `--normalize-subfield-9` | both | on | `normalize_subfield_9` | `normalized_subfield_9_to_0` |  |
 | `--normalize-smart-characters` | both | on | `normalize_smart_characters` | `normalized_smart_characters` |  |
 | `--fix-misplaced-subfield-codes` | both | on | `fix_misplaced_subfield_codes` | `fixed_misplaced_subfield_code` |  |
@@ -305,7 +308,7 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 |---|---|
 | `--group-duplicate-fields` | `--merge-duplicate-040`, `--move-duplicate-100-to-700`, `--move-duplicate-240-to-730`, `--move-duplicate-245-to-246`, `--recode-misfiled-duplicate-245`, `--remove-duplicate-non-repeatable-fields`, `--merge-duplicate-010` |
 | `--group-marc8-encoding` | `--transcode-marc8`, `--fix-marc8-diacritic-escapes`, `--marc8-corpus-lookup`, `--fix-mojibake` |
-| `--group-normalization` | `--normalize-smart-characters`, `--normalize-subfield-9`, `--fix-bad-indicators`, `--fix-008-length`, `--fix-invalid-leader-bytes`, `--fix-misaligned-008`, `--fix-language-code-case`, `--split-041-language-codes` |
+| `--group-normalization` | `--normalize-smart-characters`, `--remove-control-chars`, `--normalize-subfield-9`, `--fix-bad-indicators`, `--fix-008-length`, `--fix-invalid-leader-bytes`, `--fix-misaligned-008`, `--fix-language-code-case`, `--split-041-language-codes` |
 | `--group-structural-salvage` | `--reattach-orphaned-fields`, `--fix-invalid-tags`, `--fix-misplaced-subfield-codes`, `--remove-empty-fields`, `--remove-null-identifiers`, `--remove-whitespace-only-subfields` |
 | `--group-placeholders` | `--add-default-245`, `--add-default-008`, `--add-missing-852-location`, `--add-missing-852c` |
 | `--group-heading-cleanup` | `--recode-title-only-7xx`, `--recode-6xx-b-to-a`, `--recode-miscoded-subfields`, `--remove-fields-missing-required-a`, `--remove-1xx-without-name`, `--check-880-missing-6` |

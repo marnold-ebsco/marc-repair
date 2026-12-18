@@ -120,6 +120,7 @@ from .patching import (
     move_duplicate_240_to_730,
     move_duplicate_245_to_246,
     normalize_smart_characters,
+    strip_control_chars,
     normalize_subfield_9_to_0,
     parse_ensure_field_spec,
     pick_unused_9xx_tag,
@@ -483,6 +484,7 @@ _HOLDINGS_ALWAYS_ACTIVE_CATEGORIES = {
     "holdings_leader_byte_defaulted",
     "normalized_subfield_9_to_0",
     "normalized_smart_characters",
+    "stripped_control_chars",
     "fixed_misplaced_subfield_code",
     "removed_invalid_subfield",
     "field_removed_because_missing_a",
@@ -908,6 +910,9 @@ def repair_holdings_records(
             if on("normalize_smart_characters"):
                 for detail in normalize_smart_characters(parsed):
                     log("normalized_smart_characters", True, i, rec_id, detail)
+            if on("strip_control_chars"):
+                for detail in strip_control_chars(parsed, strip_esc=False):
+                    log("stripped_control_chars", True, i, rec_id, detail)
             if on("fix_misplaced_subfield_codes"):
                 for detail in fix_misplaced_subfield_codes(parsed):
                     log("fixed_misplaced_subfield_code", True, i, rec_id, detail)
@@ -2910,6 +2915,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     rec_id = record_identifier(parsed)
                     for detail in normalize_smart_characters(parsed):
                         log("normalized_smart_characters", True, i, rec_id, detail)
+                if args.strip_control_chars:
+                    rec_id = record_identifier(parsed)
+                    for detail in strip_control_chars(parsed):
+                        log("stripped_control_chars", True, i, rec_id, detail)
                 if args.fix_misplaced_subfield_codes:
                     rec_id = record_identifier(parsed)
                     for detail in fix_misplaced_subfield_codes(parsed):
@@ -3366,6 +3375,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("normalized_subfield_9_to_0")
     if args.normalize_smart_characters:
         active_categories.add("normalized_smart_characters")
+    if args.strip_control_chars:
+        active_categories.add("stripped_control_chars")
     if args.fix_misplaced_subfield_codes:
         active_categories.add("fixed_misplaced_subfield_code")
     if args.recode_title_only_7xx:

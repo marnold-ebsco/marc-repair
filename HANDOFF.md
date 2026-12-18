@@ -46,8 +46,13 @@ outright on both tenants; the encoding file's logs are incomplete every time).
 
 **TO DO -- marc_repair fixes (none started; each new check needs a registry switch, group, gating, docs, tests).
 Token estimates are rough guesses, most important first:**
-1. (~40-60k) NUL (0x00) and ESC (0x1b) inside a field are not detected or removed. NUL was missing from the DI log in 3/3
-   loads. New check: strip or flag them.
+1. DONE (2026-12-18, committed): NUL (0x00) and ESC (0x1b) inside subfield text are stripped and logged as INFORMATIONAL
+   `stripped_control_chars`. Switch `--remove-control-chars` (aliases `--strip-control-chars`, `--no-strip-control-chars`),
+   group `normalization`. Control fields (001/008...) untouched. ESC is stripped only when leader/09 is `a` (after the
+   MARC-8 transcode); holdings strip NUL only, because that pipeline keeps ESC on purpose (`holdings_escape_sequence`).
+   Verified on `loadability_tests/records/6_encoding.mrc` (NUL and ESC titles both become `AB`). NOT yet re-loaded into
+   FOLIO. 1462 tests pass, flake8 clean. Reference: the old `marcfix` bash/awk script did a blunt file-wide `tr -d '\000'`
+   and only flagged ESC at the start of `$a`.
 2. (~50-80k) Leader/09 blank with REAL UTF-8 bytes is "transcoded from MARC-8" and corrupts the text (e-acute becomes
    "(c)" + flat sign). Detect valid UTF-8 and flip only the leader to `a`. Least understood: the MARC-8 path was not read.
 3. (~40-70k) Leader/09 blank with a Latin-1 byte (e9) silently drops the character while the log says NO DATA LOSS.

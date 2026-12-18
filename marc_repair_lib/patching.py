@@ -4341,6 +4341,67 @@ def normalize_smart_characters(parsed: ParsedRecord) -> list[str]:
     return details
 
 
+#: An ESC character-set designation as MARC-8 writes it (`ESC ( B`,
+#: `ESC $ 1`, `ESC , 1` ...) -- removed whole so no "(B" residue is left --
+#: or else a lone ESC. NUL is removed outright.
+_CONTROL_CHAR_RE = re.compile(r"\x1b(?:\$[(),\-]?|[(),\-])[0-~]|\x1b|\x00")
+
+
+def _strip_control_chars(text: str, strip_esc: bool = True) -> tuple[str, int, int]:
+    """(cleaned text, NULs removed, ESCs removed). One ESC sequence counts as one."""
+    if "\x00" not in text and (not strip_esc or "\x1b" not in text):
+        return text, 0, 0
+    nuls = escs = 0
+
+    def _drop(match: re.Match) -> str:
+        nonlocal nuls, escs
+        if match.group() == "\x00":
+            nuls += 1
+        elif strip_esc:
+            escs += 1
+        else:
+            return match.group()
+        return ""
+    return _CONTROL_CHAR_RE.sub(_drop, text), nuls, escs
+
+
+def strip_control_chars(parsed: ParsedRecord, strip_esc: bool | None = None) -> list[str]:
+    """Remove NUL (0x00) and ESC (0x1b) from subfield text. Must run AFTER the
+    MARC-8 -> UTF-8 transcode, which consumes legitimate ESC sequences; any ESC
+    left is stray and never valid in UTF-8. Control fields (001/008...) are left
+    alone: removing a byte there would shift fixed positions.
+
+    `strip_esc` defaults to "only when leader/09 is `a`" (UTF-8, i.e. already
+    transcoded). Holdings pass False: that pipeline keeps ESC on purpose and
+    flags it as `holdings_escape_sequence`."""
+    if strip_esc is None:
+        strip_esc = parsed.leader[9:10] == "a"
+    details = []
+    for f in parsed.fields:
+        if f.is_control():
+            continue
+        nul_total = esc_total = 0
+        codes_touched: list[str] = []
+        new_subfields = []
+        for code, data in f.subfields:
+            new_data, nuls, escs = _strip_control_chars(data, strip_esc)
+            if nuls or escs:
+                nul_total += nuls
+                esc_total += escs
+                codes_touched.append(code)
+            new_subfields.append((code, new_data))
+        if nul_total or esc_total:
+            f.subfields = new_subfields
+            parts = []
+            if nul_total:
+                parts.append(f"{nul_total} NUL")
+            if esc_total:
+                parts.append(f"{esc_total} ESC")
+            codes = ",".join(f"${c}" for c in codes_touched)
+            details.append(f"removed {' and '.join(parts)} character(s) from ={f.tag} {codes}")
+    return details
+
+
 def _sloppy_cp1252_char(byte: int) -> str:
     """The character a Windows "ANSI" tool shows for `byte`. Python's
     cp1252 codec rejects the five bytes Microsoft left undefined (0x81,
