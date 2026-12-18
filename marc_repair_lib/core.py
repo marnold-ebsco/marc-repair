@@ -977,6 +977,7 @@ def split_bib_holdings(
     chunk_size: int = 16 * 1024 * 1024,
     on_progress: Callable[[int], None] | None = None,
     on_record: Callable[[int], None] | None = None,
+    authority_path: str | None = None,
 ) -> dict[str, int]:
     """Split a MARC file into separate bib/holdings/unclassified files by
     each record's leader byte 6 alone, streaming raw bytes with no
@@ -993,10 +994,18 @@ def split_bib_holdings(
     with the running total record count so far -- both exist purely so a
     caller can show liveness on a large file; neither affects the split.
 
-    Returns counts: {"bib": n, "holdings": n, "unclassified": n}.
+    If `authority_path` is given, authority records (leader/06 "z") go to that
+    file (also only created if needed) and are counted under "authority"
+    instead of "unclassified".
+
+    Returns counts: {"bib": n, "holdings": n, "unclassified": n} (plus
+    "authority": n when `authority_path` is given).
     """
     counts = {"bib": 0, "holdings": 0, "unclassified": 0}
+    if authority_path is not None:
+        counts["authority"] = 0
     unclassified_fh = None
+    authority_fh = None
     # Compact (drop the already-consumed prefix of `buf`) only once this
     # much of it has been consumed, rather than on every single record --
     # slicing `buf` is itself an O(len(buf)) copy, so doing it per record
@@ -1024,17 +1033,23 @@ def split_bib_holdings(
                         record = buf[pos:idx + 1]
                         pos = idx + 1
                         kind = classify_bib_or_holdings(record)
+                        if kind == "unclassified" and authority_path is not None and record[6:7] == b"z":
+                            kind = "authority"
                         counts[kind] += 1
                         if kind == "bib":
                             bib_fh.write(record)
                         elif kind == "holdings":
                             holdings_fh.write(record)
+                        elif kind == "authority":
+                            if authority_fh is None:
+                                authority_fh = open(authority_path, "wb")
+                            authority_fh.write(record)
                         else:
                             if unclassified_fh is None:
                                 unclassified_fh = open(unclassified_path, "wb")
                             unclassified_fh.write(record)
                         if on_record is not None:
-                            on_record(counts["bib"] + counts["holdings"] + counts["unclassified"])
+                            on_record(sum(counts.values()))
                     if pos > compact_threshold:
                         buf = buf[pos:]
                         pos = 0
@@ -1053,6 +1068,8 @@ def split_bib_holdings(
         finally:
             if unclassified_fh is not None:
                 unclassified_fh.close()
+            if authority_fh is not None:
+                authority_fh.close()
     return counts
 
 

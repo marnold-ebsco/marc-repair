@@ -729,6 +729,15 @@ BIB_ROWS = [
         "`--source-system sierra|wms|sirsi|other`",
     ),
     CategoryRow(
+        "Authority record (leader/06 z) -- not handled yet; the bib repairs would "
+        "damage it",
+        "Set aside, unchanged, in `<output>_authority.mrc` (with `--split-bib-holdings`: "
+        "`<input>_authority.mrc`)",
+        "Yes (`--no-check-authority-records`)",
+        "`authority_record_not_repaired`", "NOT FIXED", "**Yes**",
+        "`--no-check-authority-records`",
+    ),
+    CategoryRow(
         "MARC-8 diacritic recovered -- either a bogus script-switching "
         "escape that swallowed only the diacritic mark itself, not the "
         "base letter (curated escape payload bytes; see "

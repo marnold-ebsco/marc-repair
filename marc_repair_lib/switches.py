@@ -52,6 +52,7 @@ SWITCHES: tuple[Switch, ...] = (
     _s("fix_record_encoding", "fix-record-encoding", True, "bib", "relabelled_utf8_record"),
     _s("check_dangling_marc8_accent", "check-dangling-marc8-accent", True, "bib",
        "dropped_dangling_marc8_accent"),
+    _s("check_authority_records", "check-authority-records", True, "bib", "authority_record_not_repaired"),
     _s("strip_control_chars", "remove-control-chars", True, "both", "stripped_control_chars",
        "--strip-control-chars --no-strip-control-chars"),
     _s("normalize_subfield_9", "normalize-subfield-9", True, "both", "normalized_subfield_9_to_0"),
