@@ -45,6 +45,7 @@ def _format_duration(seconds: float) -> str:
 #: FIXED: not as urgent as something left broken, but more urgent
 #: than a routine fix.
 _FIXED_REQUIRES_ATTENTION = {
+    "dropped_dangling_marc8_accent",
     "removed_non_repeatable_duplicate",
     "removed_invalid_subfield",
     "truncated_oversized_field",
@@ -100,6 +101,7 @@ _INFORMATIONAL = {
     "invalid_tag",
     "normalized_smart_characters",
     "stripped_control_chars",
+    "relabelled_utf8_record",
     "transcoded_marc8",
     "dangling_880_link",
     "invalid_isbn_issn_checksum",
@@ -486,6 +488,12 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "equivalents.",
     "stripped_control_chars": "Stray NUL (0x00) and ESC (0x1b) control characters were removed from "
     "subfield text; they are not valid in UTF-8 and can make a record fail to load.",
+    "relabelled_utf8_record": "The leader said MARC-8 but every non-ASCII byte in the record is valid "
+    "UTF-8, so it was read as UTF-8 (converting it as MARC-8 would have turned e.g. an e-acute into "
+    "other characters) and the leader was set to UTF-8.",
+    "dropped_dangling_marc8_accent": "A subfield ends in an accent byte with no letter after it. MARC-8 "
+    "puts accents before their letter, so the converter dropped it. If the record is really Latin-1 "
+    "that byte was a letter (e.g. e-acute) that is now missing.",
     "transcoded_marc8": "A MARC-8/ANSEL-encoded record was converted to UTF-8 and the leader's "
     "encoding byte flipped to match.",
     "fixed_misplaced_subfield_code": "A space was detected between the subfield delimiter character and the "
@@ -723,6 +731,8 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "normalized_subfield_9_to_0": "NO DATA LOSS",
     "normalized_smart_characters": "NO DATA LOSS",
     "stripped_control_chars": "NO DATA LOSS",
+    "relabelled_utf8_record": "NO DATA LOSS",
+    "dropped_dangling_marc8_accent": "POSSIBLE DATA LOSS",
     "transcoded_marc8": "NO DATA LOSS",
     "fixed_misplaced_subfield_code": "NO DATA LOSS",
     "removed_null_identifier": "NO DATA LOSS",

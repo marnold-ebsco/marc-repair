@@ -81,6 +81,19 @@ Token estimates are rough guesses, most important first:**
    dotless i), and today they come out with different characters after the MARC-8 transcode while the log says NO DATA
    LOSS. Review ~50 of the 13,086 before trusting the heuristic. Also: GTU has no leader/09 `a` records, so the emoji-class
    fix does not touch it.
+   **BUILT on branch `feature/per-record-encoding` (2026-12-18, not merged, not pushed).** Design changed from the scope above:
+   NO reader rewrite. Parsing stays on Latin-1 text (1 char = 1 byte, offsets right, raw side-files byte-exact); a
+   per-record step runs right after parsing. `marc8.reinterpret_utf8_record(parsed, encoding_used)`: only when the file was
+   read as Latin-1 and every non-ASCII field of the record is valid UTF-8 (and, for a blank leader, no ESC): decode the
+   fields; blank leader -> set leader/09 to `a`, logged INFORMATIONAL `relabelled_utf8_record`; leader already `a` -> fixed
+   silently. Switch `--fix-record-encoding` (bib only, group marc8-encoding). Honest log: `marc8.find_dangling_marc8_accents`
+   -> FIXED/REQUIRES ATTENTION `dropped_dangling_marc8_accent`, POSSIBLE DATA LOSS, for a subfield ending in an ANSEL accent
+   byte (E0-FE) with nothing after it (converter drops it; if really Latin-1 a letter is lost). Switch
+   `--check-dangling-marc8-accent`. Holdings NOT done (no transcode there). 1477 tests pass, flake8 clean.
+   **GTU result:** 12,365 records relabelled (of 13,086 candidates; the other ~721 not yet explained -- probably ESC or a field
+   that is not valid UTF-8 by itself), 5 dangling accents in 4 records, runtime 201 s (no slowdown). The ~50-record manual
+   review of the relabelled GTU records has NOT been done. Real Latin-1 conversion (a byte like e9 under a blank leader)
+   still NOT done; the log is now honest about it.
 6. (~40-60k) Symbol subfield codes (e.g. `$!`): marc4j throws "Invalid code: !" and damages the DI job log. Not yet
    tested against marc_repair; first find out what it does now. Repro record: `lt-struct-650-code-sym` in `malformed.mrc`.
 Items 1+2 about 100-140k; all six about 220-360k.

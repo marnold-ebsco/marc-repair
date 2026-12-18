@@ -4873,6 +4873,70 @@ class TestNormalizeSmartCharacters:
 # find_and_fix_mojibake -- double-encoded UTF-8
 # ---------------------------------------------------------------------------
 
+class TestRecordEncoding:
+    def _parsed(self, leader9, data):
+        return m.ParsedRecord(
+            leader="000000000" + leader9 + "0" * 14, entries=[],
+            fields=[m.Field_("245", "10", [("a", data)])],
+        )
+
+    def test_blank_leader_valid_utf8_is_relabelled(self):
+        p = self._parsed(" ", "Caf\u00c3\u00a9")  # bytes C3 A9 widened to Latin-1
+        assert m.reinterpret_utf8_record(p, "latin-1") == "relabelled"
+        assert p.fields[0].subfields == [("a", "Caf\u00e9")]
+        assert p.leader[9] == "a"
+
+    def test_utf8_leader_widened_is_fixed_silently(self):
+        p = self._parsed("a", "\u00f0\u009f\u0098\u0080")
+        assert m.reinterpret_utf8_record(p, "latin-1") == "widened"
+        assert p.fields[0].subfields == [("a", "\U0001F600")]
+
+    def test_real_marc8_and_latin1_left_alone(self):
+        for data in ("Caf\u00e9", "A\u00e2e", "x\u00c3\u00a9\x1b(B"):
+            p = self._parsed(" ", data)
+            assert m.reinterpret_utf8_record(p, "latin-1") is None
+            assert p.leader[9] == " "
+
+    def test_utf8_file_is_not_touched(self):
+        p = self._parsed(" ", "Caf\u00c3\u00a9")
+        assert m.reinterpret_utf8_record(p, "utf-8") is None
+
+    def test_dangling_accent_is_reported(self):
+        p = self._parsed(" ", "Caf\u00e9")
+        details = m.find_dangling_marc8_accents(p)
+        assert len(details) == 1 and "E9" in details[0]
+
+    def test_accent_before_letter_or_utf8_record_not_reported(self):
+        assert m.find_dangling_marc8_accents(self._parsed(" ", "Caf\u00e2e")) == []
+        assert m.find_dangling_marc8_accents(self._parsed("a", "Caf\u00e9")) == []
+
+    def test_end_to_end_mixed_file(self, tmp_path):
+        def rec(rid, leader9, raw_title):
+            parsed = m.ParsedRecord(
+                leader=_SYNTHETIC_LEADER[:9] + leader9 + _SYNTHETIC_LEADER[10:], entries=[],
+                fields=[
+                    m.Field_("001", None, None, content=rid),
+                    m.Field_("008", None, None, content="x" * 40),
+                    m.Field_("245", "10", [("a", raw_title)]),
+                ],
+            )
+            return m.assemble_marc(parsed)
+        src = tmp_path / "mixed.mrc"
+        # record 1: blank leader, real UTF-8 bytes; record 2: blank leader, Latin-1 e-acute
+        # at the end (invalid UTF-8, forces the whole file to be read as Latin-1)
+        data = rec("r1", " ", "Caf\u00c3\u00a9 x") + rec("r2", " ", "Caf\u00e9")
+        src.write_bytes(data)
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "r.log"
+        assert m.main([str(src), "-o", str(out), "--log", str(log)]) == 0
+        results = m.repair_text(m._read_text(str(out)))
+        titles = [next(f for f in r.fields if f.tag == "245").subfields[0][1] for r in results]
+        assert titles[0] == "Caf\u00e9 x"
+        text = _resolve_log(log).read_text(encoding="utf-8")
+        assert "relabelled_utf8_record" in text
+        assert "dropped_dangling_marc8_accent" in text
+
+
 class TestMojibakeLatin1ControlChars:
     def test_four_byte_emoji_read_as_latin1_is_repaired(self):
         latin1_form = "\u00f0\u009f\u0098\u0080"  # F0 9F 98 80 as Latin-1

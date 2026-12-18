@@ -73,6 +73,8 @@ from .marc8 import (
     fix_marc8_diacritic_escapes,
     load_b2_lexicon,
     transcode_marc8_to_utf8,
+    reinterpret_utf8_record,
+    find_dangling_marc8_accents,
 )
 from .patching import (
     strip_whitespace_only_subfields,
@@ -485,6 +487,8 @@ _HOLDINGS_ALWAYS_ACTIVE_CATEGORIES = {
     "normalized_subfield_9_to_0",
     "normalized_smart_characters",
     "stripped_control_chars",
+    "relabelled_utf8_record",
+    "dropped_dangling_marc8_accent",
     "fixed_misplaced_subfield_code",
     "removed_invalid_subfield",
     "field_removed_because_missing_a",
@@ -2827,6 +2831,14 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                         f"directory length limit -- truncated to {after} bytes "
                         f"(dropped tail starts: {tail!r})",
                     )
+                if args.fix_record_encoding:
+                    outcome = reinterpret_utf8_record(parsed, encoding_used)
+                    if outcome == "relabelled":
+                        log(
+                            "relabelled_utf8_record", True, i, record_identifier(parsed),
+                            "leader/09 said MARC-8 but every non-ASCII byte is valid UTF-8; "
+                            "read as UTF-8 and leader/09 set to a",
+                        )
                 if args.fix_marc8_diacritic_escapes:
                     rec_id = record_identifier(parsed)
                     for detail in fix_marc8_diacritic_escapes(parsed):
@@ -2845,6 +2857,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     for category, detail in find_suspect_hex_encoded_marc8(parsed):
                         rec_id = record_identifier(parsed)
                         log(category, False, i, rec_id, detail)
+                if args.check_dangling_marc8_accent and args.transcode_marc8:
+                    rec_id = record_identifier(parsed)
+                    for detail in find_dangling_marc8_accents(parsed):
+                        log("dropped_dangling_marc8_accent", True, i, rec_id, detail)
                 if args.transcode_marc8:
                     try:
                         transcoded, removed_untranscodable = transcode_marc8_to_utf8(parsed)
@@ -3377,6 +3393,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("normalized_smart_characters")
     if args.strip_control_chars:
         active_categories.add("stripped_control_chars")
+    if args.fix_record_encoding:
+        active_categories.add("relabelled_utf8_record")
+    if args.check_dangling_marc8_accent and args.transcode_marc8:
+        active_categories.add("dropped_dangling_marc8_accent")
     if args.fix_misplaced_subfield_codes:
         active_categories.add("fixed_misplaced_subfield_code")
     if args.recode_title_only_7xx:
