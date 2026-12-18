@@ -8,7 +8,7 @@ current state and open items.
 
 ## Current state
 
-### IN PROGRESS (2026-12-18) -- `loadability_tests/` suite built and run on sunflower + trillium
+### DONE (2026-12-18, pushed through 3353c73) -- `loadability_tests/` suite built and run on sunflower + trillium
 
 Done: category files `loadability_tests/records/1_..5_*.mrc` (+ `oversized.mrc`), `build.py`/`build_parts.py`,
 `analyze.py` (log JSON -> `results.tsv`), `bundle.py`, `probe_upload.py`, runs in
@@ -18,8 +18,20 @@ Findings: the Data Import API upload works but the job then stalls at NEW/INITIA
 ONE job at a time (running five at once truncated logs and stalled two jobs). Job logs: a parent job has a child job;
 read the child's `/metadata-provider/jobLogEntries/{id}`; `sourceRecordOrder` is the 0-based file order. All 331
 sunflower and 350 trillium failures load after `marc_repair` EXCEPT 47 on trillium (see below).
-Still to do: reports (`loadability_tests/reports/`), suite README, commit.
+Also done: technical + plain-language reports (`loadability_tests/reports/`, regenerate with `report.py`; the PDF with
+`md_to_pdf.py`), suite README (run checklist), regression write-up, `rules_diff.py`.
 
+**Next / open (nothing is blocking):**
+- Holdings (and items) are not in the suite yet; the holdings load-test TODO further down still applies. Leave room in
+  `records/` (add `holdings_*.mrc` files plus the same results/report flow).
+- `records/oversized.mrc` (aborts a whole batch) was not re-loaded in this run; last result is from 2026-12-16.
+- Re-run the suite after the next FOLIO release on each environment, run `rules_diff.py` for each, and compare with
+  `runs/2026-12-18_*_run1/results.tsv`.
+- Optional: tell the bugfest administrators that bugfest-trillium stores pre-2023 mapping rules (nothing reported to
+  FOLIO). Never call the restore-default-rules endpoint on the shared bugfest tenants without asking.
+- Not committed (regenerable): `runs/*/raw/` job logs, `failing_bundle*.mrc`, repair-log PDFs/txt in the run folders.
+- Tenant jobs from this work (about 30 import jobs and ~1,300 instances per run, plus stuck probe jobs 32417/32419 and
+  13862 and cancelled 32422/32423) remain in the bugfest tenants.
 ### KEY FINDING (2026-12-18) -- FOLIO load results depend on the tenant's stored MARC-to-instance mapping rules
 
 The sunflower-vs-trillium "regression" (100/110/111 with no `$a`) is NOT a release change. Mapping rules are tenant data
