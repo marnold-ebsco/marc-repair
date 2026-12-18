@@ -55,3 +55,9 @@ WTS_bibs_*.run.stdout
 # Personal editor config -- not shared project config
 *.code-workspace
 .vscode/
+
+# loadability_tests suite: records are committed, raw job logs are not
+!loadability_tests/records/*.mrc
+loadability_tests/runs/*/raw/
+
+!loadability_tests/regressions/**/*.mrc

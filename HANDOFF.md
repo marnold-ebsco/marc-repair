@@ -8,7 +8,28 @@ current state and open items.
 
 ## Current state
 
-### TODO (planned 2026-12-18, agreed with the user, NOT started) -- `loadability_tests/` suite
+### IN PROGRESS (2026-12-18) -- `loadability_tests/` suite built and run on sunflower + trillium
+
+Done: category files `loadability_tests/records/1_..5_*.mrc` (+ `oversized.mrc`), `build.py`/`build_parts.py`,
+`analyze.py` (log JSON -> `results.tsv`), `bundle.py`, `probe_upload.py`, runs in
+`loadability_tests/runs/2026-12-18_{sunflower,trillium}_run1/` (results, failing bundles, repaired bundles), and the
+regression write-up + repro records in `loadability_tests/regressions/2026-12-18_contributor_without_name/`.
+Findings: the Data Import API upload works but the job then stalls at NEW/INITIALIZATION, so loads are done in the UI,
+ONE job at a time (running five at once truncated logs and stalled two jobs). Job logs: a parent job has a child job;
+read the child's `/metadata-provider/jobLogEntries/{id}`; `sourceRecordOrder` is the 0-based file order. All 331
+sunflower and 350 trillium failures load after `marc_repair` EXCEPT 47 on trillium (see below).
+Still to do: reports (`loadability_tests/reports/`), suite README, commit.
+
+### OPEN -- how should marc_repair handle a 100/110/111 with no usable name? (decide later, raised 2026-12-18)
+
+Sunflower drops an empty/absent-`$a` 100/110/111 quietly (record loads, `contributors: []`); trillium rejects the whole
+record (`must not be null [contributors[0].name]`). After repair 47 records still fail on trillium (13 x 100, 13 x 110,
+21 x 111): absent/empty `$a` plus only `$e/$0/$4/$j/$q`, and the junk-`$a` cases once `strip_unusable_1xx_a` removes the
+junk. Options: (a) remove the whole field when no name text and no name-bearing subfield is left (like the 7xx rule;
+new registry switch, group, docs, tests, data-loss log entry) -- sunflower was already discarding it; (b) leave
+flagged only and document that trillium rejects these. Details: the regression README in the folder above.
+Also unchanged in the other direction: a lone `,` in a name `$a` now loads on trillium (6 records).
+### DONE 2026-12-18 (original plan, kept for reference; see IN PROGRESS above for what was built) -- `loadability_tests/` suite
 
 Goal: replace the five trial-and-error parts (`sample_files/folio_loadability_test*.mrc`, left behind untouched) with a
 repeatable, categorised, version-stamped FOLIO Data Import test suite, re-run after major FOLIO upgrades, on
@@ -18,7 +39,7 @@ below and `sample_files/folio_loadability_all_FAILED_report.md` (all findings so
 
 **Folder (repo root, NOT git-ignored; add a negation in `.gitignore` if `*.mrc` ignores it):**
 `loadability_tests/` = `README.md` (run checklist; the user loves READMEs), builder (move/rework
-`tools/build_loadability_test.py` here so the folder is self-contained), driver, report generator, `records/` (categorised
+`loadability_tests/build_parts.py` here so the folder is self-contained), driver, report generator, `records/` (categorised
 `.mrc` + manifests, deterministic, committed), `runs/YYYY-MM-DD_<release>_<env>/` (per-run results), `reports/`.
 
 **Test files grouped by what is tested** (move individual records out of the five parts into these, then re-test them):
@@ -89,7 +110,7 @@ tenant `fs09000000`, `folio`/`folio`; `/metadata-provider/jobLogEntries/{id}`).
   `_has_name_text`, `strip_unusable_1xx_a` and `strip_missing_required_a(keep_with_name_text=True)`. The shared
   `_is_punctuation_only` is unchanged (holdings, 852, title-only 7xx recode still use it). Tests:
   `tests/test_folio_blank_rules.py`. Category docs/descriptions (`report.py`, `tools/generate_repair_categories_doc.py`,
-  regenerated `docs/REPAIR_CATEGORIES.md`) reworded. `tools/build_loadability_test.py` gained `build_part4()`.
+  regenerated `docs/REPAIR_CATEGORIES.md`) reworded. `loadability_tests/build_parts.py` gained `build_part4()`.
 - **Part 5 (job 32415, 143 records, 58 failed):** settled control chars and the punctuation set; the 024 oddity is
   decided by first indicator and companion subfield (024 ws `$a`+`$z` fails only for ind1 1/2; 020/024/028 with
   `$q/$c/$d/$b` load; see the report addendum). Repair is always safe; the UNLOADABLE label is per category, so
@@ -103,7 +124,7 @@ Per category (never per detail line), an extra isolated header line after the DA
 defect keeps the record from loading in FOLIO Data Import as delivered. Set: `_CHECK_UNLOADABLE` in
 `report.py`. PDF: own colour, own intro sentence. Basis: the user's live FOLIO import of
 `sample_files/folio_loadability_test.mrc` (one defect per record, built by
-`tools/build_loadability_test.py`, manifest beside it; oversized record is a separate file because it
+`loadability_tests/build_parts.py`, manifest beside it; oversized record is a separate file because it
 aborts the whole batch).
 
 **Failed to load:** no 245 field, no 008, non-numeric tag, whitespace `$a` in 010/019/020/022/024/028/074,
@@ -1764,7 +1785,7 @@ recovered before assuming the script itself is at fault.
   tested: `field_removed_because_missing_a` (holdings caption fields, label unverified and deliberately left
   unlabeled for now), the 852/866-868 repairs, split/group holdings repairs, and whether the bib-side "unloadable"
   findings (missing `$a`, whitespace identifiers, etc.) have holdings equivalents. Build a one-defect-per-record
-  holdings test file the way `tools/build_loadability_test.py` does for bibs, load it in FOLIO, and set labels from
+  holdings test file the way `loadability_tests/build_parts.py` does for bibs, load it in FOLIO, and set labels from
   the results.
 
 ## Repaired load-test files all load clean (2026-12-16)
@@ -1775,7 +1796,7 @@ recovered before assuming the script itself is at fault.
   tool cannot repair (missing 907 $a, Sierra) is left out of part 1 on purpose and is untestable via plain Data Import.
 - Files: `sample_files/folio_load_part{1,2,3}_repaired.mrc` (+ PDF logs); raw sources
   `folio_loadability_test.mrc`, `_part2.mrc`, `_part3.mrc`; `folio_loadability_all*.mrc` is the concatenation.
-  All `*.mrc` are git-ignored; rebuild with `tools/build_loadability_test.py`.
+  All `*.mrc` are git-ignored; rebuild with `loadability_tests/build_parts.py`.
 - A single 967-record load stalled twice at 22% / 12 records with `NullPointerException ... "mappingParameters" is
   null` (mod-source-record-manager) -- a bugfest server fault, not the data; the same 191-record file loaded clean
   at other times. Load in the three parts, one job at a time.

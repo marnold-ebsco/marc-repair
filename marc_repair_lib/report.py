@@ -643,7 +643,7 @@ UNLOADABLE_CALL = "UNLOADABLE WITHOUT REMEDIATION"
 #: FOLIO Data Import as delivered (judged on the record BEFORE this tool
 #: touched it), so the repair/diversion is what makes it loadable. Set by
 #: the user from a live FOLIO import test on 2026-12-16 (one defect per
-#: record; see tools/build_loadability_test.py). That test showed these
+#: record; see loadability_tests/build_parts.py). That test showed these
 #: LOAD, so they are deliberately NOT here: a short 008, a 245 with no
 #: $a, a 1xx/6xx with no $a, an 010 $z-only, a whitespace 035 $a, and
 #: duplicate non-repeatable fields. 907 $a (Sierra) can't be tested with

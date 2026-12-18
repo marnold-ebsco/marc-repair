@@ -11,7 +11,7 @@ Outputs, in sample_files/:
                                         WHOLE batch on it
     folio_loadability_test_manifest.txt  record id -> defect
 
-Run: .venv/bin/python tools/build_loadability_test.py
+Legacy five-part builder; loadability_tests/build.py re-cuts its records by category.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import os
 import sys
 import zlib
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo root
 sys.path.insert(0, ROOT)
 
 import marc_repair as m  # noqa: E402

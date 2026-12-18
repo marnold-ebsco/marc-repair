@@ -1,0 +1,25 @@
+{
+  "release": "sunflower",
+  "tenant": "fs09000000",
+  "collected": "2026-12-18",
+  "modules": {
+    "mod-source-record-manager": [
+      "3.10.14"
+    ],
+    "mod-source-record-storage": [
+      "5.10.16"
+    ],
+    "mod-inventory-storage": [
+      "29.0.23"
+    ],
+    "mod-inventory": [
+      "21.1.24"
+    ],
+    "mod-data-import": [
+      "3.3.6"
+    ],
+    "mod-di-converter-storage": [
+      "2.4.3"
+    ]
+  }
+}

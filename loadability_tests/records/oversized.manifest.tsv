@@ -1,0 +1,2 @@
+record_001	defect
+lt-oversized	over 99999 bytes (aborts the whole batch)

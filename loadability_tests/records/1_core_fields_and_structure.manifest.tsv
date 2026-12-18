@@ -1,0 +1,43 @@
+record_001	defect
+lt-control	no defect (control)
+lt-no245	no 245
+lt-245-no-a	245 present, no $a (only $b)
+lt-245-ws-a	245 with whitespace-only $a
+lt-245-punct-a	245 with punctuation-only $a (not yet detected)
+lt-245-no-a-has-246	245 with no $a, usable 246 exists (fallback)
+lt-no008	no 008
+lt-short008	008 only 30 characters
+lt-badtag	non-numeric tag (FMT)
+lt-010-ws-a	010 with whitespace-only $a
+lt-010-z-only	010 with only $z (no $a at all)
+lt-010-a-only	010 with $a only (expected to load)
+lt-010-a-and-z	010 with $a and $z (expected to load)
+lt-020-ws-a	020 with whitespace-only $a
+lt-035-ws-a	035 with whitespace-only $a
+lt-019-ws-a	019 with whitespace-only $a
+lt-022-ws-a	022 with whitespace-only $a
+lt-024-ws-a	024 with whitespace-only $a
+lt-028-ws-a	028 with whitespace-only $a
+lt-074-ws-a	074 with whitespace-only $a
+lt-020-z-only	020 with only $z (no $a)
+lt-022-z-only	022 with only $z (no $a)
+lt-024-z-only	024 with only $z (no $a)
+lt-028-b-only	028 with only $b (no $a)
+lt-035-z-only	035 with only $z (no $a)
+lt-074-z-only	074 with only $z (no $a)
+lt-020-ws-a-and-z	020 whitespace $a plus a real $z (repair leaves $z only)
+lt-dup100	two 100 fields (non-repeatable)
+lt-dup245	two 245 fields (non-repeatable)
+lt-dup008	two 008 fields (non-repeatable)
+lt-no907a	no 907 $a (Sierra only; has 001)
+lt-856-no-a	856 with no $a (sweep)
+lt-880-no-a	880 with no $a (sweep)
+lt-880-no-6	880 with no $6
+lt-856-no-u	856 with no $u (only $y)
+lt-020-empty-a	020 with an empty $a
+lt-245-empty-a	245 with an empty $a plus $c
+lt-bad-indicator	650 with a non-standard indicator (x)
+lt-bad-biblevel	leader/07 bibliographic level 'z'
+lt-bad-status	leader/05 record status 'x'
+lt-no001	no 001 (has 907 $a)
+lt-dup001	two 001 fields

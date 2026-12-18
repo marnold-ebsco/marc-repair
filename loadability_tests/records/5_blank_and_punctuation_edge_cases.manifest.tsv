@@ -1,0 +1,226 @@
+record_001	defect
+lt4-010-empty-a	010 with only an empty $a
+lt4-010-empty-a-z	010 empty $a plus real $z
+lt4-010-ws-a-z	010 space-only $a plus real $z
+lt4-010-punct-a	010 punctuation-only $a
+lt4-010-tab-a	010 $a only tab
+lt4-010-newline-a	010 $a only newline
+lt4-010-nbsp-a	010 $a only nbsp
+lt4-010-ideographic-space-a	010 $a only ideographic-space
+lt4-010-zero-width-space-a	010 $a only zero-width-space
+lt4-010-mixed-ws-a	010 $a only mixed-ws
+lt4-019-empty-a	019 with only an empty $a
+lt4-019-empty-a-z	019 empty $a plus real $z
+lt4-019-ws-a-z	019 space-only $a plus real $z
+lt4-019-punct-a	019 punctuation-only $a
+lt4-019-tab-a	019 $a only tab
+lt4-019-newline-a	019 $a only newline
+lt4-019-nbsp-a	019 $a only nbsp
+lt4-019-ideographic-space-a	019 $a only ideographic-space
+lt4-019-zero-width-space-a	019 $a only zero-width-space
+lt4-019-mixed-ws-a	019 $a only mixed-ws
+lt4-020-empty-a	020 with only an empty $a
+lt4-020-empty-a-z	020 empty $a plus real $z
+lt4-020-ws-a-z	020 space-only $a plus real $z
+lt4-020-punct-a	020 punctuation-only $a
+lt4-020-tab-a	020 $a only tab
+lt4-020-newline-a	020 $a only newline
+lt4-020-nbsp-a	020 $a only nbsp
+lt4-020-ideographic-space-a	020 $a only ideographic-space
+lt4-020-zero-width-space-a	020 $a only zero-width-space
+lt4-020-mixed-ws-a	020 $a only mixed-ws
+lt4-022-empty-a	022 with only an empty $a
+lt4-022-empty-a-z	022 empty $a plus real $z
+lt4-022-ws-a-z	022 space-only $a plus real $z
+lt4-022-punct-a	022 punctuation-only $a
+lt4-022-tab-a	022 $a only tab
+lt4-022-newline-a	022 $a only newline
+lt4-022-nbsp-a	022 $a only nbsp
+lt4-022-ideographic-space-a	022 $a only ideographic-space
+lt4-022-zero-width-space-a	022 $a only zero-width-space
+lt4-022-mixed-ws-a	022 $a only mixed-ws
+lt4-024-empty-a	024 with only an empty $a
+lt4-024-empty-a-z	024 empty $a plus real $z
+lt4-024-ws-a-z	024 space-only $a plus real $z
+lt4-024-punct-a	024 punctuation-only $a
+lt4-024-tab-a	024 $a only tab
+lt4-024-newline-a	024 $a only newline
+lt4-024-nbsp-a	024 $a only nbsp
+lt4-024-ideographic-space-a	024 $a only ideographic-space
+lt4-024-zero-width-space-a	024 $a only zero-width-space
+lt4-024-mixed-ws-a	024 $a only mixed-ws
+lt4-028-empty-a	028 with only an empty $a
+lt4-028-empty-a-z	028 empty $a plus real $z
+lt4-028-ws-a-z	028 space-only $a plus real $z
+lt4-028-punct-a	028 punctuation-only $a
+lt4-028-tab-a	028 $a only tab
+lt4-028-newline-a	028 $a only newline
+lt4-028-nbsp-a	028 $a only nbsp
+lt4-028-ideographic-space-a	028 $a only ideographic-space
+lt4-028-zero-width-space-a	028 $a only zero-width-space
+lt4-028-mixed-ws-a	028 $a only mixed-ws
+lt4-035-empty-a	035 with only an empty $a
+lt4-035-empty-a-z	035 empty $a plus real $z
+lt4-035-ws-a-z	035 space-only $a plus real $z
+lt4-035-punct-a	035 punctuation-only $a
+lt4-035-tab-a	035 $a only tab
+lt4-035-newline-a	035 $a only newline
+lt4-035-nbsp-a	035 $a only nbsp
+lt4-035-ideographic-space-a	035 $a only ideographic-space
+lt4-035-zero-width-space-a	035 $a only zero-width-space
+lt4-035-mixed-ws-a	035 $a only mixed-ws
+lt4-074-empty-a	074 with only an empty $a
+lt4-074-empty-a-z	074 empty $a plus real $z
+lt4-074-ws-a-z	074 space-only $a plus real $z
+lt4-074-punct-a	074 punctuation-only $a
+lt4-074-tab-a	074 $a only tab
+lt4-074-newline-a	074 $a only newline
+lt4-074-nbsp-a	074 $a only nbsp
+lt4-074-ideographic-space-a	074 $a only ideographic-space
+lt4-074-zero-width-space-a	074 $a only zero-width-space
+lt4-074-mixed-ws-a	074 $a only mixed-ws
+lt4-700-a-dash	700 $a only 'dash', no other subfield
+lt4-700-a-comma	700 $a only 'comma', no other subfield
+lt4-700-a-zero	700 $a only 'zero', no other subfield
+lt4-700-a-tab	700 $a only 'tab', no other subfield
+lt4-700-a-nbsp	700 $a only 'nbsp', no other subfield
+lt4-700-a-zero-width-space	700 $a only 'zero-width-space', no other subfield
+lt4-700-d-dot	700 no $a, $d only 'dot'
+lt4-700-d-space	700 no $a, $d only 'space'
+lt4-700-d-nbsp	700 no $a, $d only 'nbsp'
+lt4-700-ws-a-real-d	700 space-only $a plus real $d
+lt4-710-a-dash	710 $a only 'dash', no other subfield
+lt4-710-a-comma	710 $a only 'comma', no other subfield
+lt4-710-a-zero	710 $a only 'zero', no other subfield
+lt4-710-a-tab	710 $a only 'tab', no other subfield
+lt4-710-a-nbsp	710 $a only 'nbsp', no other subfield
+lt4-710-a-zero-width-space	710 $a only 'zero-width-space', no other subfield
+lt4-710-b-dot	710 no $a, $b only 'dot'
+lt4-710-b-space	710 no $a, $b only 'space'
+lt4-710-b-nbsp	710 no $a, $b only 'nbsp'
+lt4-710-ws-a-real-b	710 space-only $a plus real $b
+lt4-711-a-dash	711 $a only 'dash', no other subfield
+lt4-711-a-comma	711 $a only 'comma', no other subfield
+lt4-711-a-zero	711 $a only 'zero', no other subfield
+lt4-711-a-tab	711 $a only 'tab', no other subfield
+lt4-711-a-nbsp	711 $a only 'nbsp', no other subfield
+lt4-711-a-zero-width-space	711 $a only 'zero-width-space', no other subfield
+lt4-711-c-dot	711 no $a, $c only 'dot'
+lt4-711-c-space	711 no $a, $c only 'space'
+lt4-711-c-nbsp	711 no $a, $c only 'nbsp'
+lt4-711-ws-a-real-c	711 space-only $a plus real $c
+lt4-720-a-dash	720 $a only 'dash', no other subfield
+lt4-720-a-comma	720 $a only 'comma', no other subfield
+lt4-720-a-zero	720 $a only 'zero', no other subfield
+lt4-720-a-tab	720 $a only 'tab', no other subfield
+lt4-720-a-nbsp	720 $a only 'nbsp', no other subfield
+lt4-720-a-zero-width-space	720 $a only 'zero-width-space', no other subfield
+lt4-720-ws-a-real-a	720 space-only $a plus real $a
+lt4-100-a-tab	100 $a only tab, no name subfield
+lt4-100-a-newline	100 $a only newline, no name subfield
+lt4-100-a-nbsp	100 $a only nbsp, no name subfield
+lt4-100-a-ideographic-space	100 $a only ideographic-space, no name subfield
+lt4-100-a-zero-width-space	100 $a only zero-width-space, no name subfield
+lt4-100-a-mixed-ws	100 $a only mixed-ws, no name subfield
+lt4-110-a-tab	110 $a only tab, no name subfield
+lt4-110-a-newline	110 $a only newline, no name subfield
+lt4-110-a-nbsp	110 $a only nbsp, no name subfield
+lt4-110-a-ideographic-space	110 $a only ideographic-space, no name subfield
+lt4-110-a-zero-width-space	110 $a only zero-width-space, no name subfield
+lt4-110-a-mixed-ws	110 $a only mixed-ws, no name subfield
+lt4-111-a-tab	111 $a only tab, no name subfield
+lt4-111-a-newline	111 $a only newline, no name subfield
+lt4-111-a-nbsp	111 $a only nbsp, no name subfield
+lt4-111-a-ideographic-space	111 $a only ideographic-space, no name subfield
+lt4-111-a-zero-width-space	111 $a only zero-width-space, no name subfield
+lt4-111-a-mixed-ws	111 $a only mixed-ws, no name subfield
+lt4-245-a-tab	245 $a only tab
+lt4-245-a-newline	245 $a only newline
+lt4-245-a-nbsp	245 $a only nbsp
+lt4-245-a-ideographic-space	245 $a only ideographic-space
+lt4-245-a-zero-width-space	245 $a only zero-width-space
+lt4-245-a-mixed-ws	245 $a only mixed-ws
+lt5-010-soh-a	010 $a only control char soh
+lt5-010-bs-a	010 $a only control char bs
+lt5-010-vt-a	010 $a only control char vt
+lt5-010-ff-a	010 $a only control char ff
+lt5-010-cr-a	010 $a only control char cr
+lt5-010-dle-a	010 $a only control char dle
+lt5-010-del-a	010 $a only control char del
+lt5-010-space-soh-a	010 $a only space + control char soh
+lt5-020-soh-a	020 $a only control char soh
+lt5-020-bs-a	020 $a only control char bs
+lt5-020-vt-a	020 $a only control char vt
+lt5-020-ff-a	020 $a only control char ff
+lt5-020-cr-a	020 $a only control char cr
+lt5-020-dle-a	020 $a only control char dle
+lt5-020-del-a	020 $a only control char del
+lt5-020-space-soh-a	020 $a only space + control char soh
+lt5-024-soh-a	024 $a only control char soh
+lt5-024-bs-a	024 $a only control char bs
+lt5-024-vt-a	024 $a only control char vt
+lt5-024-ff-a	024 $a only control char ff
+lt5-024-cr-a	024 $a only control char cr
+lt5-024-dle-a	024 $a only control char dle
+lt5-024-del-a	024 $a only control char del
+lt5-024-space-soh-a	024 $a only space + control char soh
+lt5-100-soh-a	100 $a only control char soh
+lt5-100-bs-a	100 $a only control char bs
+lt5-100-vt-a	100 $a only control char vt
+lt5-100-ff-a	100 $a only control char ff
+lt5-100-cr-a	100 $a only control char cr
+lt5-100-dle-a	100 $a only control char dle
+lt5-100-del-a	100 $a only control char del
+lt5-100-space-soh-a	100 $a only space + control char soh
+lt5-700-soh-a	700 $a only control char soh
+lt5-700-bs-a	700 $a only control char bs
+lt5-700-vt-a	700 $a only control char vt
+lt5-700-ff-a	700 $a only control char ff
+lt5-700-cr-a	700 $a only control char cr
+lt5-700-dle-a	700 $a only control char dle
+lt5-700-del-a	700 $a only control char del
+lt5-700-space-soh-a	700 $a only space + control char soh
+lt5-720-soh-a	720 $a only control char soh
+lt5-720-bs-a	720 $a only control char bs
+lt5-720-vt-a	720 $a only control char vt
+lt5-720-ff-a	720 $a only control char ff
+lt5-720-cr-a	720 $a only control char cr
+lt5-720-dle-a	720 $a only control char dle
+lt5-720-del-a	720 $a only control char del
+lt5-720-space-soh-a	720 $a only space + control char soh
+lt5-024-i0-ws-a-z	024 ind1=0 space-only $a plus real $z
+lt5-024-i0-ws-a	024 ind1=0 space-only $a alone
+lt5-024-i1-ws-a-z	024 ind1=1 space-only $a plus real $z
+lt5-024-i1-ws-a	024 ind1=1 space-only $a alone
+lt5-024-i2-ws-a-z	024 ind1=2 space-only $a plus real $z
+lt5-024-i2-ws-a	024 ind1=2 space-only $a alone
+lt5-024-i3-ws-a-z	024 ind1=3 space-only $a plus real $z
+lt5-024-i3-ws-a	024 ind1=3 space-only $a alone
+lt5-024-i4-ws-a-z	024 ind1=4 space-only $a plus real $z
+lt5-024-i4-ws-a	024 ind1=4 space-only $a alone
+lt5-024-i5-ws-a-z	024 ind1=5 space-only $a plus real $z
+lt5-024-i5-ws-a	024 ind1=5 space-only $a alone
+lt5-024-i7-ws-a-z	024 ind1=7 space-only $a plus real $z
+lt5-024-i7-ws-a	024 ind1=7 space-only $a alone
+lt5-024-i8-ws-a-z	024 ind1=8 space-only $a plus real $z
+lt5-024-i8-ws-a	024 ind1=8 space-only $a alone
+lt5-024-ws-a-c	024 space-only $a plus $c
+lt5-024-ws-a-d	024 space-only $a plus $d
+lt5-024-ws-a-q	024 space-only $a plus $q
+lt5-020-ws-a-q	020 space-only $a plus $q
+lt5-020-ws-a-c	020 space-only $a plus $c
+lt5-022-ws-a-y	022 space-only $a plus $y
+lt5-028-ws-a-b	028 space-only $a plus $b
+lt5-028-ws-a-q	028 space-only $a plus $q
+lt5-010-ws-a-b	010 space-only $a plus $b
+lt5-074-ws-a-z	074 space-only $a plus $z
+lt5-100-a-dot-dot	100 $a only '..' (dot-dot)
+lt5-100-a-dot-comma	100 $a only '.,' (dot-comma)
+lt5-100-a-dot-space-comma	100 $a only '. ,' (dot-space-comma)
+lt5-100-a-dash-dot	100 $a only '-.' (dash-dot)
+lt5-100-a-space-comma-space	100 $a only ' , ' (space-comma-space)
+lt5-700-a-dot-dot	700 $a only '..' (dot-dot)
+lt5-700-a-dot-comma	700 $a only '.,' (dot-comma)
+lt5-700-a-dot-space-comma	700 $a only '. ,' (dot-space-comma)
+lt5-700-a-dash-dot	700 $a only '-.' (dash-dot)
+lt5-700-a-space-comma-space	700 $a only ' , ' (space-comma-space)

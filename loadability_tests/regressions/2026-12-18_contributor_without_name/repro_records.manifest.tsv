@@ -1,0 +1,11 @@
+record_001	description	expected_sunflower	expected_trillium	same_shape_as_suite_record
+lt-reg-control	no 1xx at all (control)	loads	loads	lt-control
+lt-reg-100-ok	100 with a real name in $a	loads	loads	-
+lt-reg-100-absent-a-e	100 with NO $a, only $e	loads (no contributor stored)	FAILS	lt3-100-a-absent-plus-e
+lt-reg-100-empty-a-e	100 with EMPTY $a plus $e	loads (no contributor stored)	FAILS	lt2-100-empty-a-plus-e
+lt-reg-100-empty-a-0	100 with EMPTY $a plus $0	loads (no contributor stored)	FAILS	lt2-100-empty-a-plus-0
+lt-reg-100-ws-a-e	100 with whitespace-only $a plus $e	FAILS (same error)	FAILS (same error)	lt3-100-a-ws-plus-e
+lt-reg-100-dot-a-e	100 with '.' only in $a plus $e	FAILS (same error)	FAILS (same error)	lt3-100-a-punct-plus-e
+lt-reg-110-absent-a-4	110 with NO $a, only $4	loads (no contributor stored)	FAILS	lt3-110-a-absent-plus-4
+lt-reg-111-absent-a-j	111 with NO $a, only $j	loads (no contributor stored)	FAILS	lt3-111-a-absent-plus-j
+lt-reg-100-comma-a	100 with ' , ' only in $a (the opposite direction)	FAILS	loads	lt5-100-a-space-comma-space
