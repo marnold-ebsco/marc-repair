@@ -36,22 +36,30 @@ Also done: technical + plain-language reports (`loadability_tests/reports/`, reg
 
 Added tests (folded into `1_core_fields_and_structure.mrc`, now 66 records; encoding records in `6_encoding.mrc`; plus `malformed.mrc`): see `loadability_tests/runs/2026-12-18_new_tests_findings.md`
 (what was loaded, job numbers, results, and a table of which encoding records vanish from the DI job log).
-Unfinished: **the consolidated file 1 (66 records) must be reloaded on both tenants (the 44-record Sunflower load, job 32485, lost its log); no `results.tsv` was built for run2; the
-reports/PDF still show only the first run's results** plus the new "damaged records can eat an import" warning
-(1C) and the encoding suspects. The 008-over-40 test loaded on Trillium (Sunflower still unconfirmed): update 2A.3/B1.5
-in `report.py` once file 1 is read on Sunflower. Not traced (no budget): which damage types make DI reject the whole
-file or drop log entries (`malformed.mrc` rejected outright on both tenants; file 7 logs incomplete every time).
+Status (end of day): run2 results are built (`runs/2026-12-18_{sunflower,trillium}_run2/results.tsv`) and the plain-language
+report/PDF are regenerated from them (committed a8e7037). Sunflower consolidated file 1 = job 32488 (66/66, complete).
+Trillium's consolidated file 1 was never loaded as one file: its run2 log was merged from the separate 44/10/5/7-record
+loads (equivalent records). The 008-over-40 test (41 and 60 chars) loaded on both tenants: **2A.3/B1.5 in `report.py`
+still say it is untested; update them.** The technical report is still run1-only (needs run1 `log_bundle_*.json`).
+Not traced (no budget): which damage types make DI reject the whole file or drop log entries (`malformed.mrc` rejected
+outright on both tenants; the encoding file's logs are incomplete every time).
 
-**marc_repair gaps found by those records (NOT fixed yet; each new check needs a registry switch, group, gating, docs,
-tests):**
-1. NUL (0x00) and ESC (0x1b) inside a field are not detected or removed (NUL is missing from the DI log in every load).
-2. Leader/09 blank with REAL UTF-8 bytes is "transcoded from MARC-8" and corrupts the text (e-acute -> "(c)" + flat
-   sign); it should be recognised as UTF-8 and only the leader flipped.
-3. Leader/09 blank with a Latin-1 byte (e9) silently drops the character while the log says NO DATA LOSS.
-4. A valid 4-byte UTF-8 emoji is double-encoded by `fixed_mojibake` (false positive on valid UTF-8).
-5. Invalid UTF-8 bytes become mojibake text (loadable, but a guess; deserves a NEEDS REVIEW entry).
-Repro: `loadability_tests/records/7_encoding.mrc`; run `marc_repair.py ... --no-profile --source-system sierra` and compare
+**TO DO -- marc_repair fixes (none started; each new check needs a registry switch, group, gating, docs, tests).
+Token estimates are rough guesses, most important first:**
+1. (~40-60k) NUL (0x00) and ESC (0x1b) inside a field are not detected or removed. NUL was missing from the DI log in 3/3
+   loads. New check: strip or flag them.
+2. (~50-80k) Leader/09 blank with REAL UTF-8 bytes is "transcoded from MARC-8" and corrupts the text (e-acute becomes
+   "(c)" + flat sign). Detect valid UTF-8 and flip only the leader to `a`. Least understood: the MARC-8 path was not read.
+3. (~40-70k) Leader/09 blank with a Latin-1 byte (e9) silently drops the character while the log says NO DATA LOSS.
+   At minimum make the log honest; better, convert the byte properly.
+4. (~20-40k) Invalid UTF-8 bytes become mojibake text (loadable, but a guess). Add a NEEDS REVIEW log entry.
+5. (~30-50k) A valid 4-byte UTF-8 emoji is double-encoded by `fixed_mojibake` (false positive on valid UTF-8).
+6. (~40-60k) Symbol subfield codes (e.g. `$!`): marc4j throws "Invalid code: !" and damages the DI job log. Not yet
+   tested against marc_repair; first find out what it does now. Repro record: `lt-struct-650-code-sym` in `malformed.mrc`.
+Items 1+2 about 100-140k; all six about 220-360k.
+Repro: `loadability_tests/records/6_encoding.mrc`; run `marc_repair.py ... --no-profile --source-system sierra` and compare
 the fixed records byte for byte. `malformed.mrc` is handled well (7 of 30 diverted to the error file, rest repaired).
+Also TO DO (cheap): commit the untracked run folders' repair logs if wanted; `sample_files/` is untracked.
 
 ### KEY FINDING (2026-12-18) -- FOLIO load results depend on the tenant's stored MARC-to-instance mapping rules
 
