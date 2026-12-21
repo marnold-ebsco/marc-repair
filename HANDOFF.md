@@ -47,6 +47,13 @@ path; running `claude` from an Ubuntu terminal inside the repo is the surest way
 
 ## Current state
 
+### STATE (2026-12-21, end of session) -- branches
+
+On `main`, in sync with `origin/main` (last commit `faacd71` plus this handoff). `feature/per-record-encoding` is
+STILL OPEN and unmerged: `main` was merged into it today (merge commit `1c7c021`, pushed, 1484 tests pass), so it
+already contains the folder-per-run and `#N (001 X)` label changes. A one-time reminder fires 2026-12-22 07:00 local
+to decide: finish it, merge it into `main`, or leave it. (Its text says the branch was left checked out; it was not.)
+
 ### DONE (2026-12-21) -- one folder per run holds every output
 
 Each run writes ALL outputs (repaired `.mrc`, `_error`/`_deleted`/split files, log, PDF, `_added_default_008.txt`,
