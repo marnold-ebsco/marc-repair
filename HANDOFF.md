@@ -47,12 +47,42 @@ path; running `claude` from an Ubuntu terminal inside the repo is the surest way
 
 ## Current state
 
+### OPEN (2026-12-21, feasibility study only; nothing built) -- interleaved bib/holdings/authority files
+
+Question: for a file with bibs, holdings and authority records interspersed, split them as encountered and apply each
+type's own repair rules. **Feasible, and most of it already exists on `main`** (it is NOT what
+`feature/per-record-encoding` does; that branch is per-record text encoding). Today `--split-bib-holdings` is
+multi-pass: (1) `core.split_bib_holdings` byte-copies by leader/06 into bib / holdings / authority / unclassified
+files; (2) holdings go through `repair_holdings_records`; (3) bibs go through a second `run()` call that inherits the
+resolved args (profile and source system are NOT re-asked: `test_split_forwards_profile_to_bib_repair_without_reselecting`);
+(4) authority records are set aside unrepaired (no authority rules exist).
+**Prompts:** the remove-deleted and source-system questions are asked once up front, then the passes run unattended.
+**USER REQUIREMENT: ALL prompts must be asked up front, before any pass starts** (including any a future authority
+pass needs). Not yet verified end to end on an interleaved file; check that no bib-only prompt appears in pass 2.
+**Speed:** measured on `sample_files/Bucknell00000448.mrc` (4.3 MB, 1000 bibs): split 0.014 s (~300 MB/s) vs 1.6 s full
+bib repair, so the split is ~1% of the work; a true single pass would save almost no time. Costs of multi-pass: temp
+disk about 1x the input and a second read. One small bib-only sample, so rough.
+**Gaps:** no authority repair rules (rules must be defined by the user); three runs give separate logs/summaries, not
+one combined report; bib and holdings switches/logs are separate.
+**Options (token figures are my guesses):** A keep multi-pass, add combined log/summary and all-prompts-up-front
+(~100-200k, recommended); B true single-pass dispatcher merging the bib loop in `run()` with
+`repair_holdings_records` (~300-500k, regression risk in the 3,600-line `cli.py`, little speed gain); C authority repair
+rules (~100-200k once the rules are defined). User has not chosen.
+
 ### STATE (2026-12-21, end of session) -- branches
 
 On `main`, in sync with `origin/main` (last commit `faacd71` plus this handoff). `feature/per-record-encoding` is
 STILL OPEN and unmerged: `main` was merged into it today (merge commit `1c7c021`, pushed, 1484 tests pass), so it
 already contains the folder-per-run and `#N (001 X)` label changes. A one-time reminder fires 2026-12-22 07:00 local
 to decide: finish it, merge it into `main`, or leave it. (Its text says the branch was left checked out; it was not.)
+**Merge readiness of `feature/per-record-encoding`: NOT ready; one gate left.** Built and tested (1484 tests pass after the
+latest `main` merge): `--fix-record-encoding` (relabel UTF-8 bytes under a MARC-8 leader, INFORMATIONAL
+`relabelled_utf8_record`) and `--check-dangling-marc8-accent` (`dropped_dangling_marc8_accent`, POSSIBLE DATA LOSS).
+LEFT TO DO before merging (from the branch's own handoff, user held it for later): (1) the manual review: pull ~50 of the
+12,365 GTU records it relabels (`working/GTU_bibs.mrc`, run ~3.5 min), read each as UTF-8 vs MARC-8, merge only if the
+sample is clean; (2) explain the ~721 of 13,086 GTU candidates that were NOT relabelled (guess: ESC, or a field that is
+not valid UTF-8 by itself). Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
+done and holdings are not covered (no transcode there). The branch's handoff section has the full notes.
 
 ### DONE (2026-12-21) -- one folder per run holds every output
 
