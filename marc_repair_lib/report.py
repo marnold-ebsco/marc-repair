@@ -934,6 +934,25 @@ def _category_sort_key(category: str) -> tuple:
     return (1, scope, subfield, category)
 
 
+def report_dir_for(input_path: str, create: bool = True) -> str:
+    """Folder for a run's log, PDF and text reports: next to the input, named after
+    it minus the extension ("a/bib.mrc" -> "a/bib"). An extensionless input would
+    clash with its own folder (a file and a folder can't share a name), so that
+    case gets "_folder" appended ("a/bib" -> "a/bib_folder")."""
+    base = os.path.splitext(input_path)[0]
+    if base == input_path or os.path.isfile(base):
+        base += "_folder"
+    if create:
+        os.makedirs(base, exist_ok=True)
+    return base
+
+
+def _default_log_path(input_path: str, out_path: str, run_ts: str) -> str:
+    """Default timestamped log path, inside the input's report folder."""
+    stem = os.path.splitext(os.path.basename(out_path))[0]
+    return os.path.join(report_dir_for(input_path), f"{stem}_log_{run_ts}.log")
+
+
 def _timestamped_log_path(path: str, run_ts: str) -> str:
     """Insert `run_ts` right before `path`'s extension, so every log this
     tool writes is timestamped -- even one named explicitly via --log --

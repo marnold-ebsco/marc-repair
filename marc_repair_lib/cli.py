@@ -169,7 +169,9 @@ from .report import (
     _ALWAYS_FULL_CATEGORIES,
     _CHECK_DESCRIPTIONS,
     _section_for,
+    _default_log_path,
     _timestamped_log_path,
+    report_dir_for,
     _write_run_timing_header,
     write_log,
     write_category_detail_file,
@@ -361,10 +363,12 @@ def _deleted_list_path(deleted_path: str) -> str:
     return f"{os.path.splitext(deleted_path)[0]}_list.txt"
 
 
-def write_deleted_list(deleted_path: str) -> str:
+def write_deleted_list(deleted_path: str, input_path: str | None = None) -> str:
     """Read the _deleted MARC file and write a tab-separated list of its records (record
     number, 001, 245 text) next to it. Nothing is printed; returns the list's path."""
     list_path = _deleted_list_path(deleted_path)
+    if input_path:
+        list_path = os.path.join(report_dir_for(input_path), os.path.basename(list_path))
     with open(list_path, "w", encoding="utf-8", errors="replace") as fh:
         fh.write("record\t001\t245\n")
         for n, (parsed, _text) in enumerate(iter_repair_stream(deleted_path), 1):
@@ -2363,7 +2367,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         if counts["holdings"]:
             holdings_repaired_path = f"{base}_holdings_repaired.mrc"
             run_ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-            holdings_log_path = f"{base}_holdings_repaired_log_{run_ts}.log"
+            holdings_log_path = _default_log_path(
+                args.input, holdings_repaired_path, run_ts)
             holdings_progress = ProgressReporter(total_bytes=os.path.getsize(holdings_path))
             result = repair_holdings_records(
                 holdings_path,
@@ -2439,7 +2444,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         run_ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         log_path = (
             _timestamped_log_path(args.log, run_ts) if args.log
-            else os.path.splitext(out_path)[0] + f"_log_{run_ts}.log"
+            else _default_log_path(args.input, out_path, run_ts)
         )
         repair_start = time.perf_counter()
         progress = ProgressReporter(total_bytes=os.path.getsize(args.input))
@@ -2479,7 +2484,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         if args.pdf_log:
             write_pdf_log_safe(log_path)
         if result["deleted"]:
-            list_path = write_deleted_list(_deleted_output_path(out_path))
+            list_path = write_deleted_list(_deleted_output_path(out_path), args.input)
             print(
                 f"{result['deleted']} deleted holdings record(s) (LDR/05 = 'd') removed from "
                 f"{out_path}; copied unchanged to {_deleted_output_path(out_path)}; "
@@ -3472,7 +3477,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     # findings sit together instead of scattered by record order.
     log_path = (
         _timestamped_log_path(args.log, run_ts) if args.log
-        else os.path.splitext(out_path)[0] + f"_log_{run_ts}.log"
+        else _default_log_path(args.input, out_path, run_ts)
     )
     _write_run_timing_header(
         log_path, run_started, datetime.now(timezone.utc),
@@ -3584,7 +3589,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     n_clean = n_total - n_unfixable - n_diverted_review - n_deleted - n_authority
     print(f"Wrote {n_clean}/{n_total} record(s) to {out_path} in {elapsed:.2f}s")
     if n_deleted:
-        list_path = write_deleted_list(deleted_path)
+        list_path = write_deleted_list(deleted_path, args.input)
         print(
             f"{n_deleted} deleted record(s) (LDR/05 = 'd') removed from {out_path}; "
             f"copied unchanged to {deleted_path}; list (001, 245) in {list_path}",

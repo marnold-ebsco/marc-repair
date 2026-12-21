@@ -275,6 +275,11 @@ archived).
 
 Every run that changes or flags anything writes one combined,
 timestamped log file (default `OUTPUT_log_TIMESTAMP.log`, see `--log`).
+By default the log, its PDF and the other text reports (`_added_default_008.txt`,
+`_non_standard_fields.txt`, `_deleted_list.txt`) go in a folder next to the input,
+named after it without the extension (`bib.mrc` -> `bib/`; an extensionless
+input gets `bib_folder/`). The `.mrc` outputs stay beside the input; an explicit
+`--log PATH` is used as given.
 Entries are grouped into sections, in this order:
 
 There is no plain "FIXED" section — every successful fix lands in one
