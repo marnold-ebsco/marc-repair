@@ -71,6 +71,21 @@ Also done: technical + plain-language reports (`loadability_tests/reports/`, reg
 - Not committed (regenerable): `runs/*/raw/` job logs, `failing_bundle*.mrc`, repair-log PDFs/txt in the run folders.
 - Tenant jobs from this work (about 30 import jobs and ~1,300 instances per run, plus stuck probe jobs 32417/32419 and
   13862 and cancelled 32422/32423) remain in the bugfest tenants.
+### OPEN (2026-12-21, parked by the user; do after the current problem) -- `--split-bib-holdings` hides the holdings `_deleted` output
+
+Found by reading the code (nothing was run, nothing changed): in the `--split-bib-holdings` branch of `run()`
+(`marc_repair_lib/cli.py`, the `if counts["holdings"]:` block, about lines 2363-2410) the call to `repair_holdings_records`
+does write `<base>_holdings_repaired_deleted.mrc` when `--remove-deleted-records` is on and a holdings record has LDR/05 `d`
+(the function creates it lazily), but the branch never uses `result["deleted"]`. So there is NO "N deleted holdings record(s)
+removed ... list in ..." message and NO `_deleted_list.txt` (`write_deleted_list`) -- the user sees no deleted file.
+The standalone `--repair-holdings` branch (about lines 2481-2488) does both.
+Fix: copy that `result["deleted"]` block into the split branch (using `holdings_repaired_path`), add a test for the split path
+(holdings tests are in `tests/test_marc_repair_holdings.py`, near `test_remove_deleted_records_copies_to_deleted_file`),
+and confirm the `_deleted_list.txt` lands next to the holdings `_deleted.mrc`.
+Also unconfirmed: whether the user's run had `--remove-deleted-records` on (default is off; with it off nothing is written) and
+whether the input actually had deleted holdings. Order of operations for reference: deleted records are removed BEFORE any repair
+(bib loop about line 2776, holdings loop about line 856), after the structural parse and the unfixable check only.
+
 ### OPEN (2026-12-18, end of session) -- new loadability tests and marc_repair encoding gaps
 
 Added tests (folded into `1_core_fields_and_structure.mrc`, now 66 records; encoding records in `6_encoding.mrc`; plus `malformed.mrc`): see `loadability_tests/runs/2026-12-18_new_tests_findings.md`
