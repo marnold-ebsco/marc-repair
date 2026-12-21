@@ -60,10 +60,15 @@ plus 7 updated to look in the run folder. `loadability_tests` scripts don't read
 updated). Not done: `--mrk` / `--sample-problems` bare-path defaults derive from the output (so land in the run
 folder); an explicit relative `--log` is not moved.
 
-### OPEN (2026-12-21, asked, awaiting choice) -- clearer record label in reports
+### DONE (2026-12-21) -- clearer record label in reports (user chose option C)
 
-`record 15293 (17652)` is ambiguous (position in file vs system record number, esp. Sirsi). Proposed: `#15293 (id 17652)`
-plus a one-line legend in the log/PDF header (alternatives: legend only, `#N (001 X)`, spelled out). User has not chosen.
+Log rows now read `#15293 (001 17652)` (was `record 15293 (17652)`): `#N` = position in file, `(001 X)` = system record
+number; no-id rows are just `#N`. Multi-id displays stay inside the parens (`#0 (001 HOLD1 / ocm123)`). A one-line
+legend (`Record labels: ...`) follows `Script version:` in every log header. Code: `record_label` / `RECORD_LABEL_LEGEND`
+in `common.py`, used by `LogEntry.render`, the non-standard-fields supplement (`patching.py`) and the group fallback in
+`report.py`. Caveats: the `(001 ...)` text is fixed even where the id comes from another field (Sierra `.b` number,
+Sirsi 002); the `_non_standard_fields.txt` supplement uses the new labels but has no legend line of its own; the
+PDF renders log rows as-is (no change needed).
 
 ### DONE (2026-12-18, pushed through 3353c73) -- `loadability_tests/` suite built and run on sunflower + trillium
 

@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timezone
 
 from .common import (
+    RECORD_LABEL_LEGEND,
     LogEntry,
     display_record_id,
 )
@@ -1092,6 +1093,7 @@ def _write_run_timing_header(
         if deleted_path is not None:
             fh.write(f"Deleted-records filename: {_named(deleted_path, deleted_count)}\n")
         fh.write(f"Script version: {script_version()}\n")
+        fh.write(RECORD_LABEL_LEGEND + "\n")
         for line in extra_lines or ():
             fh.write(line + "\n")
         fh.write("\n")
@@ -1266,7 +1268,7 @@ def write_log(
             elif category in full_categories and label != "INFORMATIONAL":
                 if category in _ID_LIST_ONLY_CATEGORIES:
                     ids = dict.fromkeys(
-                        display_record_id(e.record_id) or f"record {e.record_idx}" for e in group
+                        display_record_id(e.record_id) or f"#{e.record_idx}" for e in group
                     )
                     fh.write(", ".join(ids) + "\n")
                 elif category in _SUMMARIZE_FIXED_ENTRIES:

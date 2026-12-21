@@ -1469,13 +1469,13 @@ class TestRepairHoldingsRecords:
         _, _, log = self._run(
             tmp_path, [self._holdings_record(fields=self._fields_856())])
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "record 0 (HOLD1 / ocm123)\t=856" in content
+        assert "#0 (001 HOLD1 / ocm123)\t=856" in content
 
     def test_log_row_without_004_has_no_slash(self, tmp_path):
         _, _, log = self._run(
             tmp_path, [self._holdings_record(fields=self._fields_856(f004=False))])
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "record 0 (HOLD1)\t" in content
+        assert "#0 (001 HOLD1)\t" in content
         assert "HOLD1 /" not in content
 
     def test_log_row_lists_multiple_004s(self, tmp_path):
@@ -1483,7 +1483,7 @@ class TestRepairHoldingsRecords:
         fields.insert(2, m.Field_("004", None, None, content="ocm456"))
         _, _, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "(HOLD1 / ocm123, ocm456)" in content
+        assert "(001 HOLD1 / ocm123, ocm456)" in content
 
     def test_duplicate_identifier_rows_show_004(self, tmp_path):
         recs = [
@@ -1492,7 +1492,7 @@ class TestRepairHoldingsRecords:
         ]
         _, _, log = self._run(tmp_path, recs)
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "record 0 (HOLD1 / ocm111)\tidentifier used on 2 records" in content
+        assert "#0 (001 HOLD1 / ocm111)\tidentifier used on 2 records" in content
         assert "position 0 (length" in content and ", 004 ocm111)" in content
         assert "position 1 (length" in content and ", 004 ocm222)" in content
 

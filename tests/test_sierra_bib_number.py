@@ -38,7 +38,7 @@ def test_only_log_display_changes_and_only_for_sierra():
     try:
         qa.set_source_system("sierra")
         qa.set_sierra_bib_format(True)
-        assert entry.render() == "\trecord 3 (.b12345672 / 9876)\td"
+        assert entry.render() == "\t#3 (001 .b12345672 / 9876)\td"
         assert entry.record_id == "1234567 / 9876"   # the stored id is untouched
         qa.set_sierra_bib_format(False)
         assert display_record_id(RecordId("1234567")) == "1234567"

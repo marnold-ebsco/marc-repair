@@ -16,6 +16,7 @@ from difflib import SequenceMatcher
 from typing import Iterator
 
 from .common import (
+    record_label,
     subfield_content_kind,
     CONTROL_TAG_LIMIT,
     FIELDTERM,
@@ -1483,7 +1484,7 @@ class NonStandardFieldTally:
                 tags_seen.add(tag)
                 self.records[tag] = self.records.get(tag, 0) + 1
             detail = f"={tag} {field_preview(f)}"
-            rec = f"record {record_idx}" + (f" ({rec_id})" if rec_id else "")
+            rec = record_label(record_idx, rec_id or "")
             self._spool.seek(0, os.SEEK_END)
             self._offsets.setdefault(tag, array("Q")).append(self._spool.tell())
             label = content_hint(f)

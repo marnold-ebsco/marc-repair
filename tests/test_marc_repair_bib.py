@@ -5810,7 +5810,7 @@ class TestNonStandardMarcFields:
         assert len(files) == 1
         sup = open(files[0], encoding="utf-8").read()
         assert "--- 241 [OBSOLETE]: 8 instance(s) in 8 record(s) ---" in sup
-        assert sup.count("\trecord ") == 8
+        assert sup.count("\t#") == 8
         assert "more 241" not in sup
 
     def test_content_hint_and_tag_hint_labels(self):
