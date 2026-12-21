@@ -70,6 +70,9 @@ one combined report; bib and holdings switches/logs are separate.
 rules (~100-200k once the rules are defined). User has not chosen.
 
 ### STATE (2026-12-21, end of session) -- branches
+**UPDATE 2026-12-21 (later): `feature/per-record-encoding` was MERGED into `main` (ESC-anywhere fix included).** Anything
+below that says the branch is "NOT merged" / "open" is out of date. The better per-field fix and the lexicon step are
+future work; start a NEW branch from `main` for them (the old branch is finished).
 
 On `main`, in sync with `origin/main` (last commit `faacd71` plus this handoff). `feature/per-record-encoding` is
 STILL OPEN and unmerged: `main` was merged into it today (merge commit `1c7c021`, pushed, 1484 tests pass), so it
