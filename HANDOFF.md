@@ -109,7 +109,14 @@ SAME marker appears to mean a macron in transliterated Arabic (`al-Ra<ESC>p+<ESC
 a fixed rule (vowel + marker = umlaut) would be wrong; it needs a lexicon or the record's language. Existing machinery to look at:
 `fix_marc8_b2_umlaut(parsed, lexicon)` and `build_marc8_corpus_index` in `marc8.py` (not examined for this pattern). Example to
 test against: GTU position #108412 (OCLC 4241462, LCCN 74421896, Braunfels, Wolfgang, "Abendländische Klosterbaukunst",
-Köln: DuMont Schauberg, 1969). Also unfixable by any of this: `¡.` (U+00A1) in 300 `$a/$b` where "ℓ." (leaf) is intended (~839 records). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
+Köln: DuMont Schauberg, 1969). SIZE (measured 2026-12-21 on GTU, 404,957 bibs): the `ESC p + ESC s` marker is in **115,367 records (28%), 589,177
+occurrences**. By record language (008/35-37): ger 44,470; eng 33,293; fre 17,882; spa 4,193; ita 4,058; lat 3,082; gre 2,452.
+Cumulative coverage of affected records: top 1 language 39%, top 2 67%, top 3 (ger, eng, fre) 83%, top 5 90%, top 8 96%.
+Preceding letter: e 183k, a 124k, u 100k, o 85k, i 26k (vowels dominate). Caveats: record language is not the subfield's
+language (English records carry German names/titles, so an English word list would not help there); the macron/Arabic
+case was seen in samples but NOT counted; the existing corpus-index idea may need no external lexicon at all (words
+already spelled correctly elsewhere in the same file). Branch `feature/per-record-encoding` was deleted (local and origin)
+after the merge. Also unfixable by any of this: `¡.` (U+00A1) in 300 `$a/$b` where "ℓ." (leaf) is intended (~839 records). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
 (script small l) is expected -- a source-data problem the relabel neither causes nor fixes; 1 relabelled record has a
 U+FFFD. The earlier "721 of 13,086 not relabelled" figure does not reconcile with today's 1,485 of 13,850. Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
 done and holdings are not covered (no transcode there). The branch's handoff section has the full notes.
