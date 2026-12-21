@@ -171,7 +171,7 @@ from .report import (
     _section_for,
     _default_log_path,
     _timestamped_log_path,
-    report_dir_for,
+    run_dir_for,
     _write_run_timing_header,
     write_log,
     write_category_detail_file,
@@ -291,12 +291,14 @@ def check_holdings_records(
 # CLI
 # ---------------------------------------------------------------------------
 
-def _default_output_path(input_path: str) -> str:
+def _default_output_path(input_path: str, run_dir: str | None = None) -> str:
     # Always .mrc regardless of the input's own extension (e.g. .marc,
     # .dat, pasted-text .txt) -- the repaired output is always valid
     # binary MARC, so it should always get the extension that implies
     # that, not whatever the (possibly misleading) input happened to use.
     base, _ext = os.path.splitext(input_path)
+    if run_dir:
+        base = os.path.join(run_dir, os.path.basename(base))
     return f"{base}_repaired.mrc"
 
 
@@ -363,12 +365,12 @@ def _deleted_list_path(deleted_path: str) -> str:
     return f"{os.path.splitext(deleted_path)[0]}_list.txt"
 
 
-def write_deleted_list(deleted_path: str, input_path: str | None = None) -> str:
+def write_deleted_list(deleted_path: str, run_dir: str | None = None) -> str:
     """Read the _deleted MARC file and write a tab-separated list of its records (record
     number, 001, 245 text) next to it. Nothing is printed; returns the list's path."""
     list_path = _deleted_list_path(deleted_path)
-    if input_path:
-        list_path = os.path.join(report_dir_for(input_path), os.path.basename(list_path))
+    if run_dir:
+        list_path = os.path.join(run_dir, os.path.basename(list_path))
     with open(list_path, "w", encoding="utf-8", errors="replace") as fh:
         fh.write("record\t001\t245\n")
         for n, (parsed, _text) in enumerate(iter_repair_stream(deleted_path), 1):
@@ -1400,7 +1402,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-- prompted for interactively if omitted",
     )
     parser.add_argument(
-        "-o", "--out", help="output .mrc file (default: INPUT_repaired.mrc next to the input)"
+        "-o", "--out", help="output .mrc file (default: INPUT_repaired.mrc in the run's own INPUT_TIMESTAMP folder)"
     )
     parser.add_argument(
         "--count",
@@ -2331,9 +2333,15 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         return 0
 
     resolve_remove_deleted_records(args)  # asked up front, like the source system
+    # One folder per run holds every output (.mrc, logs, PDFs, text reports). The
+    # bib half of --split-bib-holdings re-enters run() and inherits this folder.
+    if not getattr(args, "run_dir", None):
+        args.run_ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        args.run_dir = run_dir_for(args.input, args.run_ts)
     if args.split_bib_holdings:
         resolve_source_system(args)  # asked before the long split, used by the bib half
         base, ext = os.path.splitext(args.input)
+        base = os.path.join(args.run_dir, os.path.basename(base))
         bib_path = f"{base}_bib{ext}"
         holdings_path = f"{base}_holdings{ext}"
         unclassified_path = f"{base}_unclassified{ext}"
@@ -2366,9 +2374,9 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             )
         if counts["holdings"]:
             holdings_repaired_path = f"{base}_holdings_repaired.mrc"
-            run_ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            run_ts = args.run_ts
             holdings_log_path = _default_log_path(
-                args.input, holdings_repaired_path, run_ts)
+                args.run_dir, holdings_repaired_path, run_ts)
             holdings_progress = ProgressReporter(total_bytes=os.path.getsize(holdings_path))
             result = repair_holdings_records(
                 holdings_path,
@@ -2440,11 +2448,12 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
 
     if args.repair_holdings:
         base, _ext = os.path.splitext(args.input)
-        out_path = args.out or f"{base}_repaired.mrc"
-        run_ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        out_path = args.out or os.path.join(
+            args.run_dir, f"{os.path.basename(base)}_repaired.mrc")
+        run_ts = args.run_ts
         log_path = (
             _timestamped_log_path(args.log, run_ts) if args.log
-            else _default_log_path(args.input, out_path, run_ts)
+            else _default_log_path(args.run_dir, out_path, run_ts)
         )
         repair_start = time.perf_counter()
         progress = ProgressReporter(total_bytes=os.path.getsize(args.input))
@@ -2484,7 +2493,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         if args.pdf_log:
             write_pdf_log_safe(log_path)
         if result["deleted"]:
-            list_path = write_deleted_list(_deleted_output_path(out_path), args.input)
+            list_path = write_deleted_list(_deleted_output_path(out_path), args.run_dir)
             print(
                 f"{result['deleted']} deleted holdings record(s) (LDR/05 = 'd') removed from "
                 f"{out_path}; copied unchanged to {_deleted_output_path(out_path)}; "
@@ -2582,7 +2591,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     start_time = time.perf_counter()
     run_started = datetime.now(timezone.utc)
 
-    out_path = args.out or _default_output_path(args.input)
+    out_path = args.out or _default_output_path(args.input, args.run_dir)
     # --guarantee-importable implies the same treatment --no-add-default-245
     # gives a missing 245 (divert to _needs_review, same as the
     # oversized-sentinel case diverts to _error) rather than inventing a
@@ -2593,7 +2602,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     # default-245 has the same effect either way, so this is a no-op if
     # both are given together.
     add_default_245_effective = args.add_default_245 and not args.guarantee_importable
-    run_ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_ts = args.run_ts
     required_a_tags = (
         load_tag_list(args.required_a_tags_file)
         if args.strip_missing_required_a
@@ -3477,7 +3486,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     # findings sit together instead of scattered by record order.
     log_path = (
         _timestamped_log_path(args.log, run_ts) if args.log
-        else _default_log_path(args.input, out_path, run_ts)
+        else _default_log_path(args.run_dir, out_path, run_ts)
     )
     _write_run_timing_header(
         log_path, run_started, datetime.now(timezone.utc),
@@ -3589,7 +3598,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     n_clean = n_total - n_unfixable - n_diverted_review - n_deleted - n_authority
     print(f"Wrote {n_clean}/{n_total} record(s) to {out_path} in {elapsed:.2f}s")
     if n_deleted:
-        list_path = write_deleted_list(deleted_path, args.input)
+        list_path = write_deleted_list(deleted_path, args.run_dir)
         print(
             f"{n_deleted} deleted record(s) (LDR/05 = 'd') removed from {out_path}; "
             f"copied unchanged to {deleted_path}; list (001, 245) in {list_path}",

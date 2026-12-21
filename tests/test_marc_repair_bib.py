@@ -2839,7 +2839,7 @@ class TestCheckDeletedRecords:
         assert "=== 2 record(s) - all REMOVED from the repaired file" in content
         assert "Repaired filename: out.mrc (1 record)" in content
         assert "Deleted-records filename: out_deleted.mrc (2 records)" in content
-        rows = (tmp_path / "in" / "out_deleted_list.txt").read_text(encoding="utf-8").splitlines()
+        rows = next(tmp_path.glob("in_2*Z")).joinpath("out_deleted_list.txt").read_text(encoding="utf-8").splitlines()
         assert rows[0] == "record\t001\t245"
         assert [r.split("\t")[1] for r in rows[1:]] == ["r1", "r3"]
 

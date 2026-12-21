@@ -52,7 +52,7 @@ Do all of this per environment. Work in WSL: `.venv/bin/python` from the repo ro
 4. Repair it: `.venv/bin/python marc_repair.py <run>/failing_bundle.mrc -o <run>/failing_bundle_repaired.mrc
    --no-profile --source-system sierra`, load the output, save both logs as `raw/log_bundle_raw.json` and
    `raw/log_bundle_repaired.json`. (`marc_repair`'s own log, PDF and `_added_default_008.txt` are written to
-   `<run>/failing_bundle/`, a folder named after the input.)
+   `<run>/failing_bundle_<timestamp>/`, one folder per run.)
 5. `collect_meta.py <release> <run_dir>`.
 6. Repeat on the other environment, then
    `report.py <date> <sunflower_run_dir> <trillium_run_dir>` (paths relative to `loadability_tests/`) and

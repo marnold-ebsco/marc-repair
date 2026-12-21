@@ -47,17 +47,23 @@ path; running `claude` from an Ubuntu terminal inside the repo is the surest way
 
 ## Current state
 
-### DONE (2026-12-21, pushed `0db768f`) -- reports go in a folder named after the input
+### DONE (2026-12-21) -- one folder per run holds every output
 
-Default log, PDF and text reports (`_log_TS.log/.pdf`, `_added_default_008.txt`, `_non_standard_fields.txt`,
-`_deleted_list.txt`) now go in `<input minus extension>/` next to the input; `.mrc` outputs stay beside the input.
-Extensionless input -> `<name>_folder/` (file and folder can't share a name). Explicit `--log PATH` is used as given
-(derived PDF/txt land next to it). Code: `report_dir_for` / `_default_log_path` in `marc_repair_lib/report.py`, call
-sites in `cli.py`. With `--split-bib-holdings` the holdings log goes in the original input's folder and the bib half
-gets its own (`mixed_bib/`). A holdings run (`--repair-holdings`) writes `X_repaired.mrc` BESIDE the input and only
-the log + PDF (2 files) in `X/`; the `.mrc` is not in the folder by design (user asked 2026-12-21 whether that was a
-bug). Also fixed: loadability_tests README step 4 notes the new folder (`cfa4de0`). Tests: `tests/test_report_dir.py` + 3 updated. The `loadability_tests` scripts
-were checked: none read marc_repair logs, so nothing else needed changing.
+Each run writes ALL outputs (repaired `.mrc`, `_error`/`_deleted`/split files, log, PDF, `_added_default_008.txt`,
+`_non_standard_fields.txt`, `_deleted_list.txt`) into `<input minus extension>_<run UTC timestamp>/` next to the
+input, e.g. `bib_20261221T190109Z/`. Supersedes the first version (`0db768f`, folder named only after the input, `.mrc`
+left beside the input), which the user said was a mistake. Code: `run_dir_for` / `_default_log_path` in
+`marc_repair_lib/report.py`; `run()` in `cli.py` sets `args.run_dir` / `args.run_ts` once (the bib half of
+`--split-bib-holdings` inherits them, so there is ONE folder). Explicit `-o` / `--log` are used as given; everything
+else still goes in the run folder. Extensionless inputs no longer clash (timestamp suffix). Tests: `test_report_dir.py`
+plus 7 updated to look in the run folder. `loadability_tests` scripts don't read marc_repair logs (README step 4
+updated). Not done: `--mrk` / `--sample-problems` bare-path defaults derive from the output (so land in the run
+folder); an explicit relative `--log` is not moved.
+
+### OPEN (2026-12-21, asked, awaiting choice) -- clearer record label in reports
+
+`record 15293 (17652)` is ambiguous (position in file vs system record number, esp. Sirsi). Proposed: `#15293 (id 17652)`
+plus a one-line legend in the log/PDF header (alternatives: legend only, `#N (001 X)`, spelled out). User has not chosen.
 
 ### DONE (2026-12-18, pushed through 3353c73) -- `loadability_tests/` suite built and run on sunflower + trillium
 

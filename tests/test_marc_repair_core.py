@@ -937,8 +937,9 @@ class TestCLIHelpers:
             _read("bad_length_bib_nashvillestate_bibs_202693_me.mrc").encode("utf-8")
         )
         rc = m.main([str(src)])
+        rd = next(tmp_path.glob("bad_length_2*Z"))
         assert rc == 0
-        expected_out = tmp_path / "bad_length_repaired.mrc"
+        expected_out = rd / "bad_length_repaired.mrc"
         assert expected_out.exists()
 
     def test_main_sample_problems_bare_flag_defaults_path_next_to_output(self, tmp_path):
@@ -949,7 +950,8 @@ class TestCLIHelpers:
         src = tmp_path / "kitchen_sink_bib.mrc"
         src.write_bytes(_read("kitchen_sink_bib.mrc").encode("utf-8"))
         m.main([str(src), "--sample-problems"])
-        expected_sample = tmp_path / "sampled_problems.mrc"
+        rd = next(tmp_path.glob("kitchen_sink_bib_2*Z"))
+        expected_sample = rd / "sampled_problems.mrc"
         assert expected_sample.exists()
         assert expected_sample.stat().st_size > 0
 
@@ -1323,22 +1325,23 @@ class TestSplitBibHoldings:
         src = tmp_path / "mixed.mrc"
         src.write_bytes(raw)
         rc = m.main([str(src), "--split-bib-holdings"])
+        rd = next(tmp_path.glob("mixed_2*Z"))
         assert rc == 0
-        assert (tmp_path / "mixed_bib.mrc").exists()
-        assert (tmp_path / "mixed_holdings.mrc").exists()
-        assert (tmp_path / "mixed_holdings_repaired.mrc").exists()
-        assert (tmp_path / "mixed_bib_repaired.mrc").exists()
-        assert not (tmp_path / "mixed_repaired.mrc").exists()
-        assert m.count_records(str(tmp_path / "mixed_bib_repaired.mrc")) == 1
+        assert (rd / "mixed_bib.mrc").exists()
+        assert (rd / "mixed_holdings.mrc").exists()
+        assert (rd / "mixed_holdings_repaired.mrc").exists()
+        assert (rd / "mixed_bib_repaired.mrc").exists()
+        assert not (rd / "mixed_repaired.mrc").exists()
+        assert m.count_records(str(rd / "mixed_bib_repaired.mrc")) == 1
         out = capsys.readouterr().out
         assert "1 bib record(s)" in out
         assert "1 holdings record(s)" in out
         assert "holdings record(s) repaired" in out
-        logs = list((tmp_path / "mixed").glob("mixed_holdings_repaired_log_*.log"))
+        logs = list(rd.glob("mixed_holdings_repaired_log_*.log"))
         assert len(logs) == 1
         content = logs[0].read_text(encoding="utf-8")
         assert "added_default_008" in content
-        repaired = m.count_records(str(tmp_path / "mixed_holdings_repaired.mrc"))
+        repaired = m.count_records(str(rd / "mixed_holdings_repaired.mrc"))
         assert repaired == 1
 
     def test_main_split_flag_bib_side_is_actually_repaired(self, tmp_path):
@@ -1353,8 +1356,9 @@ class TestSplitBibHoldings:
         src = tmp_path / "mixed.mrc"
         src.write_bytes(raw)
         rc = m.main([str(src), "--split-bib-holdings"])
+        rd = next(tmp_path.glob("mixed_2*Z"))
         assert rc == 0
-        bib_repaired = tmp_path / "mixed_bib_repaired.mrc"
+        bib_repaired = rd / "mixed_bib_repaired.mrc"
         assert bib_repaired.exists()
         assert m.count_records(str(bib_repaired)) == 1
         parsed = m.read_intact_record(bib_repaired.read_bytes().decode("utf-8"))
@@ -1408,8 +1412,9 @@ class TestHoldingsMisrouteGuard:
         src = tmp_path / "holdings_only.mrc"
         src.write_bytes(self._holdings_record() * 5)
         rc = m.main([str(src), "--repair-holdings"])
+        rd = next(tmp_path.glob("holdings_only_2*Z"))
         assert rc == 0
-        out = tmp_path / "holdings_only_repaired.mrc"
+        out = rd / "holdings_only_repaired.mrc"
         assert out.exists()
         parsed = m.read_intact_record(
             out.read_bytes().split(b"\x1d")[0].decode("utf-8") + "\x1d"

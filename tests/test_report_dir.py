@@ -1,18 +1,18 @@
-"""report_dir_for: logs/PDFs/txt reports go in a folder named after the input."""
+"""run_dir_for: one folder per run, named after the input plus the run timestamp."""
 import os
 
-from marc_repair_lib.report import report_dir_for
+from marc_repair_lib.report import run_dir_for
 
 
-def test_folder_named_after_input_without_extension(tmp_path):
-    d = report_dir_for(str(tmp_path / "bib.mrc"))
-    assert d == str(tmp_path / "bib")
+def test_folder_named_after_input_plus_timestamp(tmp_path):
+    d = run_dir_for(str(tmp_path / "bib.mrc"), "20261221T190109Z")
+    assert d == str(tmp_path / "bib_20261221T190109Z")
     assert os.path.isdir(d)
 
 
-def test_extensionless_input_gets_folder_suffix(tmp_path):
+def test_extensionless_input_never_clashes(tmp_path):
     src = tmp_path / "bib"
     src.write_bytes(b"")
-    d = report_dir_for(str(src))
-    assert d == str(tmp_path / "bib_folder")
+    d = run_dir_for(str(src), "20261221T190109Z")
+    assert d == str(tmp_path / "bib_20261221T190109Z")
     assert os.path.isdir(d)
