@@ -91,7 +91,14 @@ Relabelled characters are sane (copyright sign, o-stroke, ae, inverted exclamati
 relabelled records also contain an ESC code in some OTHER (ASCII-only) subfield**, e.g. titles like `Abendlap\x1bp+\x1bsndische`
 (records #108412, #381814). Those records are really MARC-8; relabelling them `a` (UTF-8) leaves the escape sequences as
 garbage. Cause: `reinterpret_utf8_record` only checks for ESC in the NON-ASCII subfields. Fix: skip the record when ESC
-appears ANYWHERE in it (then expect ~7,400 relabelled). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
+appears ANYWHERE in it. **SIMPLE FIX DONE 2026-12-21 on `feature/per-record-encoding` (commit on the branch, pushed;
+1485 tests pass): GTU now relabels 7,442 records, 0 with an ESC anywhere (was 12,365 / 4,923).** The 4,923 mixed
+records (UTF-8 in some fields, MARC-8 ESC codes in others) are back to the old MARC-8 behaviour: ESC fields right, UTF-8
+fields still garbled. **BETTER FIX (not done, ~120-200k tokens): decide per FIELD** -- decode UTF-8-valid subfields as
+UTF-8 and run ESC subfields through the MARC-8 transcode -- so those 4,923 come out right too; read the transcode path
+first (it works per record and the leader is one byte). Removes the ESC-anywhere guard in `reinterpret_utf8_record`
+and rewrites `test_esc_in_another_subfield_blocks_relabelling`. The branch is now merge-ready apart from the
+user's go-ahead (not merged as of this note). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
 (script small l) is expected -- a source-data problem the relabel neither causes nor fixes; 1 relabelled record has a
 U+FFFD. The earlier "721 of 13,086 not relabelled" figure does not reconcile with today's 1,485 of 13,850. Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
 done and holdings are not covered (no transcode there). The branch's handoff section has the full notes.
