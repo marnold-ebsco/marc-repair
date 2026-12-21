@@ -54,8 +54,10 @@ Default log, PDF and text reports (`_log_TS.log/.pdf`, `_added_default_008.txt`,
 Extensionless input -> `<name>_folder/` (file and folder can't share a name). Explicit `--log PATH` is used as given
 (derived PDF/txt land next to it). Code: `report_dir_for` / `_default_log_path` in `marc_repair_lib/report.py`, call
 sites in `cli.py`. With `--split-bib-holdings` the holdings log goes in the original input's folder and the bib half
-gets its own (`mixed_bib/`). Tests: `tests/test_report_dir.py` + 3 updated. Not done: older `loadability_tests`
-scripts/docs that glob for logs next to the output were not checked and may need the folder path.
+gets its own (`mixed_bib/`). A holdings run (`--repair-holdings`) writes `X_repaired.mrc` BESIDE the input and only
+the log + PDF (2 files) in `X/`; the `.mrc` is not in the folder by design (user asked 2026-12-21 whether that was a
+bug). Also fixed: loadability_tests README step 4 notes the new folder (`cfa4de0`). Tests: `tests/test_report_dir.py` + 3 updated. The `loadability_tests` scripts
+were checked: none read marc_repair logs, so nothing else needed changing.
 
 ### DONE (2026-12-18, pushed through 3353c73) -- `loadability_tests/` suite built and run on sunflower + trillium
 
