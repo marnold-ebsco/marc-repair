@@ -98,7 +98,15 @@ fields still garbled. **BETTER FIX (not done, ~120-200k tokens): decide per FIEL
 UTF-8 and run ESC subfields through the MARC-8 transcode -- so those 4,923 come out right too; read the transcode path
 first (it works per record and the leader is one byte). Removes the ESC-anywhere guard in `reinterpret_utf8_record`
 and rewrites `test_esc_in_another_subfield_blocks_relabelling`. The branch is now merge-ready apart from the
-user's go-ahead (not merged as of this note). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
+user's go-ahead (not merged as of this note).
+**LATER STEP (user asked to record it; diminishing returns, not scheduled): recover the legacy `ESC p + ESC s` marker.**
+GTU titles like `Abendla<ESC>p+<ESC>sndische` (MARC-8 superscript `+`) show as `Abendla⁺ndische` after the transcode; neither the
+simple fix nor the per-field fix changes them. The intended text is almost certainly umlauts (`Abendländische`, `Köln`), but the
+SAME marker appears to mean a macron in transliterated Arabic (`al-Ra<ESC>p+<ESC>s...zi` = al-Razi, `Di<ESC>p+...n` = Din), so
+a fixed rule (vowel + marker = umlaut) would be wrong; it needs a lexicon or the record's language. Existing machinery to look at:
+`fix_marc8_b2_umlaut(parsed, lexicon)` and `build_marc8_corpus_index` in `marc8.py` (not examined for this pattern). Example to
+test against: GTU position #108412 (OCLC 4241462, LCCN 74421896, Braunfels, Wolfgang, "Abendländische Klosterbaukunst",
+Köln: DuMont Schauberg, 1969). Also unfixable by any of this: `¡.` (U+00A1) in 300 `$a/$b` where "ℓ." (leaf) is intended (~839 records). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
 (script small l) is expected -- a source-data problem the relabel neither causes nor fixes; 1 relabelled record has a
 U+FFFD. The earlier "721 of 13,086 not relabelled" figure does not reconcile with today's 1,485 of 13,850. Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
 done and holdings are not covered (no transcode there). The branch's handoff section has the full notes.
