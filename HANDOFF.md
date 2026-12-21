@@ -47,6 +47,16 @@ path; running `claude` from an Ubuntu terminal inside the repo is the surest way
 
 ## Current state
 
+### DONE (2026-12-21, pushed `0db768f`) -- reports go in a folder named after the input
+
+Default log, PDF and text reports (`_log_TS.log/.pdf`, `_added_default_008.txt`, `_non_standard_fields.txt`,
+`_deleted_list.txt`) now go in `<input minus extension>/` next to the input; `.mrc` outputs stay beside the input.
+Extensionless input -> `<name>_folder/` (file and folder can't share a name). Explicit `--log PATH` is used as given
+(derived PDF/txt land next to it). Code: `report_dir_for` / `_default_log_path` in `marc_repair_lib/report.py`, call
+sites in `cli.py`. With `--split-bib-holdings` the holdings log goes in the original input's folder and the bib half
+gets its own (`mixed_bib/`). Tests: `tests/test_report_dir.py` + 3 updated. Not done: older `loadability_tests`
+scripts/docs that glob for logs next to the output were not checked and may need the folder path.
+
 ### DONE (2026-12-18, pushed through 3353c73) -- `loadability_tests/` suite built and run on sunflower + trillium
 
 Done: category files `loadability_tests/records/1_..5_*.mrc` (+ `oversized.mrc`), `build.py`/`build_parts.py`,
