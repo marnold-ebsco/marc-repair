@@ -49,6 +49,9 @@ SWITCHES: tuple[Switch, ...] = (
     _s("fix_mojibake", "fix-mojibake", True, "both", "fixed_mojibake"),
     _s("fix_invalid_leader_bytes", "fix-invalid-leader-bytes", True, "both",
        "leader_byte_defaulted holdings_leader_byte_defaulted"),
+    _s("fix_record_encoding", "fix-record-encoding", True, "bib", "relabelled_utf8_record"),
+    _s("check_dangling_marc8_accent", "check-dangling-marc8-accent", True, "bib",
+       "dropped_dangling_marc8_accent"),
     _s("check_authority_records", "check-authority-records", True, "bib", "authority_record_not_repaired"),
     _s("strip_control_chars", "remove-control-chars", True, "both", "stripped_control_chars",
        "--strip-control-chars --no-strip-control-chars"),
@@ -248,6 +251,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     ),
     "marc8-encoding": (
         "transcode_marc8", "fix_marc8_diacritic_escapes", "marc8_corpus_lookup", "fix_mojibake",
+        "fix_record_encoding", "check_dangling_marc8_accent",
     ),
     "normalization": (
         "normalize_smart_characters", "strip_control_chars", "normalize_subfield_9",

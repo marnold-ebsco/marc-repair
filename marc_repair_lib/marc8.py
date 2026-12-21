@@ -1566,6 +1566,105 @@ def find_suspect_hex_encoded_marc8(
     return findings
 
 
+def _utf8_from_latin1_text(text: str) -> str | None:
+    """`text` holds one character per original byte (a file read as Latin-1).
+    Return what those bytes spell as UTF-8, or None if they are not valid
+    UTF-8 (or the text is not byte-per-character at all)."""
+    try:
+        return text.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return None
+
+
+def reinterpret_utf8_record(parsed: ParsedRecord, file_encoding: str) -> str | None:
+    """Decide ONE record's encoding from its own bytes when the file as a
+    whole was read as Latin-1 (because some other record was not valid UTF-8).
+
+    Only the Latin-1 reading is touched: there every character is one original
+    byte. If every non-ASCII field of the record is valid UTF-8, the record
+    really is UTF-8 and its fields are decoded as such. Returns:
+      "relabelled" -- the leader said MARC-8 (blank) but the bytes are valid
+                      UTF-8; text decoded and leader/09 set to "a" (logged);
+      "widened"    -- the leader already said "a"; text was only mis-widened by
+                      the file-level Latin-1 read and is now correct (silent);
+      None         -- nothing changed (ASCII only, not valid UTF-8, or a real
+                      MARC-8 record: any ESC means MARC-8 character-set escapes).
+    """
+    if file_encoding != "latin-1":
+        return None
+    lead = parsed.leader[9:10]
+    if lead not in (" ", UNICODE_ENCODING_BYTE):
+        return None
+    if lead == " " and any(
+        "\x1b" in (f.content or "") if f.is_control()
+        else any("\x1b" in d for _c, d in f.subfields)
+        for f in parsed.fields
+    ):
+        # An ESC ANYWHERE means the record uses MARC-8 character-set escapes, so it
+        # is MARC-8 (possibly mixed): relabelling it would leave those escapes in
+        # the text as garbage. Leave it to the MARC-8 transcode.
+        return None
+    texts = []  # (setter, decoded)
+    for f in parsed.fields:
+        if f.is_control():
+            if f.content and not f.content.isascii():
+                texts.append((f, None, None, f.content))
+        else:
+            for n, (code, data) in enumerate(f.subfields):
+                if not data.isascii():
+                    texts.append((f, n, code, data))
+    if not texts:
+        return None
+    decoded = []
+    for f, n, code, data in texts:
+        if lead == " " and "\x1b" in data:
+            return None
+        new = _utf8_from_latin1_text(data)
+        if new is None:
+            return None
+        decoded.append(new)
+    for (f, n, code, _), new in zip(texts, decoded):
+        if n is None:
+            f.content = new
+        else:
+            f.subfields[n] = (code, new)
+    if lead == " ":
+        parsed.leader = parsed.leader[:9] + UNICODE_ENCODING_BYTE + parsed.leader[10:]
+        return "relabelled"
+    return "widened"
+
+
+#: ANSEL non-spacing marks (0xE0-0xFE) sit BEFORE the letter they modify, so
+#: one ending a subfield has nothing to attach to and the converter drops it.
+_DANGLING_ACCENT_RE = re.compile(r"[\xe0-\xfe]\Z")
+
+
+def find_dangling_marc8_accents(parsed: ParsedRecord) -> list[str]:
+    """Report each subfield of a MARC-8 record that ends in an accent byte
+    with no letter after it -- the transcoder silently drops it. If the record
+    is really Latin-1 (a plain e-acute is the same byte) a real letter is lost.
+    Escapes (ESC) mean multi-byte sets where these bytes are legitimate, so
+    those subfields are skipped. Detect-only; call BEFORE the transcode."""
+    if parsed.leader[9:10] == UNICODE_ENCODING_BYTE:
+        return []
+    details = []
+    title_cache: list = []
+    for f in parsed.fields:
+        if f.is_control():
+            continue
+        for code, data in f.subfields:
+            if "\x1b" in data or not _DANGLING_ACCENT_RE.search(data):
+                continue
+            byte = ord(data[-1])
+            details.append(
+                f"{field_label(parsed, f, code, title_cache=title_cache)} ends with the byte "
+                f"{byte:02X} ({data[-1]!r} if the record is really Latin-1) and nothing after "
+                "it; MARC-8 reads it as an accent for a letter that is not there, so it was "
+                "dropped; compare against an authoritative source (e.g. LoC)"
+            )
+    return details
+
+
 def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
     """Convert every field's text from MARC-8 to Unicode in place and flip
     the leader's encoding byte to "a". Returns (False, []) (no-op) if the

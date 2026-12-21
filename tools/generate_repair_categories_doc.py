@@ -221,6 +221,20 @@ BIB_ROWS = [
         '`--no-normalize-subfield-9`',
     ),
     CategoryRow(
+        "Record encoding (leader says MARC-8, bytes are valid UTF-8)", "Read as UTF-8, leader set to `a`",
+        "Yes (`--no-fix-record-encoding`)",
+        "`relabelled_utf8_record`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, "
+        "not even via --log-full",
+        '`--no-fix-record-encoding`',
+    ),
+    CategoryRow(
+        "Dangling MARC-8 accent (subfield ends in an accent byte)", "Accent dropped by the converter; logged",
+        "Yes (`--no-check-dangling-marc8-accent`)",
+        "`dropped_dangling_marc8_accent`", "FIXED/REQUIRES ATTENTION", "**Yes**",
+        '`--no-check-dangling-marc8-accent`',
+    ),
+    CategoryRow(
         "Control-character removal", "Removed NUL/ESC characters",
         "Yes (`--no-remove-control-chars`)",
         "`stripped_control_chars`", "INFORMATIONAL",
@@ -913,6 +927,18 @@ HOLDINGS_ROWS = [
         "No -- INFORMATIONAL categories are never listed in full, "
         "not even via --log-full",
         "-- (no switch -- always runs and always logged)",
+    ),
+    CategoryRow(
+        "Record encoding (leader says MARC-8, bytes are valid UTF-8)", "Read as UTF-8, leader set to `a`",
+        "Yes, always", "`relabelled_utf8_record`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, "
+        "not even via --log-full",
+        "-- (switch `--no-fix-record-encoding`)",
+    ),
+    CategoryRow(
+        "Dangling MARC-8 accent (subfield ends in an accent byte)", "Accent dropped by the converter; logged",
+        "Yes, always", "`dropped_dangling_marc8_accent`", "FIXED/REQUIRES ATTENTION", "**Yes**",
+        "-- (switch `--no-check-dangling-marc8-accent`)",
     ),
     CategoryRow(
         "Control-character removal", "Removed NUL/ESC characters",
