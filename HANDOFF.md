@@ -115,8 +115,12 @@ Cumulative coverage of affected records: top 1 language 39%, top 2 67%, top 3 (g
 Preceding letter: e 183k, a 124k, u 100k, o 85k, i 26k (vowels dominate). Caveats: record language is not the subfield's
 language (English records carry German names/titles, so an English word list would not help there); the macron/Arabic
 case was seen in samples but NOT counted; the existing corpus-index idea may need no external lexicon at all (words
-already spelled correctly elsewhere in the same file). Branch `feature/per-record-encoding` was deleted (local and origin)
-after the merge. Also unfixable by any of this: `¡.` (U+00A1) in 300 `$a/$b` where "ℓ." (leaf) is intended (~839 records). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
+already spelled correctly elsewhere in the same file). NOT covered by any lexicon plan: Arabic, Hebrew (658 affected records),
+Japanese (412), Chinese, Korean (each Arabic/Chinese/Korean < 221): about 1% of affected records. There the marker sits in
+ROMANIZED text, whose diacritics depend on the romanization scheme (Hepburn, ALA-LC Arabic, Pinyin), not on a word list;
+native-script text uses different ESC sequences and is a separate path (not checked). The lexicon plan only helps the
+European-language ~90%. Branch `feature/per-record-encoding` was deleted (local and origin) after the merge; the
+2026-12-22 reminder was cancelled. Also unfixable by any of this: `¡.` (U+00A1) in 300 `$a/$b` where "ℓ." (leaf) is intended (~839 records). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
 (script small l) is expected -- a source-data problem the relabel neither causes nor fixes; 1 relabelled record has a
 U+FFFD. The earlier "721 of 13,086 not relabelled" figure does not reconcile with today's 1,485 of 13,850. Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
 done and holdings are not covered (no transcode there). The branch's handoff section has the full notes.
