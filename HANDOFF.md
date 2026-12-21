@@ -47,6 +47,29 @@ path; running `claude` from an Ubuntu terminal inside the repo is the surest way
 
 ## Current state
 
+### DONE (2026-12-21) -- one folder per run holds every output
+
+Each run writes ALL outputs (repaired `.mrc`, `_error`/`_deleted`/split files, log, PDF, `_added_default_008.txt`,
+`_non_standard_fields.txt`, `_deleted_list.txt`) into `<input minus extension>_<run UTC timestamp>/` next to the
+input, e.g. `bib_20261221T190109Z/`. Supersedes the first version (`0db768f`, folder named only after the input, `.mrc`
+left beside the input), which the user said was a mistake. Code: `run_dir_for` / `_default_log_path` in
+`marc_repair_lib/report.py`; `run()` in `cli.py` sets `args.run_dir` / `args.run_ts` once (the bib half of
+`--split-bib-holdings` inherits them, so there is ONE folder). Explicit `-o` / `--log` are used as given; everything
+else still goes in the run folder. Extensionless inputs no longer clash (timestamp suffix). Tests: `test_report_dir.py`
+plus 7 updated to look in the run folder. `loadability_tests` scripts don't read marc_repair logs (README step 4
+updated). Not done: `--mrk` / `--sample-problems` bare-path defaults derive from the output (so land in the run
+folder); an explicit relative `--log` is not moved.
+
+### DONE (2026-12-21) -- clearer record label in reports (user chose option C)
+
+Log rows now read `#15293 (001 17652)` (was `record 15293 (17652)`): `#N` = position in file, `(001 X)` = system record
+number; no-id rows are just `#N`. Multi-id displays stay inside the parens (`#0 (001 HOLD1 / ocm123)`). A one-line
+legend (`Record labels: ...`) follows `Script version:` in every log header. Code: `record_label` / `RECORD_LABEL_LEGEND`
+in `common.py`, used by `LogEntry.render`, the non-standard-fields supplement (`patching.py`) and the group fallback in
+`report.py`. Caveats: the `(001 ...)` text is fixed even where the id comes from another field (Sierra `.b` number,
+Sirsi 002); the `_non_standard_fields.txt` supplement uses the new labels but has no legend line of its own; the
+PDF renders log rows as-is (no change needed).
+
 ### DONE (2026-12-18, pushed through 3353c73) -- `loadability_tests/` suite built and run on sunflower + trillium
 
 Done: category files `loadability_tests/records/1_..5_*.mrc` (+ `oversized.mrc`), `build.py`/`build_parts.py`,
@@ -71,6 +94,21 @@ Also done: technical + plain-language reports (`loadability_tests/reports/`, reg
 - Not committed (regenerable): `runs/*/raw/` job logs, `failing_bundle*.mrc`, repair-log PDFs/txt in the run folders.
 - Tenant jobs from this work (about 30 import jobs and ~1,300 instances per run, plus stuck probe jobs 32417/32419 and
   13862 and cancelled 32422/32423) remain in the bugfest tenants.
+### OPEN (2026-12-21, parked by the user; do after the current problem) -- `--split-bib-holdings` hides the holdings `_deleted` output
+
+Found by reading the code (nothing was run, nothing changed): in the `--split-bib-holdings` branch of `run()`
+(`marc_repair_lib/cli.py`, the `if counts["holdings"]:` block, about lines 2363-2410) the call to `repair_holdings_records`
+does write `<base>_holdings_repaired_deleted.mrc` when `--remove-deleted-records` is on and a holdings record has LDR/05 `d`
+(the function creates it lazily), but the branch never uses `result["deleted"]`. So there is NO "N deleted holdings record(s)
+removed ... list in ..." message and NO `_deleted_list.txt` (`write_deleted_list`) -- the user sees no deleted file.
+The standalone `--repair-holdings` branch (about lines 2481-2488) does both.
+Fix: copy that `result["deleted"]` block into the split branch (using `holdings_repaired_path`), add a test for the split path
+(holdings tests are in `tests/test_marc_repair_holdings.py`, near `test_remove_deleted_records_copies_to_deleted_file`),
+and confirm the `_deleted_list.txt` lands next to the holdings `_deleted.mrc`.
+Also unconfirmed: whether the user's run had `--remove-deleted-records` on (default is off; with it off nothing is written) and
+whether the input actually had deleted holdings. Order of operations for reference: deleted records are removed BEFORE any repair
+(bib loop about line 2776, holdings loop about line 856), after the structural parse and the unfixable check only.
+
 ### OPEN (2026-12-18, end of session) -- new loadability tests and marc_repair encoding gaps
 
 Added tests (folded into `1_core_fields_and_structure.mrc`, now 66 records; encoding records in `6_encoding.mrc`; plus `malformed.mrc`): see `loadability_tests/runs/2026-12-18_new_tests_findings.md`

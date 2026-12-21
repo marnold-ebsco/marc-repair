@@ -275,6 +275,12 @@ archived).
 
 Every run that changes or flags anything writes one combined,
 timestamped log file (default `OUTPUT_log_TIMESTAMP.log`, see `--log`).
+Each run writes everything -- the repaired `.mrc` (and its `_error`, `_deleted`,
+split files), the log, its PDF and the text reports (`_added_default_008.txt`,
+`_non_standard_fields.txt`, `_deleted_list.txt`) -- into one folder next to the
+input, named after it without the extension plus the run's UTC timestamp
+(`bib.mrc` -> `bib_20261221T190109Z/`). An explicit `-o PATH` or `--log PATH` is
+used as given; the other files still go in the run folder.
 Entries are grouped into sections, in this order:
 
 There is no plain "FIXED" section — every successful fix lands in one

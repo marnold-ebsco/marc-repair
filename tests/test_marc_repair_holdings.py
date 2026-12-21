@@ -881,8 +881,9 @@ class TestRepairHoldingsRecords:
         src = tmp_path / "mixed.mrc"
         src.write_bytes(self._holdings_record(fields=fields))
         rc = m.main([str(src), "--split-bib-holdings"])
+        rd = next(tmp_path.glob("mixed_2*Z"))
         assert rc == 0
-        out = tmp_path / "mixed_holdings_repaired.mrc"
+        out = rd / "mixed_holdings_repaired.mrc"
         parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
         field852 = next(f for f in parsed.fields if f.tag == "852")
         assert ("c", "Migration") in field852.subfields
@@ -895,11 +896,12 @@ class TestRepairHoldingsRecords:
         src = tmp_path / "holdings_only.mrc"
         src.write_bytes(self._holdings_record(fields=fields))
         rc = m.main([str(src), "--repair-holdings"])
+        rd = next(tmp_path.glob("holdings_only_2*Z"))
         assert rc == 0
-        out = tmp_path / "holdings_only_repaired.mrc"
+        out = rd / "holdings_only_repaired.mrc"
         assert out.exists()
         assert m.count_records(str(out)) == 1
-        logs = list(tmp_path.glob("holdings_only_repaired_log_*.log"))
+        logs = list(rd.glob("holdings_only_repaired_log_*.log"))
         assert len(logs) == 1
         content = logs[0].read_text(encoding="utf-8")
         assert "added_default_008" in content
@@ -1467,13 +1469,13 @@ class TestRepairHoldingsRecords:
         _, _, log = self._run(
             tmp_path, [self._holdings_record(fields=self._fields_856())])
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "record 0 (HOLD1 / ocm123)\t=856" in content
+        assert "#0 (001 HOLD1 / ocm123)\t=856" in content
 
     def test_log_row_without_004_has_no_slash(self, tmp_path):
         _, _, log = self._run(
             tmp_path, [self._holdings_record(fields=self._fields_856(f004=False))])
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "record 0 (HOLD1)\t" in content
+        assert "#0 (001 HOLD1)\t" in content
         assert "HOLD1 /" not in content
 
     def test_log_row_lists_multiple_004s(self, tmp_path):
@@ -1481,7 +1483,7 @@ class TestRepairHoldingsRecords:
         fields.insert(2, m.Field_("004", None, None, content="ocm456"))
         _, _, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "(HOLD1 / ocm123, ocm456)" in content
+        assert "(001 HOLD1 / ocm123, ocm456)" in content
 
     def test_duplicate_identifier_rows_show_004(self, tmp_path):
         recs = [
@@ -1490,7 +1492,7 @@ class TestRepairHoldingsRecords:
         ]
         _, _, log = self._run(tmp_path, recs)
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "record 0 (HOLD1 / ocm111)\tidentifier used on 2 records" in content
+        assert "#0 (001 HOLD1 / ocm111)\tidentifier used on 2 records" in content
         assert "position 0 (length" in content and ", 004 ocm111)" in content
         assert "position 1 (length" in content and ", 004 ocm222)" in content
 

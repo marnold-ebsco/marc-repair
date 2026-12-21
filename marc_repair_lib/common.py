@@ -248,6 +248,18 @@ def display_record_id(record_id: str) -> str:
     return _RECORD_ID_DISPLAY(record_id) if _RECORD_ID_DISPLAY and record_id else record_id
 
 
+RECORD_LABEL_LEGEND = (
+    "Record labels: #N = position in the file; (001 X) = the system's record number"
+)
+
+
+def record_label(record_idx: int, shown_id: str = "") -> str:
+    """How a record is named on a log line: "#15293 (001 17652)" -- position in
+    the file, then (when it has one) the system record number. `shown_id` is
+    already in its display form."""
+    return f"#{record_idx}" + (f" (001 {shown_id})" if shown_id else "")
+
+
 @dataclass
 class LogEntry:
     """One line destined for the run's combined log. `category` is a
@@ -269,9 +281,7 @@ class LogEntry:
         # "=== SECTION: category ===" header directly above every
         # group of its rows (see `write_log`), so repeating either on
         # every single row is pure noise for a human reading the log.
-        rec = f"record {self.record_idx}"
-        if self.record_id:
-            rec += f" ({display_record_id(self.record_id)})"
+        rec = record_label(self.record_idx, display_record_id(self.record_id))
         return f"\t{rec}\t{self.detail}"
 
 

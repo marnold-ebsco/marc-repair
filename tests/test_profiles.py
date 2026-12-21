@@ -215,10 +215,11 @@ def test_split_forwards_profile_to_bib_repair_without_reselecting(tmp_path, monk
     top, bib = calls
     assert top.split_bib_holdings is True
     assert bib.split_bib_holdings is False and bib.fix_mojibake is False
-    assert bib.input == str(tmp_path / "mixed_bib.mrc")
-    assert bib.out == str(tmp_path / "mixed_bib_repaired.mrc")
+    rd = next(tmp_path.glob("mixed_2*Z"))
+    assert bib.input == str(rd / "mixed_bib.mrc")
+    assert bib.out == str(rd / "mixed_bib_repaired.mrc")
     assert bib.log is None and bib.mrk == ""
-    assert (tmp_path / "mixed_bib_repaired.mrc").exists()
+    assert (rd / "mixed_bib_repaired.mrc").exists()
 
 
 def test_missing_input_path_errors_without_a_terminal(tmp_path, monkeypatch, capsys):
