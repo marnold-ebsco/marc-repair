@@ -4942,6 +4942,19 @@ class TestRecordEncoding:
             assert m.reinterpret_utf8_record(p, "latin-1") is None
             assert p.leader[9] == " "
 
+    def test_esc_in_another_subfield_blocks_relabelling(self):
+        # GTU: a title with a MARC-8 escape plus a UTF-8-looking 300 subfield.
+        p = m.ParsedRecord(
+            leader="000000000 0" + "0" * 13, entries=[],
+            fields=[
+                m.Field_("245", "10", [("a", "Abendlap\x1bp+\x1bsndische")]),
+                m.Field_("300", "  ", [("a", "xii, 866 p., [1] \u00c2\u00a1. of plates")]),
+            ],
+        )
+        assert m.reinterpret_utf8_record(p, "latin-1") is None
+        assert p.leader[9] == " "
+        assert p.fields[1].subfields == [("a", "xii, 866 p., [1] \u00c2\u00a1. of plates")]
+
     def test_utf8_file_is_not_touched(self):
         p = self._parsed(" ", "Caf\u00c3\u00a9")
         assert m.reinterpret_utf8_record(p, "utf-8") is None

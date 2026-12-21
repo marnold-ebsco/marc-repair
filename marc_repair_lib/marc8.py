@@ -1595,6 +1595,15 @@ def reinterpret_utf8_record(parsed: ParsedRecord, file_encoding: str) -> str | N
     lead = parsed.leader[9:10]
     if lead not in (" ", UNICODE_ENCODING_BYTE):
         return None
+    if lead == " " and any(
+        "\x1b" in (f.content or "") if f.is_control()
+        else any("\x1b" in d for _c, d in f.subfields)
+        for f in parsed.fields
+    ):
+        # An ESC ANYWHERE means the record uses MARC-8 character-set escapes, so it
+        # is MARC-8 (possibly mixed): relabelling it would leave those escapes in
+        # the text as garbage. Leave it to the MARC-8 transcode.
+        return None
     texts = []  # (setter, decoded)
     for f in parsed.fields:
         if f.is_control():
