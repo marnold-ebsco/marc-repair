@@ -81,7 +81,19 @@ latest `main` merge): `--fix-record-encoding` (relabel UTF-8 bytes under a MARC-
 LEFT TO DO before merging (from the branch's own handoff, user held it for later): (1) the manual review: pull ~50 of the
 12,365 GTU records it relabels (`working/GTU_bibs.mrc`, run ~3.5 min), read each as UTF-8 vs MARC-8, merge only if the
 sample is clean; (2) explain the ~721 of 13,086 GTU candidates that were NOT relabelled (guess: ESC, or a field that is
-not valid UTF-8 by itself). Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
+not valid UTF-8 by itself).
+**GTU REVIEW RESULT (2026-12-21): the gate is NOT passed -- a defect was found.** Review file:
+`working/gtu_review.txt` (regenerate with the throwaway script logic: read `working/GTU_bibs.mrc`, blank-leader records with
+high bytes, run `marc8.reinterpret_utf8_record` on a copy). Numbers: 33,153 blank-leader records have non-ASCII bytes;
+12,365 relabelled (matches the branch); 19,303 not relabelled because a non-ASCII subfield has an ESC (correct, real
+MARC-8); 1,485 not relabelled because a field is not valid UTF-8 (look like MARC-8 combining accents, correct to leave).
+Relabelled characters are sane (copyright sign, o-stroke, ae, inverted exclamation...). DEFECT: **4,923 of the 12,365
+relabelled records also contain an ESC code in some OTHER (ASCII-only) subfield**, e.g. titles like `Abendlap\x1bp+\x1bsndische`
+(records #108412, #381814). Those records are really MARC-8; relabelling them `a` (UTF-8) leaves the escape sequences as
+garbage. Cause: `reinterpret_utf8_record` only checks for ESC in the NON-ASCII subfields. Fix: skip the record when ESC
+appears ANYWHERE in it (then expect ~7,400 relabelled). Also: ~839 `¡` (U+00A1) appear where a leaf abbreviation
+(script small l) is expected -- a source-data problem the relabel neither causes nor fixes; 1 relabelled record has a
+U+FFFD. The earlier "721 of 13,086 not relabelled" figure does not reconcile with today's 1,485 of 13,850. Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
 done and holdings are not covered (no transcode there). The branch's handoff section has the full notes.
 
 ### DONE (2026-12-21) -- one folder per run holds every output
