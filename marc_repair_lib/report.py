@@ -531,7 +531,7 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "default when a lexicon file is found, off with --no-b2-lexicon.",
     "fixed_misread_marc8_accent": "A word held a Latin-1 letter that was really a MARC-8 accent byte "
     "(e.g. \"Jos\" + a-circumflex + \"e\" for Jos\u00e9). Read back as MARC-8 it gives a word this "
-    "same file spells correctly at least twice, so it was "
+    "same file spells correctly at least once, so it was "
     "rewritten. Off with --no-fix-misread-marc8-accents.",
     "restored_marc8_marker_accent": "A word had a letter followed by the superscript-plus marker "
     "(ESC p + ESC s, a lost accent). The same file spells the word correctly with an accent "

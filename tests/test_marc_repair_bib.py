@@ -5178,8 +5178,12 @@ class TestMisreadMarc8Accents:
         assert self._fix(counts, "Montr\u00e9al")[0] == "Montr\u00e9al"
         assert self._fix(counts, "Am\u00e9rica")[0] == "Am\u00e9rica"
 
-    def test_no_evidence_no_change(self, tmp_path):
+    def test_one_correct_spelling_is_enough(self, tmp_path):
         counts = self._counts(tmp_path, "Jos\u00e9 Jos\u00e2e")
+        assert self._fix(counts, "Jos\u00e2e")[0] == "Jos\u00e9"
+
+    def test_no_evidence_no_change(self, tmp_path):
+        counts = self._counts(tmp_path, "Jos\u00e2e Jos\u00e2e")
         assert self._fix(counts, "Jos\u00e2e")[0] == "Jos\u00e2e"
 
     def test_marc8_leader_untouched_and_empty_index_for_latin1(self, tmp_path):

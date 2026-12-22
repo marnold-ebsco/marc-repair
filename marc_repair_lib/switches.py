@@ -115,7 +115,7 @@ SWITCHES: tuple[Switch, ...] = (
        "fixed_misread_marc8_accent",
        help="UTF-8 files: read a MARC-8 accent byte that was mistaken for a Latin-1 letter "
        "('Jos' + a-circumflex + 'e' for Jose) back as the accent, only when this same file spells "
-       "the converted word correctly at least twice; costs one extra read of the input"),
+       "the converted word correctly at least once; costs one extra read of the input"),
     _s("fix_marc8_marker_accents", "fix-marc8-marker-accents", True, "bib",
        "restored_marc8_marker_accent",
        help="restore an accent lost behind the superscript-plus marker (ESC p + ESC s) only when "

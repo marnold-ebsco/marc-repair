@@ -762,7 +762,7 @@ BIB_ROWS = [
         "MARC-8 accent byte read as a Latin-1 letter in a UTF-8 file, e.g. "
         "`Jos` + a-circumflex + `e` for `Jos\u00e9`",
         "Read back as MARC-8, only when this same file spells the converted "
-        "word correctly at least twice",
+        "word correctly at least once",
         "Yes (`--no-fix-misread-marc8-accents`)",
         "`fixed_misread_marc8_accent`", "INFORMATIONAL",
         "No -- INFORMATIONAL categories are never listed in full, "

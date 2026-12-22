@@ -45,7 +45,14 @@ non-ASCII characters are U+00E0-U+00FE each followed by an ASCII letter, and rew
 the file. NOT "more often than the damaged form": that test was tried first and rejected because in UBahamas the damaged spelling is
 often commoner (`Josâe` 84 vs `José` 54). A subfield is NFC-normalised only when a word in it is rewritten. Shares the
 accept-only-if-the-file-spells-it-correctly rule with the marker engine but NOT its code (different evidence index).
-UBahamas `BIB_RECORDS-marc.exp.20261207.1049` (70,499 recs): 522 records changed, 1,123 word fixes, 392 distinct (`José` 52+18,
+**UPDATE (same day): threshold lowered from 2 to 1 correct spelling** (`_MISREAD_MIN_SUPPORT = 1`) after measuring what was left:
+converted form appears once = 151 words / 309 uses / 186 records (24 of 24 sampled right); converted form NEVER appears = 1,672 words /
+3,271 uses / 1,178 records, a MIX of real damage (`Atenciâon`, `marðco`, `Atatèurk`) and valid text that converts to something else
+(`Sebastião` -> `Sebastiô`, `español`, `Esthétique`, `Cézanne`); only a word list (es/pt/fr/en, accented; none found locally) could
+split it. With threshold 1: 622 records (was 522), 1,423 word fixes (was 1,123), 189 NEW distinct fixes, 45 of 45 sampled right;
+26 s; 1495 tests pass. Record 001 `20578` 520: `Napolâeon` -> `Napoléon` fixed; `Josâephine` and `nâee` NOT (file has no correct
+`Joséphine`/`née`); the `{7f0292}` hex part is untouched (owned by `suspect_hex_encoded_marc8`).
+First-pass numbers (threshold 2): UBahamas `BIB_RECORDS-marc.exp.20261207.1049` (70,499 recs): 522 records changed, 1,123 word fixes, 392 distinct (`José` 52+18,
 `Brasília`, `Gusmão`, `Fundação`, `München`, `María`, `für`, `América`, `Jürgen`, `política`, `siècle`...); 40 random once-seen fixes
 all looked right except `Hãeakan -> Hêakan` (probably should be a ring-a; unresolved). Tier-A leftovers 252 -> 2 subfields. Time 26 s vs
 22 s before (single runs). 1494 tests pass. Not tested on GTU/WTS/CU (their damage is different; WTS has 60 tier-A subfields, not

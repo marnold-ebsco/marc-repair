@@ -1403,13 +1403,15 @@ def fix_marc8_marker_accents(parsed: ParsedRecord, index: _MarkerAccentIndex) ->
 # MARC-8 recovers the real letter, but the same characters are also ordinary
 # accents in other words ("Montreal" read that way becomes nonsense), so a
 # word is only rewritten when this file itself spells the CONVERTED word
-# correctly at least twice. UTF-8 files only. (A "more often than the damaged
-# form" test was tried and dropped: in a file where the damage is systematic
-# the damaged spelling is often the commoner one.)
+# correctly at least once. UTF-8 files only. (Two bars were tried and
+# dropped: "more often than the damaged form", because in a file where the
+# damage is systematic the damaged spelling is often the commoner one, and
+# "at least twice", which left ~186 UBahamas records whose one correct
+# spelling was enough; 24 of 24 sampled single-spelling fixes were right.)
 _MISREAD_MIN_CODE = 0xE0
 _MISREAD_MAX_CODE = 0xFE
 _MISREAD_WORD_RE = re.compile(r"[^\W\d_]+")
-_MISREAD_MIN_SUPPORT = 2
+_MISREAD_MIN_SUPPORT = 1
 
 
 def build_misread_accent_index(input_path: str, encoding_used: str) -> dict[str, int]:
@@ -1457,7 +1459,7 @@ def _misread_candidate(word: str) -> str | None:
 def fix_misread_marc8_accents(parsed: ParsedRecord, counts: dict[str, int]) -> list[str]:
     """Rewrite words in a UTF-8 record whose accent is a MARC-8 byte read as
     a Latin-1 letter, but only when the file spells the converted word
-    correctly at least twice. A subfield is only normalised to NFC when a
+    correctly at least once. A subfield is only normalised to NFC when a
     word in it is rewritten."""
     if not counts or parsed.leader[9:10] != UNICODE_ENCODING_BYTE:
         return []
