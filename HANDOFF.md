@@ -6,7 +6,20 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
-## SESSION 2026-12-22 -- encoding-damage measurements and the plan (nothing built before the per-field fix below)
+## STATE AT END OF 2026-12-22 -- READ THIS FIRST (older sections below may still say "not merged")
+
+All three fixes below are MERGED into `main` and PUSHED (`feature/per-record-encoding`, the per-field fix, the marker engine and the
+misread-accent fix are all in `main`; the feature branches can be deleted). 1495 tests pass. README and `docs/REPAIR_CATEGORIES.md`
+describe the three new behaviours. Open items, none started: (1) a word list (es/pt/fr/en, accented) for ~1,000 UBahamas records whose
+corrected word never appears in the file; (2) ~148k unresolved GTU marker occurrences (short French/English fragments) -- language-aware
+defaults or a word list; (3) the German lost-`ä` tilde pattern in GTU (318 records, below); (4) spot-check WTS (60 tier-A subfields) and
+run `fix_misread_marc8_accents` on other UTF-8 exports; (5) real Latin-1 `e9` conversion under a blank leader and holdings transcode
+are still not done; (6) the earlier "NEXT WEEK" list from 2026-12-18 (FOLIO control-character load tests etc.) is untouched. EC2:
+update through the installer, not git. Throwaway scripts of the day live in `working/` (`count_latin1_marc8.py`,
+`measure_esc_marker.py`, `dryrun_reverse_marc8.py`); run output is in `working/gtu_speed/` (~1 GB) and `working/ubahamas_run/` --
+delete when no longer needed.
+
+## SESSION 2026-12-22 -- encoding-damage measurements and the plan (details of the day; steps 1-3 are DONE, see the STEP notes below)
 
 **Plan, in this order (token figures are guesses; `build_marc8_corpus_index` / `fix_marc8_b2_umlaut` not read yet):**
 1. **Per-field fix** (the "better fix" of 2026-12-21; ~120-200k): decide per FIELD in `reinterpret_utf8_record` / the transcode
