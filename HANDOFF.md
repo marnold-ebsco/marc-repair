@@ -69,6 +69,19 @@ one combined report; bib and holdings switches/logs are separate.
 `repair_holdings_records` (~300-500k, regression risk in the 3,600-line `cli.py`, little speed gain); C authority repair
 rules (~100-200k once the rules are defined). User has not chosen.
 
+### DONE (2026-12-22) -- `suspect_hex_encoded_marc8` wording (pushed `7d93bc5`, `cc29662`, `9a98302`)
+
+User reported the description was wrong ("in practice, always an 880": a real finding was a `=520 $a`). Changes: the
+category description now says "most often an 880, but any field can be hit, e.g. a 520" and "naming its $6 link (880s
+only)" (`report.py`, plus the generator line in `tools/generate_repair_categories_doc.py`; `docs/REPAIR_CATEGORIES.md`
+regenerated). The entry no longer repeats "POSSIBLE DATA LOSS --" (the section header and the description already say it).
+The unrecoverable-run message is now: `... could not be fully read back; decoded bytes (not readable as text): '...';
+sits between 'BEFORE' and 'AFTER'; compare against an authoritative source (e.g. LoC)`. Context is up to 20 characters
+per side (was 10), with the OUTER edge trimmed back to a whole word (`_word_bounded_context` in `marc8.py`; the edge next
+to the damage is left alone; a side with no space keeps its raw slice). Tests: `TestHexContextWords` (3). 1488 pass.
+Not done: other detect-only messages that show raw bytes plus context (e.g. the cut-off-character entries around
+`marc8.py` lines 1788 and 1814, `context: ... >>> bad <<< ...`) may be equally unclear; not looked at.
+
 ### STATE (2026-12-21, end of session) -- branches
 **UPDATE 2026-12-21 (later): `feature/per-record-encoding` was MERGED into `main` (ESC-anywhere fix included).** Anything
 below that says the branch is "NOT merged" / "open" is out of date. The better per-field fix and the lexicon step are
