@@ -770,7 +770,7 @@ BIB_ROWS = [
     ),
     CategoryRow(
         "Suspect hex-encoded MARC-8 (a run of \"{xxxxxx}\" hex-digit "
-        "groups in curly braces, found in real 880 fields -- real "
+        "groups in curly braces, found most often in 880 fields, also seen in a 520 -- real "
         "MARC-8 content hex-encoded and brace-wrapped, sometimes twice)",
         "Flagged only, no change", "detect-only",
         "`suspect_hex_encoded_marc8`", "FLAGGED, NOT CHANGED", "**Yes**",

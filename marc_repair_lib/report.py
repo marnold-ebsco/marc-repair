@@ -404,7 +404,8 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "since there's no safe way to guess the intended character. One entry per "
     "affected subfield, naming its $6 link and the record's title; each lost "
     "character shows as [?].",
-    "suspect_hex_encoded_marc8": 'A field (in practice, always an 880) contains one or more "{xxxxxx}" runs '
+    "suspect_hex_encoded_marc8": 'A field (most often an 880, but any field can be hit, '
+    'e.g. a 520) contains one or more "{xxxxxx}" runs '
     "-- 6 ASCII hex-digit characters wrapped in literal curly braces -- "
     "consistent with real MARC-8 content that got hex-encoded and brace-wrapped "
     "(sometimes twice) in the source records, before this tool ever saw them; "
@@ -414,7 +415,7 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "LOSS (doesn't decode to valid MARC-8/text; may be truncated or "
     "boundary-shifted). A recovered preview's byte alignment is not "
     "guaranteed, hence \"compare against an authoritative source (e.g. LoC)\". "
-    "One entry per damaged subfield, naming its $6 link and the record's title. "
+    "One entry per damaged subfield, naming its $6 link (880s only) and the record's title. "
     "A subfield that also ends in a cut-off character is noted here, not listed "
     "twice. Detect-only, though, "
     "so this tool never makes it worse: it's reporting damage that already "
