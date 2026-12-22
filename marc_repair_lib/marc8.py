@@ -1553,7 +1553,7 @@ def find_suspect_hex_encoded_marc8(
                 )
             else:
                 body = (
-                    "POSSIBLE DATA LOSS -- the text was stored in a garbled form "
+                    "the text was stored in a garbled form "
                     f"and could not be fully read back: {preview!r}; "
                     f"context: {'; '.join(contexts)}; {CHECK_AUTHORITATIVE_SOURCE}"
                 )

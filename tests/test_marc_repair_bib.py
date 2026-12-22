@@ -1257,7 +1257,8 @@ class TestFindSuspectHexEncodedMarc8:
         findings = m.find_suspect_hex_encoded_marc8(parsed)
         assert len(findings) == 1
         detail = findings[0][1]
-        assert "POSSIBLE DATA LOSS" in detail
+        assert "could not be fully read back" in detail
+        assert "POSSIBLE DATA LOSS" not in detail  # the section header already says it
         assert "recovered" not in detail
 
     def test_preview_has_no_stray_leading_byte_and_restores_active_cjk_escape(self):
