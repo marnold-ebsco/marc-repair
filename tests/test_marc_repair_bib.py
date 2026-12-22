@@ -1172,6 +1172,27 @@ class TestMarc8CorpusLookupCli:
         )
 
 
+class TestHexContextWords:
+    def test_outer_edges_are_trimmed_to_whole_words(self):
+        from marc_repair_lib import marc8
+        text = "The name Josephine is pronounced: [XX]o.ze.fin dzh] in French."
+        s = text.index("XX")
+        before, after = marc8._word_bounded_context(text, s, s + 2, 20)
+        assert before == "is pronounced: ["
+        assert after == "]o.ze.fin dzh] in"
+
+    def test_edge_next_to_the_damage_is_kept_and_short_text_is_whole(self):
+        from marc_repair_lib import marc8
+        before, after = marc8._word_bounded_context("ab[XX]cd", 3, 5, 20)
+        assert (before, after) == ("ab[", "]cd")
+
+    def test_a_side_with_no_space_keeps_its_raw_slice(self):
+        from marc_repair_lib import marc8
+        text = "x" * 40 + "[XX]" + "y" * 40
+        before, after = marc8._word_bounded_context(text, 41, 43, 20)
+        assert len(before) == 20 and len(after) == 20
+
+
 class TestFindSuspectHexEncodedMarc8:
     def _record(self, raw_a, tag="880"):
         leader = list(_SYNTHETIC_LEADER)

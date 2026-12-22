@@ -1496,6 +1496,26 @@ def field_label(parsed: ParsedRecord, f, code: str = "", *, title_cache: list | 
     return label
 
 
+def _word_bounded_context(text: str, start: int, end: int, width: int) -> tuple[str, str]:
+    """Up to `width` characters of `text` before `start` and after `end`, with the
+    OUTER edge of each side trimmed back to a whole word (the edge next to the
+    damaged run is left alone: the word continues across the damage). A side with
+    no space in it keeps its raw slice, so it is never empty just because of this."""
+    lo = max(0, start - width)
+    before = text[lo:start]
+    if lo > 0 and not text[lo - 1].isspace() and before[:1] and not before[0].isspace():
+        cut = before.find(" ")
+        if cut != -1:
+            before = before[cut + 1:]
+    hi = min(len(text), end + width)
+    after = text[end:hi]
+    if hi < len(text) and not text[hi].isspace() and after[-1:] and not after[-1].isspace():
+        cut = after.rfind(" ")
+        if cut != -1:
+            after = after[:cut]
+    return before.lstrip(), after.rstrip()
+
+
 def find_suspect_hex_encoded_marc8(
     parsed: ParsedRecord, verbose: bool = False,
 ) -> list[tuple[str, str]]:
@@ -1509,13 +1529,13 @@ def find_suspect_hex_encoded_marc8(
     title). Each shows the decoded preview -- rendered as readable
     Unicode via `_marc8_bytes_to_readable_preview` when every run looks
     recoverable (see `_hex_brace_decode_looks_recoverable`), or the raw
-    latin-1 bytes plus up to 10 characters of surrounding context when
+    latin-1 bytes plus up to 20 characters of surrounding context (trimmed to whole words) when
     not -- and tells the reader to check an authoritative source.
     The group/layer counts are developer detail, shown only when
     `verbose`. Detect-only -- never auto-fixed.
     """
     findings: list[tuple[str, str]] = []
-    context_chars = 10
+    context_chars = 20
     title_cache: list = []
     for f in parsed.fields:
         texts = [("", f.content)] if f.is_control() else list(f.subfields)
@@ -1539,9 +1559,9 @@ def find_suspect_hex_encoded_marc8(
                 else:
                     all_recoverable = False
                     previews.append(decoded.decode("latin-1"))
-                    before = text[max(0, match.start() - context_chars):match.start()]
-                    after = text[match.end():match.end() + context_chars]
-                    contexts.append(f"{before!r}...{after!r}")
+                    before, after = _word_bounded_context(
+                        text, match.start(), match.end(), context_chars)
+                    contexts.append(f"between {before!r} and {after!r}")
             if not previews:
                 continue
             label = field_label(parsed, f, code, title_cache=title_cache)
@@ -1553,9 +1573,9 @@ def find_suspect_hex_encoded_marc8(
                 )
             else:
                 body = (
-                    "the text was stored in a garbled form "
-                    f"and could not be fully read back: {preview!r}; "
-                    f"context: {'; '.join(contexts)}; {CHECK_AUTHORITATIVE_SOURCE}"
+                    "the text was stored in a garbled form and could not be "
+                    f"fully read back; decoded bytes (not readable as text): {preview!r}; "
+                    f"sits {'; '.join(contexts)}; {CHECK_AUTHORITATIVE_SOURCE}"
                 )
             if verbose:
                 body += (
