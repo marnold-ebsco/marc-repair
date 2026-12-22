@@ -235,7 +235,15 @@ European-language ~90%. Branch `feature/per-record-encoding` was deleted (local 
 U+FFFD. The earlier "721 of 13,086 not relabelled" figure does not reconcile with today's 1,485 of 13,850. Not part of the gate: real Latin-1 conversion (byte `e9` under a blank leader) is still not
 done and holdings are not covered (no transcode there). The branch's handoff section has the full notes.
 
-### DONE (2026-12-21) -- one folder per run holds every output
+### DONE (2026-12-22) -- repaired .mrc goes back beside the original (supersedes the 2026-12-21 note below)
+
+The repaired `.mrc` and its companions (`_error`, `_additional004s`, `_needs_review`, `sampled_problems.mrc`, and in split
+mode `_bib_repaired` / `_holdings_repaired`) are written NEXT TO THE ORIGINAL INPUT, not in the run folder. The run folder
+(`<input>_<UTC ts>/`) holds only logs, PDFs, text reports and the split intermediates (`_bib`, `_holdings`, `_authority`,
+`_unclassified`). Code: `_default_output_path` and the `--repair-holdings` / split paths in `cli.py`. 8 tests updated
+(`test_marc_repair_core.py`, `test_marc_repair_holdings.py`, `test_profiles.py`). 1510 tests pass, flake8 clean.
+
+### DONE (2026-12-21) -- one folder per run holds every output -- SUPERSEDED for the .mrc, see above
 
 Each run writes ALL outputs (repaired `.mrc`, `_error`/`_deleted`/split files, log, PDF, `_added_default_008.txt`,
 `_non_standard_fields.txt`, `_deleted_list.txt`) into `<input minus extension>_<run UTC timestamp>/` next to the

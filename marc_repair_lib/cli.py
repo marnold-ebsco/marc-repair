@@ -298,13 +298,14 @@ def check_holdings_records(
 # ---------------------------------------------------------------------------
 
 def _default_output_path(input_path: str, run_dir: str | None = None) -> str:
+    # The repaired .mrc is the deliverable: it lives beside the original input,
+    # not in the run folder (which holds only logs/reports). run_dir is kept
+    # for call compatibility and deliberately ignored.
     # Always .mrc regardless of the input's own extension (e.g. .marc,
     # .dat, pasted-text .txt) -- the repaired output is always valid
     # binary MARC, so it should always get the extension that implies
     # that, not whatever the (possibly misleading) input happened to use.
     base, _ext = os.path.splitext(input_path)
-    if run_dir:
-        base = os.path.join(run_dir, os.path.basename(base))
     return f"{base}_repaired.mrc"
 
 
@@ -1410,7 +1411,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-- prompted for interactively if omitted",
     )
     parser.add_argument(
-        "-o", "--out", help="output .mrc file (default: INPUT_repaired.mrc in the run's own INPUT_TIMESTAMP folder)"
+        "-o", "--out", help="output .mrc file (default: INPUT_repaired.mrc beside the input file)"
     )
     parser.add_argument(
         "--count",
@@ -2381,7 +2382,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
         if counts["holdings"]:
-            holdings_repaired_path = f"{base}_holdings_repaired.mrc"
+            orig_base, _ = os.path.splitext(args.input)
+            holdings_repaired_path = f"{orig_base}_holdings_repaired.mrc"
             run_ts = args.run_ts
             holdings_log_path = _default_log_path(
                 args.run_dir, holdings_repaired_path, run_ts)
@@ -2430,7 +2432,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     file=sys.stderr,
                 )
         if counts["bib"]:
-            bib_repaired_path = f"{base}_bib_repaired.mrc"
+            bib_repaired_path = f"{os.path.splitext(args.input)[0]}_bib_repaired.mrc"
             # Re-enters run() for the bib side with this invocation's own
             # resolved arguments (command line + profile), as if the user
             # separately ran `marc_repair.py bib_path -o bib_repaired_path`
@@ -2456,8 +2458,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
 
     if args.repair_holdings:
         base, _ext = os.path.splitext(args.input)
-        out_path = args.out or os.path.join(
-            args.run_dir, f"{os.path.basename(base)}_repaired.mrc")
+        out_path = args.out or f"{base}_repaired.mrc"
         run_ts = args.run_ts
         log_path = (
             _timestamped_log_path(args.log, run_ts) if args.log

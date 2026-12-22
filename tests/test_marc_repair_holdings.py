@@ -881,9 +881,8 @@ class TestRepairHoldingsRecords:
         src = tmp_path / "mixed.mrc"
         src.write_bytes(self._holdings_record(fields=fields))
         rc = m.main([str(src), "--split-bib-holdings"])
-        rd = next(tmp_path.glob("mixed_2*Z"))
         assert rc == 0
-        out = rd / "mixed_holdings_repaired.mrc"
+        out = tmp_path / "mixed_holdings_repaired.mrc"
         parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
         field852 = next(f for f in parsed.fields if f.tag == "852")
         assert ("c", "Migration") in field852.subfields
@@ -898,7 +897,7 @@ class TestRepairHoldingsRecords:
         rc = m.main([str(src), "--repair-holdings"])
         rd = next(tmp_path.glob("holdings_only_2*Z"))
         assert rc == 0
-        out = rd / "holdings_only_repaired.mrc"
+        out = tmp_path / "holdings_only_repaired.mrc"
         assert out.exists()
         assert m.count_records(str(out)) == 1
         logs = list(rd.glob("holdings_only_repaired_log_*.log"))
