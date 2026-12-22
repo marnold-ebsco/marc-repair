@@ -24,6 +24,19 @@ UTF-8 is read as UTF-8, the rest as MARC-8. Gated on `--fix-record-encoding` and
 main 258 s vs branch 287 s (+11%, single runs, may include noise); 4,847 of 404,956 records changed, all spot-checked ones are
 real fixes (`Søren`, `Regulæ`, `©1988`, `¡.`); double-encoding-looking records 202 -> 202 (no regression). Merge decision pending the user.
 
+**STEP 2 DONE 2026-12-22 on branch `feature/marker-corpus-engine` (committed, NOT merged, not pushed; per-field branch IS merged
+into local `main`, `fee2142`).** `--fix-marc8-marker-accents` (default ON, group `marc8-encoding`, category
+`restored_marc8_marker_accent`, NO DATA LOSS): `build_marker_accent_index` (one extra full read of a Latin-1 file) maps each word
+spelled correctly with ANSEL accents to its accents; `fix_marc8_marker_accents` runs AFTER the transcode on `letter + U+207A` and
+restores the accent only if every correct spelling in the file agrees (support needed: 3-letter words 10, 4-letter 3, longer 2).
+Deliberately post-transcode: removing the ESC marker before the transcode would turn off the per-field UTF-8 decision (it keys on
+ESC anywhere in the record). Bug found by the end-to-end test: the subfield-code letter after `\x1f` was glued to the first word.
+GTU full run (`working/gtu_speed/engine/out.mrc` vs `.../branch/out.mrc`): 44,636 records changed (11%), 110,898 word fixes,
+4,140 distinct words (fur 14,442, uber 4,462, Tubingen, Gottingen, Beitrage, Munchen, ... all spot-checked as correct);
+records still holding a U+207A 73,466 -> 53,741; occurrences 259,427 -> 148,468 (43% resolved). Time 246 s vs 287 s for the
+per-field branch (single runs; no slowdown seen, differences are noise). 1486 tests pass. NEXT: step 3 (UBahamas pattern as a
+second candidate source for this engine), or a language-aware default for the remaining ~148k occurrences (French/English fragments).
+
 **GTU marker measurement** (`working/measure_esc_marker.py GTU_bibs.mrc`): 586,383 marker tokens in 115,367 records. Corpus
 evidence in the same file resolves ~30% of occurrences to one accent, 7% ambiguous, 63% no evidence (by DISTINCT word only ~2% have
 evidence). By record language: ger 55% resolved, ita 30%, eng 19%, fre 16%, spa 9%. The marker is NOT always an umlaut: confirmed

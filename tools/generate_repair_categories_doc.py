@@ -759,6 +759,18 @@ BIB_ROWS = [
         "`--no-fix-marc8-diacritic-escapes`",
     ),
     CategoryRow(
+        "Lost accent after the superscript-plus marker (`ESC p + ESC s`, "
+        "shown as U+207A after the transcode), e.g. `Abendla+ndische`",
+        "Restored to the accented letter, only when this same file spells "
+        "the word correctly elsewhere, every correct spelling agrees, and "
+        "enough of them exist (short words need more)",
+        "Yes (`--no-fix-marc8-marker-accents`)",
+        "`restored_marc8_marker_accent`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, "
+        "not even via --log-full",
+        "`--no-fix-marc8-marker-accents`",
+    ),
+    CategoryRow(
         "Suspect MARC-8 escape (miskeyed diacritic)",
         "Flagged only, no change", "detect-only", "`suspect_marc8_escape`",
         "FLAGGED, NOT CHANGED", "**Yes**", "-- (detect-only, no switch)",

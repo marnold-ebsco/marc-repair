@@ -67,6 +67,8 @@ from .marc8 import (
     HEX_DAMAGED_CUT_OFF,
     cut_off_label,
     build_marc8_corpus_index,
+    build_marker_accent_index,
+    fix_marc8_marker_accents,
     find_suspect_hex_encoded_marc8,
     find_suspect_marc8_escapes,
     fix_marc8_b2_umlaut,
@@ -2654,6 +2656,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         else ({}, {})
     )
     b2_lexicon = load_b2_lexicon(b2_lexicon_path) if b2_lexicon_path else None
+    marker_index = {}
+    if args.fix_marc8_marker_accents and args.transcode_marc8 and encoding_used == "latin-1":
+        print("Scanning input file for lost-accent evidence...", file=sys.stderr)
+        marker_index = build_marker_accent_index(args.input, encoding_used)
     mrk_path = None
     if args.mrk is not None:
         mrk_path = args.mrk or os.path.splitext(out_path)[0] + ".mrk"
@@ -2937,6 +2943,9 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                         )
                     else:
                         rec_id = record_identifier(parsed)
+                        if marker_index:
+                            for detail in fix_marc8_marker_accents(parsed, marker_index):
+                                log("restored_marc8_marker_accent", True, i, rec_id, detail)
                         if utf8_subfields:
                             log(
                                 "relabelled_utf8_record", True, i, rec_id,
@@ -3439,6 +3448,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("fixed_marc8_diacritic")
     if b2_lexicon_path:
         active_categories.add("fixed_marc8_b2_umlaut")
+    if args.fix_marc8_marker_accents:
+        active_categories.add("restored_marc8_marker_accent")
     if args.fix_invalid_leader_bytes:
         active_categories.add("leader_byte_defaulted")
     if args.source_system == "sirsi":

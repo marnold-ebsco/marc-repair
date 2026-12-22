@@ -5051,6 +5051,98 @@ class TestRecordEncoding:
         assert "dropped_dangling_marc8_accent" in text
 
 
+class TestMarkerAccents:
+    """Lost accent behind the superscript-plus marker, restored from the same file."""
+
+    @staticmethod
+    def _index(tmp_path, body: bytes):
+        from marc_repair_lib.marc8 import build_marker_accent_index
+        p = tmp_path / "x.mrc"
+        p.write_bytes(body)
+        return build_marker_accent_index(str(p), "latin-1")
+
+    @staticmethod
+    def _fix(index, text, leader9="a"):
+        from marc_repair_lib.marc8 import fix_marc8_marker_accents
+        p = m.ParsedRecord(
+            leader="000000000" + leader9 + "0" * 14, entries=[],
+            fields=[m.Field_("245", "10", [("a", text)])],
+        )
+        details = fix_marc8_marker_accents(p, index)
+        return p.fields[0].subfields[0][1], details
+
+    def test_restored_when_file_spells_word_correctly_twice(self, tmp_path):
+        body = b"Abendl\xe8andische x Abendl\xe8andische y Abendla\x1bp+\x1bsndische"
+        index = self._index(tmp_path, body)
+        text, details = self._fix(index, "Abendla\u207andische")
+        assert text == "Abendl\u00e4ndische"
+        assert len(details) == 1 and "Abendla+ndische -> Abendl\u00e4ndische" in details[0]
+
+    def test_capital_letter_keeps_case(self, tmp_path):
+        index = self._index(tmp_path, b"\xe8Uber \xe8Uberblick \xe8Uberblick \xe8Uberblick")
+        text, _ = self._fix(index, "U\u207aberblick")
+        assert text == "\u00dcberblick"
+
+    def test_single_spelling_is_not_enough(self, tmp_path):
+        index = self._index(tmp_path, b"Abendl\xe8andische")
+        assert self._fix(index, "Abendla\u207andische")[0] == "Abendla\u207andische"
+
+    def test_conflicting_accents_are_left_alone(self, tmp_path):
+        body = b"Abendl\xe8andische Abendl\xe8andische Abendl\xe2andische Abendl\xe2andische"
+        index = self._index(tmp_path, body)
+        assert self._fix(index, "Abendla\u207andische")[0] == "Abendla\u207andische"
+
+    def test_short_words_need_more_spellings(self, tmp_path):
+        few = self._index(tmp_path, b"f\xe8ur " * 9)
+        assert self._fix(few, "fu\u207ar")[0] == "fu\u207ar"
+        enough = self._index(tmp_path, b"f\xe8ur " * 10)
+        assert self._fix(enough, "fu\u207ar")[0] == "f\u00fcr"
+        four = self._index(tmp_path, b"Tr\xe8aume " * 2 + b"w\xe8ahr " * 3)
+        assert self._fix(four, "wa\u207ahr")[0] == "w\u00e4hr"
+        assert self._fix(four, "Tra\u207aume")[0] == "Tr\u00e4ume"
+
+    def test_unknown_word_and_non_utf8_record_untouched(self, tmp_path):
+        index = self._index(tmp_path, b"Abendl\xe8andische Abendl\xe8andische")
+        assert self._fix(index, "Zeitschrifte\u207an")[0] == "Zeitschrifte\u207an"
+        assert self._fix(index, "Abendla\u207andische", leader9=" ")[0] == "Abendla\u207andische"
+
+    def test_index_is_empty_for_a_utf8_file(self, tmp_path):
+        from marc_repair_lib.marc8 import build_marker_accent_index
+        p = tmp_path / "x.mrc"
+        p.write_bytes(b"Abendl\xe8andische")
+        assert build_marker_accent_index(str(p), "utf-8") == {}
+
+    def test_end_to_end_log_and_switch(self, tmp_path):
+        def rec(rid, title):
+            parsed = m.ParsedRecord(
+                leader=_SYNTHETIC_LEADER[:9] + " " + _SYNTHETIC_LEADER[10:], entries=[],
+                fields=[
+                    m.Field_("001", None, None, content=rid),
+                    m.Field_("008", None, None, content="x" * 40),
+                    m.Field_("245", "10", [("a", title)]),
+                ],
+            )
+            return m.assemble_marc(parsed)
+        src = tmp_path / "marker.mrc"
+        src.write_bytes(
+            rec("r1", "Abendl\xe8andische x") + rec("r2", "Abendl\xe8andische y")
+            + rec("r3", "Abendla\x1bp+\x1bsndische z") + rec("r4", "Caf\xe9")
+        )
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "r.log"
+        assert m.main([str(src), "-o", str(out), "--log", str(log)]) == 0
+        results = m.repair_text(m._read_text(str(out)))
+        titles = [next(f for f in r.fields if f.tag == "245").subfields[0][1] for r in results]
+        assert titles[2] == "Abendl\u00e4ndische z"
+        assert "restored_marc8_marker_accent" in _resolve_log(log).read_text(encoding="utf-8")
+        out2 = tmp_path / "out2.mrc"
+        assert m.main([str(src), "-o", str(out2), "--log", str(tmp_path / "r2.log"),
+                       "--no-fix-marc8-marker-accents"]) == 0
+        titles2 = [next(f for f in r.fields if f.tag == "245").subfields[0][1]
+                   for r in m.repair_text(m._read_text(str(out2)))]
+        assert "\u207a" in titles2[2]
+
+
 class TestMojibakeLatin1ControlChars:
     def test_four_byte_emoji_read_as_latin1_is_repaired(self):
         latin1_form = "\u00f0\u009f\u0098\u0080"  # F0 9F 98 80 as Latin-1
