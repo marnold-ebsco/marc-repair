@@ -4977,6 +4977,40 @@ class TestRecordEncoding:
         assert p.leader[9] == " "
         assert p.fields[1].subfields == [("a", "xii, 866 p., [1] \u00c2\u00a1. of plates")]
 
+    def _mixed(self):
+        return m.ParsedRecord(
+            leader="000000000 0" + "0" * 13, entries=[],
+            fields=[
+                m.Field_("245", "10", [("a", "Abendlap\x1bp+\x1bsndische")]),
+                m.Field_("260", "  ", [("a", "K\u00c3\u00b6ln"), ("b", "x\u00e8ay")]),
+                m.Field_("300", "  ", [("a", "xii p.")]),
+            ],
+        )
+
+    def test_mixed_record_utf8_subfield_decoded_per_field(self):
+        p = self._mixed()
+        found = []
+        changed, _ = m.transcode_marc8_to_utf8(p, utf8_per_field=True, utf8_fields=found)
+        assert changed and p.leader[9] == "a"
+        assert p.fields[1].subfields[0] == ("a", "K\u00f6ln")        # UTF-8 field kept
+        assert p.fields[1].subfields[1] == ("b", "x\u00e4y")         # MARC-8 umlaut + a
+        assert p.fields[0].subfields[0][1].startswith("Abendlap")    # ESC field transcoded
+        assert "\x1b" not in p.fields[0].subfields[0][1]
+        assert found == ["=260 $a"]
+
+    def test_per_field_off_keeps_old_behaviour(self):
+        p = self._mixed()
+        m.transcode_marc8_to_utf8(p)
+        assert p.fields[1].subfields[0][1] != "K\u00f6ln"
+
+    def test_per_field_needs_esc_somewhere(self):
+        p = m.ParsedRecord(
+            leader="000000000 0" + "0" * 13, entries=[],
+            fields=[m.Field_("260", "  ", [("a", "K\u00c3\u00b6ln")])],
+        )
+        m.transcode_marc8_to_utf8(p, utf8_per_field=True)
+        assert p.fields[0].subfields[0][1] != "K\u00f6ln"
+
     def test_utf8_file_is_not_touched(self):
         p = self._parsed(" ", "Caf\u00c3\u00a9")
         assert m.reinterpret_utf8_record(p, "utf-8") is None

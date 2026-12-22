@@ -6,6 +6,47 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## SESSION 2026-12-22 -- encoding-damage measurements and the plan (nothing built before the per-field fix below)
+
+**Plan, in this order (token figures are guesses; `build_marc8_corpus_index` / `fix_marc8_b2_umlaut` not read yet):**
+1. **Per-field fix** (the "better fix" of 2026-12-21; ~120-200k): decide per FIELD in `reinterpret_utf8_record` / the transcode
+   path instead of per record, so the 4,923 GTU mixed records (UTF-8 fields plus ESC fields) come out right. NEW branch from `main`.
+2. **Corpus engine for the `ESC p + ESC s` marker** (~150-250k, separate branch, AFTER 1): accept a guessed accent only if the
+   SAME word already appears with a real accent elsewhere in the file and the file gives exactly one answer. Reuse
+   `build_marc8_corpus_index` if it fits. New switch/group/gating/docs/tests required.
+3. **UBahamas pattern as a second candidate set for that engine** (~40-80k after 2; ~100k+ alone). Do NOT build it standalone.
+
+**STEP 1 DONE 2026-12-22 on branch `feature/per-field-encoding` (committed, NOT merged, not pushed).** `transcode_marc8_to_utf8(parsed,
+utf8_per_field, utf8_fields)` (`marc8.py`): in a blank-leader record with an ESC anywhere, an ESC-free non-ASCII subfield that is valid
+UTF-8 is read as UTF-8, the rest as MARC-8. Gated on `--fix-record-encoding` and a Latin-1 file read; logged under the existing
+`relabelled_utf8_record` (wording in `report.py` widened). The ESC-anywhere guard in `reinterpret_utf8_record` is deliberately KEPT
+(those records go through the transcode). 1476 tests pass (3 new in `TestRecordEncoding`). GTU full run (`working/gtu_speed/`):
+main 258 s vs branch 287 s (+11%, single runs, may include noise); 4,847 of 404,956 records changed, all spot-checked ones are
+real fixes (`Søren`, `Regulæ`, `©1988`, `¡.`); double-encoding-looking records 202 -> 202 (no regression). Merge decision pending the user.
+
+**GTU marker measurement** (`working/measure_esc_marker.py GTU_bibs.mrc`): 586,383 marker tokens in 115,367 records. Corpus
+evidence in the same file resolves ~30% of occurrences to one accent, 7% ambiguous, 63% no evidence (by DISTINCT word only ~2% have
+evidence). By record language: ger 55% resolved, ita 30%, eng 19%, fre 16%, spa 9%. The marker is NOT always an umlaut: confirmed
+German words are fur/Beitrage/Universitat/uber/Munchen/Gottingen/Tubingen (umlauts); French/Italian words show other accents
+(the script's accent LABELS are off by one -- do not trust them; check the LoC code table). Top unresolved: short French/English
+fragments (`re+`, `me+`, `de+`, `bibliothe+`, `universite+`) -> would need a language-aware word list or per-language defaults (guesses).
+
+**Latin-1-misread MARC-8 accents (UBahamas)** (`working/count_latin1_marc8.py FILE`): MARC-8 combining bytes read as Latin-1/cp1252
+letters, e.g. `Josâe` for `Jose`+acute, `Gollâas`, `Lèofstrèom`, `Franðcois`. The file stores some accents DECOMPOSED (letter + combining
+mark), so NFC-normalise before counting (my first count missed this and said ~220). Today's file
+`working/BIB_RECORDS-marc.exp.20261207.1049` (70,499 recs, all leader/09 `a`): Tier A (the corrected word also appears correctly
+elsewhere) 252 subfields / 193 records; looser "stays in Latin-1" set ~1,870 subfields / ~1,010 records (samples were real damage, not
+all reviewed). Other files: Bucknell sample Tier A 0 (looser hits are natural German like `Länder`, false positives); CU repaired 2
+(source typos); WTS repaired9 60 subfields / 52 records (not spot-checked); GTU not testable (all blank leader). Our repair does NOT
+cause or change this: counts are identical before/after repair on UBahamas (`sample_files/ub_bib_records*.mrc` and today's run) and WTS
+(`libsplit` vs `repaired9`). `working/dryrun_reverse_marc8.py`/`dryrun_report.txt` (a migration-dir file not on this machine) converts
+valid accents too (`América` -> `Amřica`, `©` -> `♭`), so it is NOT safe to apply blindly; only the corroborated cases are.
+Today's UBahamas repair run (mark-bib profile, source system unset because no tty): 70,499 records, 0 not fixed; output
+`working/ubahamas_run/ub_20261222T145813Z/`; there is also a duplicate stray run folder `BIB_RECORDS-marc.exp.20261207.1049_20261222T145807Z` to delete.
+
+**Reading list given to the user** (titles only, links unverified): Spolsky "Absolute Minimum ... Unicode"; Python Unicode HOWTO; LoC MARC 21
+"Character Sets and Encoding Options"; Wikipedia MARC-8, ANSEL, ISO/IEC 2022, Mojibake, Unicode equivalence.
+
 ## START HERE -- picking up after 2026-12-18 (written when the user stopped for the weekend)
 
 **Where things are.** Repo `/home/marnold/scratch/marc_repair`, checked out on `main`. Everything below is COMMITTED LOCALLY;

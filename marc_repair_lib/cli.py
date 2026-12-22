@@ -2911,7 +2911,13 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                         log("dropped_dangling_marc8_accent", True, i, rec_id, detail)
                 if args.transcode_marc8:
                     try:
-                        transcoded, removed_untranscodable = transcode_marc8_to_utf8(parsed)
+                        utf8_subfields: list[str] = []
+                        transcoded, removed_untranscodable = transcode_marc8_to_utf8(
+                            parsed,
+                            utf8_per_field=bool(args.fix_record_encoding)
+                            and encoding_used == "latin-1",
+                            utf8_fields=utf8_subfields,
+                        )
                     except (UnicodeDecodeError, RuntimeError) as exc:
                         # transcode_marc8_to_utf8 leaves `parsed`
                         # untouched on failure (see its own docstring) --
@@ -2931,6 +2937,15 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                         )
                     else:
                         rec_id = record_identifier(parsed)
+                        if utf8_subfields:
+                            log(
+                                "relabelled_utf8_record", True, i, rec_id,
+                                f"{len(utf8_subfields)} subfield(s) "
+                                f"({', '.join(utf8_subfields[:8])}"
+                                f"{', ...' if len(utf8_subfields) > 8 else ''}) were valid "
+                                "UTF-8 inside a MARC-8 record (it has escape sequences in "
+                                "other fields); read those as UTF-8 and the rest as MARC-8",
+                            )
                         for detail in removed_untranscodable:
                             category = _untranscodable_category(detail)
                             if category == "cut_off_in_hex_field":

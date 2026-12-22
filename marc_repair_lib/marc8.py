@@ -1685,10 +1685,22 @@ def find_dangling_marc8_accents(parsed: ParsedRecord) -> list[str]:
     return details
 
 
-def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
+def transcode_marc8_to_utf8(
+    parsed: ParsedRecord,
+    utf8_per_field: bool = False,
+    utf8_fields: list[str] | None = None,
+) -> tuple[bool, list[str]]:
     """Convert every field's text from MARC-8 to Unicode in place and flip
     the leader's encoding byte to "a". Returns (False, []) (no-op) if the
     record already declares Unicode encoding.
+
+    `utf8_per_field` (the file was read as Latin-1, one character per byte):
+    in a blank-leader record that has an ESC anywhere (real MARC-8 escapes
+    in some fields) a subfield with no ESC whose bytes are valid UTF-8 is
+    read as UTF-8 instead of MARC-8. MARC-8 accent bytes (0xE0-0xFE) sit
+    before an ASCII letter, which is never valid UTF-8, so a real MARC-8
+    subfield is not mistaken for UTF-8. Each such subfield's label is
+    appended to `utf8_fields` when a list is given.
 
     A data field's subfield whose MARC-8 content fails to transcode
     (genuinely malformed bytes, e.g. a truncated escape sequence or a
@@ -1858,6 +1870,12 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
     new_subfields = {}
     drop_field = set()
     removed_details = []
+    mixed = utf8_per_field and parsed.leader[9:10] == " " and any(
+        "\x1b" in (f.content or "") if f.is_control()
+        else any("\x1b" in d for _c, d in f.subfields)
+        for f in parsed.fields
+    )
+    found_utf8 = []
     for idx, f in enumerate(parsed.fields):
         if f.is_control():
             if f.content:
@@ -1866,6 +1884,12 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
         kept_subfields = []
         whole_field_broken = False
         for code, data in f.subfields:
+            if mixed and not data.isascii() and "\x1b" not in data:
+                as_utf8 = _utf8_from_latin1_text(data)
+                if as_utf8 is not None:
+                    kept_subfields.append((code, as_utf8))
+                    found_utf8.append(f"={f.tag} ${code}")
+                    continue
             try:
                 converted = convert_labeled(
                     data,
@@ -1912,4 +1936,6 @@ def transcode_marc8_to_utf8(parsed: ParsedRecord) -> tuple[bool, list[str]]:
     parsed.fields = new_fields
 
     parsed.leader = parsed.leader[:9] + UNICODE_ENCODING_BYTE + parsed.leader[10:]
+    if utf8_fields is not None:
+        utf8_fields.extend(found_utf8)
     return True, removed_details
