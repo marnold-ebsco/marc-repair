@@ -759,6 +759,17 @@ BIB_ROWS = [
         "`--no-fix-marc8-diacritic-escapes`",
     ),
     CategoryRow(
+        "MARC-8 accent byte read as a Latin-1 letter in a UTF-8 file, e.g. "
+        "`Jos` + a-circumflex + `e` for `Jos\u00e9`",
+        "Read back as MARC-8, only when this same file spells the converted "
+        "word correctly at least once",
+        "Yes (`--no-fix-misread-marc8-accents`)",
+        "`fixed_misread_marc8_accent`", "INFORMATIONAL",
+        "No -- INFORMATIONAL categories are never listed in full, "
+        "not even via --log-full",
+        "`--no-fix-misread-marc8-accents`",
+    ),
+    CategoryRow(
         "Lost accent after the superscript-plus marker (`ESC p + ESC s`, "
         "shown as U+207A after the transcode), e.g. `Abendla+ndische`",
         "Restored to the accented letter, only when this same file spells "

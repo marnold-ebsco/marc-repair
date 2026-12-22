@@ -1395,6 +1395,108 @@ def fix_marc8_marker_accents(parsed: ParsedRecord, index: _MarkerAccentIndex) ->
     return details
 
 
+# --- MARC-8 accent bytes read as Latin-1 letters, corpus-gated -----------
+#
+# Some exports read the MARC-8 accent byte (which sits BEFORE its letter) as a
+# Latin-1 letter: "Jose" + acute arrives as "Jos" + a-circumflex + "e", and
+# "Francois" as "Fran" + eth + "cois" (cedilla). Reading the word back as
+# MARC-8 recovers the real letter, but the same characters are also ordinary
+# accents in other words ("Montreal" read that way becomes nonsense), so a
+# word is only rewritten when this file itself spells the CONVERTED word
+# correctly at least once. UTF-8 files only. (Two bars were tried and
+# dropped: "more often than the damaged form", because in a file where the
+# damage is systematic the damaged spelling is often the commoner one, and
+# "at least twice", which left ~186 UBahamas records whose one correct
+# spelling was enough; 24 of 24 sampled single-spelling fixes were right.)
+_MISREAD_MIN_CODE = 0xE0
+_MISREAD_MAX_CODE = 0xFE
+_MISREAD_WORD_RE = re.compile(r"[^\W\d_]+")
+_MISREAD_MIN_SUPPORT = 1
+
+
+def build_misread_accent_index(input_path: str, encoding_used: str) -> dict[str, int]:
+    """Count (lower-cased) every word of the file that contains a non-ASCII
+    letter. Empty unless the file was read as UTF-8."""
+    if encoding_used != "utf-8":
+        return {}
+    with open(input_path, "rb") as fh:
+        text = fh.read().decode("utf-8", errors="replace")
+    text = re.sub("\x1f.", " ", unicodedata.normalize("NFC", text))
+    counts: dict[str, int] = {}
+    for word in _MISREAD_WORD_RE.findall(text):
+        if not word.isascii():
+            key = word.lower()
+            counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+def _misread_candidate(word: str) -> str | None:
+    """The word read back as MARC-8, or None when it cannot be a misread
+    accent (a non-ASCII character outside the accent range, or one not
+    followed by an ASCII letter)."""
+    try:
+        from pymarc.marc8 import marc8_to_unicode
+    except ImportError:
+        return None
+    for pos, ch in enumerate(word):
+        if ch.isascii():
+            continue
+        if not _MISREAD_MIN_CODE <= ord(ch) <= _MISREAD_MAX_CODE:
+            return None
+        if pos + 1 >= len(word) or not word[pos + 1].isascii():
+            return None
+    with redirect_stderr(io.StringIO()):
+        try:
+            out = marc8_to_unicode(word.encode("latin-1"), hide_utf8_warnings=True)
+        except Exception:
+            return None
+    out = unicodedata.normalize("NFC", out)
+    if "\ufffd" in out or any(unicodedata.combining(c) for c in out) or len(out) >= len(word):
+        return None
+    return out
+
+
+def fix_misread_marc8_accents(parsed: ParsedRecord, counts: dict[str, int]) -> list[str]:
+    """Rewrite words in a UTF-8 record whose accent is a MARC-8 byte read as
+    a Latin-1 letter, but only when the file spells the converted word
+    correctly at least once. A subfield is only normalised to NFC when a
+    word in it is rewritten."""
+    if not counts or parsed.leader[9:10] != UNICODE_ENCODING_BYTE:
+        return []
+    details = []
+    for f in parsed.fields:
+        if f.is_control():
+            continue
+        new_subfields = []
+        changed = []
+        for code, data in f.subfields:
+            if not data.isascii():
+                nfc = unicodedata.normalize("NFC", data)
+                shown = []
+
+                def fill(m: re.Match) -> str:
+                    word = m.group()
+                    if word.isascii():
+                        return word
+                    fixed = _misread_candidate(word)
+                    if fixed is None:
+                        return word
+                    if counts.get(fixed.lower(), 0) < _MISREAD_MIN_SUPPORT:
+                        return word
+                    shown.append(f"{word} -> {fixed}")
+                    return fixed
+
+                new = _MISREAD_WORD_RE.sub(fill, nfc)
+                if shown:
+                    data = new
+                    changed.append(f"${code}: " + "; ".join(shown))
+            new_subfields.append((code, data))
+        if changed:
+            f.subfields = new_subfields
+            details.append(f"read MARC-8 accent back in ={f.tag} " + " | ".join(changed))
+    return details
+
+
 #: Detects a different, much rarer MARC-8 corruption than
 #: `find_suspect_marc8_escapes`: a run of one or more "{xxxxxx}" groups
 #: -- 6 ASCII hex-digit characters wrapped in a literal pair of curly
