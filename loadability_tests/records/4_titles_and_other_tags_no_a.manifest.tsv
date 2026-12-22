@@ -1,428 +1,428 @@
-record_001	defect
-lt-600-no-a	600 with no $a
-lt-650-no-a	650 with no $a
-lt-611-no-a	611 with no $a
-lt-651-no-a	651 with no $a
-lt-730-no-a	730 with no $a
-lt-610-no-a	610 with no $a (sweep)
-lt-630-no-a	630 with no $a (sweep)
-lt-647-no-a	647 with no $a (sweep)
-lt-648-no-a	648 with no $a (sweep)
-lt-653-no-a	653 with no $a (sweep)
-lt-654-no-a	654 with no $a (sweep)
-lt-655-no-a	655 with no $a (sweep)
-lt-656-no-a	656 with no $a (sweep)
-lt-657-no-a	657 with no $a (sweep)
-lt-658-no-a	658 with no $a (sweep)
-lt-662-no-a	662 with no $a (sweep)
-lt-688-no-a	688 with no $a (sweep)
-lt-690-no-a	690 with no $a (sweep)
-lt-740-no-a	740 with no $a (sweep)
-lt-751-no-a	751 with no $a (sweep)
-lt-752-no-a	752 with no $a (sweep)
-lt-753-no-a	753 with no $a (sweep)
-lt-754-no-a	754 with no $a (sweep)
-lt-758-no-a	758 with no $a (sweep)
-lt-760-no-a	760 with no $a (sweep)
-lt-762-no-a	762 with no $a (sweep)
-lt-765-no-a	765 with no $a (sweep)
-lt-767-no-a	767 with no $a (sweep)
-lt-770-no-a	770 with no $a (sweep)
-lt-772-no-a	772 with no $a (sweep)
-lt-773-no-a	773 with no $a (sweep)
-lt-774-no-a	774 with no $a (sweep)
-lt-775-no-a	775 with no $a (sweep)
-lt-776-no-a	776 with no $a (sweep)
-lt-777-no-a	777 with no $a (sweep)
-lt-780-no-a	780 with no $a (sweep)
-lt-785-no-a	785 with no $a (sweep)
-lt-786-no-a	786 with no $a (sweep)
-lt-787-no-a	787 with no $a (sweep)
-lt-788-no-a	788 with no $a (sweep)
-lt-799-no-a	799 with no $a (sweep)
-lt-800-no-a	800 with no $a (sweep)
-lt-810-no-a	810 with no $a (sweep)
-lt-811-no-a	811 with no $a (sweep)
-lt-830-no-a	830 with no $a (sweep)
-lt-841-no-a	841 with no $a (sweep)
-lt-842-no-a	842 with no $a (sweep)
-lt-843-no-a	843 with no $a (sweep)
-lt-844-no-a	844 with no $a (sweep)
-lt-845-no-a	845 with no $a (sweep)
-lt-850-no-a	850 with no $a (sweep)
-lt-852-no-a	852 with no $a (sweep)
-lt-853-no-a	853 with no $a (sweep)
-lt-854-no-a	854 with no $a (sweep)
-lt-855-no-a	855 with no $a (sweep)
-lt-857-no-a	857 with no $a (sweep)
-lt-863-no-a	863 with no $a (sweep)
-lt-864-no-a	864 with no $a (sweep)
-lt-865-no-a	865 with no $a (sweep)
-lt-866-no-a	866 with no $a (sweep)
-lt-867-no-a	867 with no $a (sweep)
-lt-868-no-a	868 with no $a (sweep)
-lt-876-no-a	876 with no $a (sweep)
-lt-877-no-a	877 with no $a (sweep)
-lt-878-no-a	878 with no $a (sweep)
-lt-881-no-a	881 with no $a (sweep)
-lt-882-no-a	882 with no $a (sweep)
-lt-883-no-a	883 with no $a (sweep)
-lt-884-no-a	884 with no $a (sweep)
-lt-885-no-a	885 with no $a (sweep)
-lt-886-no-a	886 with no $a (sweep)
-lt-887-no-a	887 with no $a (sweep)
-lt-650-empty-a	650 with an empty $a plus $x
-lt-041-bad-lang	041 $a with an invalid language code
-lt-008-bad-lang	008 language code 'abc' (not a MARC code)
-lt-600-empty-a-d	600 empty $a plus $d
-lt-600-ws-a-d	600 whitespace $a plus $d
-lt-650-ws-a-x	650 whitespace $a plus $x
-lt-650-punct-a-x	650 punctuation-only $a plus $x
-lt2-240-empty-a-plus-d	240 empty $a plus only $d
-lt2-240-empty-a-plus-f	240 empty $a plus only $f
-lt2-240-empty-a-plus-g	240 empty $a plus only $g
-lt2-240-empty-a-plus-h	240 empty $a plus only $h
-lt2-240-empty-a-plus-k	240 empty $a plus only $k
-lt2-240-empty-a-plus-l	240 empty $a plus only $l
-lt2-240-empty-a-plus-m	240 empty $a plus only $m
-lt2-240-empty-a-plus-n	240 empty $a plus only $n
-lt2-240-empty-a-plus-o	240 empty $a plus only $o
-lt2-240-empty-a-plus-p	240 empty $a plus only $p
-lt2-240-empty-a-plus-r	240 empty $a plus only $r
-lt2-240-empty-a-plus-s	240 empty $a plus only $s
-lt2-240-empty-a-plus-0	240 empty $a plus only $0
-lt2-242-empty-a-plus-b	242 empty $a plus only $b
-lt2-242-empty-a-plus-c	242 empty $a plus only $c
-lt2-242-empty-a-plus-h	242 empty $a plus only $h
-lt2-242-empty-a-plus-n	242 empty $a plus only $n
-lt2-242-empty-a-plus-p	242 empty $a plus only $p
-lt2-242-empty-a-plus-y	242 empty $a plus only $y
-lt2-245-empty-a-plus-b	245 empty $a plus only $b
-lt2-245-empty-a-plus-c	245 empty $a plus only $c
-lt2-245-empty-a-plus-f	245 empty $a plus only $f
-lt2-245-empty-a-plus-g	245 empty $a plus only $g
-lt2-245-empty-a-plus-h	245 empty $a plus only $h
-lt2-245-empty-a-plus-k	245 empty $a plus only $k
-lt2-245-empty-a-plus-n	245 empty $a plus only $n
-lt2-245-empty-a-plus-p	245 empty $a plus only $p
-lt2-245-empty-a-plus-s	245 empty $a plus only $s
-lt2-246-empty-a-plus-b	246 empty $a plus only $b
-lt2-246-empty-a-plus-f	246 empty $a plus only $f
-lt2-246-empty-a-plus-g	246 empty $a plus only $g
-lt2-246-empty-a-plus-h	246 empty $a plus only $h
-lt2-246-empty-a-plus-i	246 empty $a plus only $i
-lt2-246-empty-a-plus-n	246 empty $a plus only $n
-lt2-246-empty-a-plus-p	246 empty $a plus only $p
-lt2-210-empty-a-plus-b	210 empty $a plus only $b
-lt2-222-empty-a-plus-b	222 empty $a plus only $b
-lt2-247-empty-a-plus-b	247 empty $a plus only $b
-lt2-247-empty-a-plus-f	247 empty $a plus only $f
-lt2-247-empty-a-plus-g	247 empty $a plus only $g
-lt2-247-empty-a-plus-h	247 empty $a plus only $h
-lt2-247-empty-a-plus-n	247 empty $a plus only $n
-lt2-247-empty-a-plus-p	247 empty $a plus only $p
-lt2-247-empty-a-plus-x	247 empty $a plus only $x
-lt2-012-no-a	012 with no $a (only $8)
-lt2-013-no-a	013 with no $a (only $8)
-lt2-015-no-a	015 with no $a (only $8)
-lt2-016-no-a	016 with no $a (only $8)
-lt2-017-no-a	017 with no $a (only $8)
-lt2-018-no-a	018 with no $a (only $8)
-lt2-023-no-a	023 with no $a (only $8)
-lt2-025-no-a	025 with no $a (only $8)
-lt2-026-no-a	026 with no $a (only $8)
-lt2-027-no-a	027 with no $a (only $8)
-lt2-029-no-a	029 with no $a (only $8)
-lt2-030-no-a	030 with no $a (only $8)
-lt2-031-no-a	031 with no $a (only $8)
-lt2-032-no-a	032 with no $a (only $8)
-lt2-033-no-a	033 with no $a (only $8)
-lt2-034-no-a	034 with no $a (only $8)
-lt2-036-no-a	036 with no $a (only $8)
-lt2-037-no-a	037 with no $a (only $8)
-lt2-038-no-a	038 with no $a (only $8)
-lt2-040-no-a	040 with no $a (only $8)
-lt2-041-no-a	041 with no $a (only $8)
-lt2-042-no-a	042 with no $a (only $8)
-lt2-043-no-a	043 with no $a (only $8)
-lt2-044-no-a	044 with no $a (only $8)
-lt2-045-no-a	045 with no $a (only $8)
-lt2-046-no-a	046 with no $a (only $8)
-lt2-047-no-a	047 with no $a (only $8)
-lt2-048-no-a	048 with no $a (only $8)
-lt2-049-no-a	049 with no $a (only $8)
-lt2-050-no-a	050 with no $a (only $8)
-lt2-051-no-a	051 with no $a (only $8)
-lt2-052-no-a	052 with no $a (only $8)
-lt2-055-no-a	055 with no $a (only $8)
-lt2-060-no-a	060 with no $a (only $8)
-lt2-061-no-a	061 with no $a (only $8)
-lt2-066-no-a	066 with no $a (only $8)
-lt2-069-no-a	069 with no $a (only $8)
-lt2-070-no-a	070 with no $a (only $8)
-lt2-071-no-a	071 with no $a (only $8)
-lt2-072-no-a	072 with no $a (only $8)
-lt2-080-no-a	080 with no $a (only $8)
-lt2-082-no-a	082 with no $a (only $8)
-lt2-083-no-a	083 with no $a (only $8)
-lt2-084-no-a	084 with no $a (only $8)
-lt2-085-no-a	085 with no $a (only $8)
-lt2-086-no-a	086 with no $a (only $8)
-lt2-088-no-a	088 with no $a (only $8)
-lt2-090-no-a	090 with no $a (only $8)
-lt2-092-no-a	092 with no $a (only $8)
-lt2-096-no-a	096 with no $a (only $8)
-lt2-099-no-a	099 with no $a (only $8)
-lt2-243-no-a	243 with no $a (only $8)
-lt2-250-no-a	250 with no $a (only $8)
-lt2-251-no-a	251 with no $a (only $8)
-lt2-254-no-a	254 with no $a (only $8)
-lt2-255-no-a	255 with no $a (only $8)
-lt2-256-no-a	256 with no $a (only $8)
-lt2-257-no-a	257 with no $a (only $8)
-lt2-258-no-a	258 with no $a (only $8)
-lt2-260-no-a	260 with no $a (only $8)
-lt2-261-no-a	261 with no $a (only $8)
-lt2-262-no-a	262 with no $a (only $8)
-lt2-263-no-a	263 with no $a (only $8)
-lt2-264-no-a	264 with no $a (only $8)
-lt2-265-no-a	265 with no $a (only $8)
-lt2-270-no-a	270 with no $a (only $8)
-lt2-300-no-a	300 with no $a (only $8)
-lt2-306-no-a	306 with no $a (only $8)
-lt2-307-no-a	307 with no $a (only $8)
-lt2-310-no-a	310 with no $a (only $8)
-lt2-321-no-a	321 with no $a (only $8)
-lt2-334-no-a	334 with no $a (only $8)
-lt2-335-no-a	335 with no $a (only $8)
-lt2-336-no-a	336 with no $a (only $8)
-lt2-337-no-a	337 with no $a (only $8)
-lt2-338-no-a	338 with no $a (only $8)
-lt2-340-no-a	340 with no $a (only $8)
-lt2-341-no-a	341 with no $a (only $8)
-lt2-342-no-a	342 with no $a (only $8)
-lt2-343-no-a	343 with no $a (only $8)
-lt2-344-no-a	344 with no $a (only $8)
-lt2-345-no-a	345 with no $a (only $8)
-lt2-346-no-a	346 with no $a (only $8)
-lt2-347-no-a	347 with no $a (only $8)
-lt2-348-no-a	348 with no $a (only $8)
-lt2-351-no-a	351 with no $a (only $8)
-lt2-352-no-a	352 with no $a (only $8)
-lt2-353-no-a	353 with no $a (only $8)
-lt2-355-no-a	355 with no $a (only $8)
-lt2-357-no-a	357 with no $a (only $8)
-lt2-358-no-a	358 with no $a (only $8)
-lt2-361-no-a	361 with no $a (only $8)
-lt2-362-no-a	362 with no $a (only $8)
-lt2-363-no-a	363 with no $a (only $8)
-lt2-365-no-a	365 with no $a (only $8)
-lt2-366-no-a	366 with no $a (only $8)
-lt2-370-no-a	370 with no $a (only $8)
-lt2-371-no-a	371 with no $a (only $8)
-lt2-372-no-a	372 with no $a (only $8)
-lt2-373-no-a	373 with no $a (only $8)
-lt2-374-no-a	374 with no $a (only $8)
-lt2-375-no-a	375 with no $a (only $8)
-lt2-376-no-a	376 with no $a (only $8)
-lt2-377-no-a	377 with no $a (only $8)
-lt2-378-no-a	378 with no $a (only $8)
-lt2-380-no-a	380 with no $a (only $8)
-lt2-381-no-a	381 with no $a (only $8)
-lt2-382-no-a	382 with no $a (only $8)
-lt2-383-no-a	383 with no $a (only $8)
-lt2-384-no-a	384 with no $a (only $8)
-lt2-385-no-a	385 with no $a (only $8)
-lt2-386-no-a	386 with no $a (only $8)
-lt2-387-no-a	387 with no $a (only $8)
-lt2-388-no-a	388 with no $a (only $8)
-lt2-400-no-a	400 with no $a (only $8)
-lt2-410-no-a	410 with no $a (only $8)
-lt2-411-no-a	411 with no $a (only $8)
-lt2-440-no-a	440 with no $a (only $8)
-lt2-490-no-a	490 with no $a (only $8)
-lt2-500-no-a	500 with no $a (only $8)
-lt2-501-no-a	501 with no $a (only $8)
-lt2-502-no-a	502 with no $a (only $8)
-lt2-504-no-a	504 with no $a (only $8)
-lt2-505-no-a	505 with no $a (only $8)
-lt2-506-no-a	506 with no $a (only $8)
-lt2-507-no-a	507 with no $a (only $8)
-lt2-508-no-a	508 with no $a (only $8)
-lt2-510-no-a	510 with no $a (only $8)
-lt2-511-no-a	511 with no $a (only $8)
-lt2-513-no-a	513 with no $a (only $8)
-lt2-514-no-a	514 with no $a (only $8)
-lt2-515-no-a	515 with no $a (only $8)
-lt2-516-no-a	516 with no $a (only $8)
-lt2-518-no-a	518 with no $a (only $8)
-lt2-520-no-a	520 with no $a (only $8)
-lt2-521-no-a	521 with no $a (only $8)
-lt2-522-no-a	522 with no $a (only $8)
-lt2-524-no-a	524 with no $a (only $8)
-lt2-525-no-a	525 with no $a (only $8)
-lt2-526-no-a	526 with no $a (only $8)
-lt2-530-no-a	530 with no $a (only $8)
-lt2-532-no-a	532 with no $a (only $8)
-lt2-533-no-a	533 with no $a (only $8)
-lt2-534-no-a	534 with no $a (only $8)
-lt2-535-no-a	535 with no $a (only $8)
-lt2-536-no-a	536 with no $a (only $8)
-lt2-538-no-a	538 with no $a (only $8)
-lt2-540-no-a	540 with no $a (only $8)
-lt2-541-no-a	541 with no $a (only $8)
-lt2-542-no-a	542 with no $a (only $8)
-lt2-544-no-a	544 with no $a (only $8)
-lt2-545-no-a	545 with no $a (only $8)
-lt2-546-no-a	546 with no $a (only $8)
-lt2-547-no-a	547 with no $a (only $8)
-lt2-550-no-a	550 with no $a (only $8)
-lt2-552-no-a	552 with no $a (only $8)
-lt2-555-no-a	555 with no $a (only $8)
-lt2-556-no-a	556 with no $a (only $8)
-lt2-561-no-a	561 with no $a (only $8)
-lt2-562-no-a	562 with no $a (only $8)
-lt2-563-no-a	563 with no $a (only $8)
-lt2-565-no-a	565 with no $a (only $8)
-lt2-567-no-a	567 with no $a (only $8)
-lt2-580-no-a	580 with no $a (only $8)
-lt2-581-no-a	581 with no $a (only $8)
-lt2-583-no-a	583 with no $a (only $8)
-lt2-584-no-a	584 with no $a (only $8)
-lt2-585-no-a	585 with no $a (only $8)
-lt2-586-no-a	586 with no $a (only $8)
-lt2-588-no-a	588 with no $a (only $8)
-lt2-590-no-a	590 with no $a (only $8)
-lt2-599-no-a	599 with no $a (only $8)
-lt3-240-a-absent-plus-d	240 $a absent plus only $d
-lt3-240-a-absent-plus-f	240 $a absent plus only $f
-lt3-240-a-absent-plus-g	240 $a absent plus only $g
-lt3-240-a-absent-plus-h	240 $a absent plus only $h
-lt3-240-a-absent-plus-k	240 $a absent plus only $k
-lt3-240-a-absent-plus-l	240 $a absent plus only $l
-lt3-240-a-absent-plus-m	240 $a absent plus only $m
-lt3-240-a-absent-plus-n	240 $a absent plus only $n
-lt3-240-a-absent-plus-o	240 $a absent plus only $o
-lt3-240-a-absent-plus-p	240 $a absent plus only $p
-lt3-240-a-absent-plus-r	240 $a absent plus only $r
-lt3-240-a-absent-plus-s	240 $a absent plus only $s
-lt3-240-a-absent-plus-0	240 $a absent plus only $0
-lt3-240-a-ws-plus-d	240 $a ws plus only $d
-lt3-240-a-ws-plus-f	240 $a ws plus only $f
-lt3-240-a-ws-plus-g	240 $a ws plus only $g
-lt3-240-a-ws-plus-h	240 $a ws plus only $h
-lt3-240-a-ws-plus-k	240 $a ws plus only $k
-lt3-240-a-ws-plus-l	240 $a ws plus only $l
-lt3-240-a-ws-plus-m	240 $a ws plus only $m
-lt3-240-a-ws-plus-n	240 $a ws plus only $n
-lt3-240-a-ws-plus-o	240 $a ws plus only $o
-lt3-240-a-ws-plus-p	240 $a ws plus only $p
-lt3-240-a-ws-plus-r	240 $a ws plus only $r
-lt3-240-a-ws-plus-s	240 $a ws plus only $s
-lt3-240-a-ws-plus-0	240 $a ws plus only $0
-lt3-240-a-punct-plus-d	240 $a punct plus only $d
-lt3-240-a-punct-plus-f	240 $a punct plus only $f
-lt3-240-a-punct-plus-g	240 $a punct plus only $g
-lt3-240-a-punct-plus-h	240 $a punct plus only $h
-lt3-240-a-punct-plus-k	240 $a punct plus only $k
-lt3-240-a-punct-plus-l	240 $a punct plus only $l
-lt3-240-a-punct-plus-m	240 $a punct plus only $m
-lt3-240-a-punct-plus-n	240 $a punct plus only $n
-lt3-240-a-punct-plus-o	240 $a punct plus only $o
-lt3-240-a-punct-plus-p	240 $a punct plus only $p
-lt3-240-a-punct-plus-r	240 $a punct plus only $r
-lt3-240-a-punct-plus-s	240 $a punct plus only $s
-lt3-240-a-punct-plus-0	240 $a punct plus only $0
-lt3-242-a-absent-plus-b	242 $a absent plus only $b
-lt3-242-a-absent-plus-c	242 $a absent plus only $c
-lt3-242-a-absent-plus-h	242 $a absent plus only $h
-lt3-242-a-absent-plus-n	242 $a absent plus only $n
-lt3-242-a-absent-plus-p	242 $a absent plus only $p
-lt3-242-a-absent-plus-y	242 $a absent plus only $y
-lt3-242-a-ws-plus-b	242 $a ws plus only $b
-lt3-242-a-ws-plus-c	242 $a ws plus only $c
-lt3-242-a-ws-plus-h	242 $a ws plus only $h
-lt3-242-a-ws-plus-n	242 $a ws plus only $n
-lt3-242-a-ws-plus-p	242 $a ws plus only $p
-lt3-242-a-ws-plus-y	242 $a ws plus only $y
-lt3-242-a-punct-plus-b	242 $a punct plus only $b
-lt3-242-a-punct-plus-c	242 $a punct plus only $c
-lt3-242-a-punct-plus-h	242 $a punct plus only $h
-lt3-242-a-punct-plus-n	242 $a punct plus only $n
-lt3-242-a-punct-plus-p	242 $a punct plus only $p
-lt3-242-a-punct-plus-y	242 $a punct plus only $y
-lt3-245-a-absent-plus-b	245 $a absent plus only $b
-lt3-245-a-absent-plus-c	245 $a absent plus only $c
-lt3-245-a-absent-plus-f	245 $a absent plus only $f
-lt3-245-a-absent-plus-g	245 $a absent plus only $g
-lt3-245-a-absent-plus-h	245 $a absent plus only $h
-lt3-245-a-absent-plus-k	245 $a absent plus only $k
-lt3-245-a-absent-plus-n	245 $a absent plus only $n
-lt3-245-a-absent-plus-p	245 $a absent plus only $p
-lt3-245-a-absent-plus-s	245 $a absent plus only $s
-lt3-245-a-ws-plus-b	245 $a ws plus only $b
-lt3-245-a-ws-plus-c	245 $a ws plus only $c
-lt3-245-a-ws-plus-f	245 $a ws plus only $f
-lt3-245-a-ws-plus-g	245 $a ws plus only $g
-lt3-245-a-ws-plus-h	245 $a ws plus only $h
-lt3-245-a-ws-plus-k	245 $a ws plus only $k
-lt3-245-a-ws-plus-n	245 $a ws plus only $n
-lt3-245-a-ws-plus-p	245 $a ws plus only $p
-lt3-245-a-ws-plus-s	245 $a ws plus only $s
-lt3-245-a-punct-plus-b	245 $a punct plus only $b
-lt3-245-a-punct-plus-c	245 $a punct plus only $c
-lt3-245-a-punct-plus-f	245 $a punct plus only $f
-lt3-245-a-punct-plus-g	245 $a punct plus only $g
-lt3-245-a-punct-plus-h	245 $a punct plus only $h
-lt3-245-a-punct-plus-k	245 $a punct plus only $k
-lt3-245-a-punct-plus-n	245 $a punct plus only $n
-lt3-245-a-punct-plus-p	245 $a punct plus only $p
-lt3-245-a-punct-plus-s	245 $a punct plus only $s
-lt3-246-a-absent-plus-b	246 $a absent plus only $b
-lt3-246-a-absent-plus-f	246 $a absent plus only $f
-lt3-246-a-absent-plus-g	246 $a absent plus only $g
-lt3-246-a-absent-plus-h	246 $a absent plus only $h
-lt3-246-a-absent-plus-i	246 $a absent plus only $i
-lt3-246-a-absent-plus-n	246 $a absent plus only $n
-lt3-246-a-absent-plus-p	246 $a absent plus only $p
-lt3-246-a-ws-plus-b	246 $a ws plus only $b
-lt3-246-a-ws-plus-f	246 $a ws plus only $f
-lt3-246-a-ws-plus-g	246 $a ws plus only $g
-lt3-246-a-ws-plus-h	246 $a ws plus only $h
-lt3-246-a-ws-plus-i	246 $a ws plus only $i
-lt3-246-a-ws-plus-n	246 $a ws plus only $n
-lt3-246-a-ws-plus-p	246 $a ws plus only $p
-lt3-246-a-punct-plus-b	246 $a punct plus only $b
-lt3-246-a-punct-plus-f	246 $a punct plus only $f
-lt3-246-a-punct-plus-g	246 $a punct plus only $g
-lt3-246-a-punct-plus-h	246 $a punct plus only $h
-lt3-246-a-punct-plus-i	246 $a punct plus only $i
-lt3-246-a-punct-plus-n	246 $a punct plus only $n
-lt3-246-a-punct-plus-p	246 $a punct plus only $p
-lt3-210-a-absent-plus-b	210 $a absent plus only $b
-lt3-210-a-ws-plus-b	210 $a ws plus only $b
-lt3-210-a-punct-plus-b	210 $a punct plus only $b
-lt3-222-a-absent-plus-b	222 $a absent plus only $b
-lt3-222-a-ws-plus-b	222 $a ws plus only $b
-lt3-222-a-punct-plus-b	222 $a punct plus only $b
-lt3-247-a-absent-plus-b	247 $a absent plus only $b
-lt3-247-a-absent-plus-f	247 $a absent plus only $f
-lt3-247-a-absent-plus-g	247 $a absent plus only $g
-lt3-247-a-absent-plus-h	247 $a absent plus only $h
-lt3-247-a-absent-plus-n	247 $a absent plus only $n
-lt3-247-a-absent-plus-p	247 $a absent plus only $p
-lt3-247-a-absent-plus-x	247 $a absent plus only $x
-lt3-247-a-ws-plus-b	247 $a ws plus only $b
-lt3-247-a-ws-plus-f	247 $a ws plus only $f
-lt3-247-a-ws-plus-g	247 $a ws plus only $g
-lt3-247-a-ws-plus-h	247 $a ws plus only $h
-lt3-247-a-ws-plus-n	247 $a ws plus only $n
-lt3-247-a-ws-plus-p	247 $a ws plus only $p
-lt3-247-a-ws-plus-x	247 $a ws plus only $x
-lt3-247-a-punct-plus-b	247 $a punct plus only $b
-lt3-247-a-punct-plus-f	247 $a punct plus only $f
-lt3-247-a-punct-plus-g	247 $a punct plus only $g
-lt3-247-a-punct-plus-h	247 $a punct plus only $h
-lt3-247-a-punct-plus-n	247 $a punct plus only $n
-lt3-247-a-punct-plus-p	247 $a punct plus only $p
-lt3-247-a-punct-plus-x	247 $a punct plus only $x
+record_001	defect	sunflower_loadable	trillium_loadable
+lt-600-no-a	600 with no $a	loadable	loadable
+lt-650-no-a	650 with no $a	loadable	loadable
+lt-611-no-a	611 with no $a	loadable	loadable
+lt-651-no-a	651 with no $a	loadable	loadable
+lt-730-no-a	730 with no $a	loadable	loadable
+lt-610-no-a	610 with no $a (sweep)	loadable	loadable
+lt-630-no-a	630 with no $a (sweep)	loadable	loadable
+lt-647-no-a	647 with no $a (sweep)	loadable	loadable
+lt-648-no-a	648 with no $a (sweep)	loadable	loadable
+lt-653-no-a	653 with no $a (sweep)	loadable	loadable
+lt-654-no-a	654 with no $a (sweep)	loadable	loadable
+lt-655-no-a	655 with no $a (sweep)	loadable	loadable
+lt-656-no-a	656 with no $a (sweep)	loadable	loadable
+lt-657-no-a	657 with no $a (sweep)	loadable	loadable
+lt-658-no-a	658 with no $a (sweep)	loadable	loadable
+lt-662-no-a	662 with no $a (sweep)	loadable	loadable
+lt-688-no-a	688 with no $a (sweep)	loadable	loadable
+lt-690-no-a	690 with no $a (sweep)	loadable	loadable
+lt-740-no-a	740 with no $a (sweep)	loadable	loadable
+lt-751-no-a	751 with no $a (sweep)	loadable	loadable
+lt-752-no-a	752 with no $a (sweep)	loadable	loadable
+lt-753-no-a	753 with no $a (sweep)	loadable	loadable
+lt-754-no-a	754 with no $a (sweep)	loadable	loadable
+lt-758-no-a	758 with no $a (sweep)	loadable	loadable
+lt-760-no-a	760 with no $a (sweep)	loadable	loadable
+lt-762-no-a	762 with no $a (sweep)	loadable	loadable
+lt-765-no-a	765 with no $a (sweep)	loadable	loadable
+lt-767-no-a	767 with no $a (sweep)	loadable	loadable
+lt-770-no-a	770 with no $a (sweep)	loadable	loadable
+lt-772-no-a	772 with no $a (sweep)	loadable	loadable
+lt-773-no-a	773 with no $a (sweep)	loadable	loadable
+lt-774-no-a	774 with no $a (sweep)	loadable	loadable
+lt-775-no-a	775 with no $a (sweep)	loadable	loadable
+lt-776-no-a	776 with no $a (sweep)	loadable	loadable
+lt-777-no-a	777 with no $a (sweep)	loadable	loadable
+lt-780-no-a	780 with no $a (sweep)	loadable	loadable
+lt-785-no-a	785 with no $a (sweep)	loadable	loadable
+lt-786-no-a	786 with no $a (sweep)	loadable	loadable
+lt-787-no-a	787 with no $a (sweep)	loadable	loadable
+lt-788-no-a	788 with no $a (sweep)	loadable	loadable
+lt-799-no-a	799 with no $a (sweep)	loadable	loadable
+lt-800-no-a	800 with no $a (sweep)	loadable	loadable
+lt-810-no-a	810 with no $a (sweep)	loadable	loadable
+lt-811-no-a	811 with no $a (sweep)	loadable	loadable
+lt-830-no-a	830 with no $a (sweep)	loadable	loadable
+lt-841-no-a	841 with no $a (sweep)	loadable	loadable
+lt-842-no-a	842 with no $a (sweep)	loadable	loadable
+lt-843-no-a	843 with no $a (sweep)	loadable	loadable
+lt-844-no-a	844 with no $a (sweep)	loadable	loadable
+lt-845-no-a	845 with no $a (sweep)	loadable	loadable
+lt-850-no-a	850 with no $a (sweep)	loadable	loadable
+lt-852-no-a	852 with no $a (sweep)	loadable	loadable
+lt-853-no-a	853 with no $a (sweep)	loadable	loadable
+lt-854-no-a	854 with no $a (sweep)	loadable	loadable
+lt-855-no-a	855 with no $a (sweep)	loadable	loadable
+lt-857-no-a	857 with no $a (sweep)	loadable	loadable
+lt-863-no-a	863 with no $a (sweep)	loadable	loadable
+lt-864-no-a	864 with no $a (sweep)	loadable	loadable
+lt-865-no-a	865 with no $a (sweep)	loadable	loadable
+lt-866-no-a	866 with no $a (sweep)	loadable	loadable
+lt-867-no-a	867 with no $a (sweep)	loadable	loadable
+lt-868-no-a	868 with no $a (sweep)	loadable	loadable
+lt-876-no-a	876 with no $a (sweep)	loadable	loadable
+lt-877-no-a	877 with no $a (sweep)	loadable	loadable
+lt-878-no-a	878 with no $a (sweep)	loadable	loadable
+lt-881-no-a	881 with no $a (sweep)	loadable	loadable
+lt-882-no-a	882 with no $a (sweep)	loadable	loadable
+lt-883-no-a	883 with no $a (sweep)	loadable	loadable
+lt-884-no-a	884 with no $a (sweep)	loadable	loadable
+lt-885-no-a	885 with no $a (sweep)	loadable	loadable
+lt-886-no-a	886 with no $a (sweep)	loadable	loadable
+lt-887-no-a	887 with no $a (sweep)	loadable	loadable
+lt-650-empty-a	650 with an empty $a plus $x	loadable	loadable
+lt-041-bad-lang	041 $a with an invalid language code	loadable	loadable
+lt-008-bad-lang	008 language code 'abc' (not a MARC code)	loadable	loadable
+lt-600-empty-a-d	600 empty $a plus $d	loadable	loadable
+lt-600-ws-a-d	600 whitespace $a plus $d	loadable	loadable
+lt-650-ws-a-x	650 whitespace $a plus $x	loadable	loadable
+lt-650-punct-a-x	650 punctuation-only $a plus $x	loadable	loadable
+lt2-240-empty-a-plus-d	240 empty $a plus only $d	loadable	loadable
+lt2-240-empty-a-plus-f	240 empty $a plus only $f	loadable	loadable
+lt2-240-empty-a-plus-g	240 empty $a plus only $g	loadable	loadable
+lt2-240-empty-a-plus-h	240 empty $a plus only $h	loadable	loadable
+lt2-240-empty-a-plus-k	240 empty $a plus only $k	loadable	loadable
+lt2-240-empty-a-plus-l	240 empty $a plus only $l	loadable	loadable
+lt2-240-empty-a-plus-m	240 empty $a plus only $m	loadable	loadable
+lt2-240-empty-a-plus-n	240 empty $a plus only $n	loadable	loadable
+lt2-240-empty-a-plus-o	240 empty $a plus only $o	loadable	loadable
+lt2-240-empty-a-plus-p	240 empty $a plus only $p	loadable	loadable
+lt2-240-empty-a-plus-r	240 empty $a plus only $r	loadable	loadable
+lt2-240-empty-a-plus-s	240 empty $a plus only $s	loadable	loadable
+lt2-240-empty-a-plus-0	240 empty $a plus only $0	loadable	loadable
+lt2-242-empty-a-plus-b	242 empty $a plus only $b	loadable	loadable
+lt2-242-empty-a-plus-c	242 empty $a plus only $c	loadable	loadable
+lt2-242-empty-a-plus-h	242 empty $a plus only $h	loadable	loadable
+lt2-242-empty-a-plus-n	242 empty $a plus only $n	loadable	loadable
+lt2-242-empty-a-plus-p	242 empty $a plus only $p	loadable	loadable
+lt2-242-empty-a-plus-y	242 empty $a plus only $y	loadable	loadable
+lt2-245-empty-a-plus-b	245 empty $a plus only $b	loadable	loadable
+lt2-245-empty-a-plus-c	245 empty $a plus only $c	loadable	loadable
+lt2-245-empty-a-plus-f	245 empty $a plus only $f	loadable	loadable
+lt2-245-empty-a-plus-g	245 empty $a plus only $g	loadable	loadable
+lt2-245-empty-a-plus-h	245 empty $a plus only $h	loadable	loadable
+lt2-245-empty-a-plus-k	245 empty $a plus only $k	loadable	loadable
+lt2-245-empty-a-plus-n	245 empty $a plus only $n	loadable	loadable
+lt2-245-empty-a-plus-p	245 empty $a plus only $p	loadable	loadable
+lt2-245-empty-a-plus-s	245 empty $a plus only $s	loadable	loadable
+lt2-246-empty-a-plus-b	246 empty $a plus only $b	loadable	loadable
+lt2-246-empty-a-plus-f	246 empty $a plus only $f	loadable	loadable
+lt2-246-empty-a-plus-g	246 empty $a plus only $g	loadable	loadable
+lt2-246-empty-a-plus-h	246 empty $a plus only $h	loadable	loadable
+lt2-246-empty-a-plus-i	246 empty $a plus only $i	loadable	loadable
+lt2-246-empty-a-plus-n	246 empty $a plus only $n	loadable	loadable
+lt2-246-empty-a-plus-p	246 empty $a plus only $p	loadable	loadable
+lt2-210-empty-a-plus-b	210 empty $a plus only $b	loadable	loadable
+lt2-222-empty-a-plus-b	222 empty $a plus only $b	loadable	loadable
+lt2-247-empty-a-plus-b	247 empty $a plus only $b	loadable	loadable
+lt2-247-empty-a-plus-f	247 empty $a plus only $f	loadable	loadable
+lt2-247-empty-a-plus-g	247 empty $a plus only $g	loadable	loadable
+lt2-247-empty-a-plus-h	247 empty $a plus only $h	loadable	loadable
+lt2-247-empty-a-plus-n	247 empty $a plus only $n	loadable	loadable
+lt2-247-empty-a-plus-p	247 empty $a plus only $p	loadable	loadable
+lt2-247-empty-a-plus-x	247 empty $a plus only $x	loadable	loadable
+lt2-012-no-a	012 with no $a (only $8)	loadable	loadable
+lt2-013-no-a	013 with no $a (only $8)	loadable	loadable
+lt2-015-no-a	015 with no $a (only $8)	loadable	loadable
+lt2-016-no-a	016 with no $a (only $8)	loadable	loadable
+lt2-017-no-a	017 with no $a (only $8)	loadable	loadable
+lt2-018-no-a	018 with no $a (only $8)	loadable	loadable
+lt2-023-no-a	023 with no $a (only $8)	loadable	loadable
+lt2-025-no-a	025 with no $a (only $8)	loadable	loadable
+lt2-026-no-a	026 with no $a (only $8)	loadable	loadable
+lt2-027-no-a	027 with no $a (only $8)	loadable	loadable
+lt2-029-no-a	029 with no $a (only $8)	loadable	loadable
+lt2-030-no-a	030 with no $a (only $8)	loadable	loadable
+lt2-031-no-a	031 with no $a (only $8)	loadable	loadable
+lt2-032-no-a	032 with no $a (only $8)	loadable	loadable
+lt2-033-no-a	033 with no $a (only $8)	loadable	loadable
+lt2-034-no-a	034 with no $a (only $8)	loadable	loadable
+lt2-036-no-a	036 with no $a (only $8)	loadable	loadable
+lt2-037-no-a	037 with no $a (only $8)	loadable	loadable
+lt2-038-no-a	038 with no $a (only $8)	loadable	loadable
+lt2-040-no-a	040 with no $a (only $8)	loadable	loadable
+lt2-041-no-a	041 with no $a (only $8)	loadable	loadable
+lt2-042-no-a	042 with no $a (only $8)	loadable	loadable
+lt2-043-no-a	043 with no $a (only $8)	loadable	loadable
+lt2-044-no-a	044 with no $a (only $8)	loadable	loadable
+lt2-045-no-a	045 with no $a (only $8)	loadable	loadable
+lt2-046-no-a	046 with no $a (only $8)	loadable	loadable
+lt2-047-no-a	047 with no $a (only $8)	loadable	loadable
+lt2-048-no-a	048 with no $a (only $8)	loadable	loadable
+lt2-049-no-a	049 with no $a (only $8)	loadable	loadable
+lt2-050-no-a	050 with no $a (only $8)	loadable	loadable
+lt2-051-no-a	051 with no $a (only $8)	loadable	loadable
+lt2-052-no-a	052 with no $a (only $8)	loadable	loadable
+lt2-055-no-a	055 with no $a (only $8)	loadable	loadable
+lt2-060-no-a	060 with no $a (only $8)	loadable	loadable
+lt2-061-no-a	061 with no $a (only $8)	loadable	loadable
+lt2-066-no-a	066 with no $a (only $8)	loadable	loadable
+lt2-069-no-a	069 with no $a (only $8)	loadable	loadable
+lt2-070-no-a	070 with no $a (only $8)	loadable	loadable
+lt2-071-no-a	071 with no $a (only $8)	loadable	loadable
+lt2-072-no-a	072 with no $a (only $8)	loadable	loadable
+lt2-080-no-a	080 with no $a (only $8)	loadable	loadable
+lt2-082-no-a	082 with no $a (only $8)	loadable	loadable
+lt2-083-no-a	083 with no $a (only $8)	loadable	loadable
+lt2-084-no-a	084 with no $a (only $8)	loadable	loadable
+lt2-085-no-a	085 with no $a (only $8)	loadable	loadable
+lt2-086-no-a	086 with no $a (only $8)	loadable	loadable
+lt2-088-no-a	088 with no $a (only $8)	loadable	loadable
+lt2-090-no-a	090 with no $a (only $8)	loadable	loadable
+lt2-092-no-a	092 with no $a (only $8)	loadable	loadable
+lt2-096-no-a	096 with no $a (only $8)	loadable	loadable
+lt2-099-no-a	099 with no $a (only $8)	loadable	loadable
+lt2-243-no-a	243 with no $a (only $8)	loadable	loadable
+lt2-250-no-a	250 with no $a (only $8)	loadable	loadable
+lt2-251-no-a	251 with no $a (only $8)	loadable	loadable
+lt2-254-no-a	254 with no $a (only $8)	loadable	loadable
+lt2-255-no-a	255 with no $a (only $8)	loadable	loadable
+lt2-256-no-a	256 with no $a (only $8)	loadable	loadable
+lt2-257-no-a	257 with no $a (only $8)	loadable	loadable
+lt2-258-no-a	258 with no $a (only $8)	loadable	loadable
+lt2-260-no-a	260 with no $a (only $8)	loadable	loadable
+lt2-261-no-a	261 with no $a (only $8)	loadable	loadable
+lt2-262-no-a	262 with no $a (only $8)	loadable	loadable
+lt2-263-no-a	263 with no $a (only $8)	loadable	loadable
+lt2-264-no-a	264 with no $a (only $8)	loadable	loadable
+lt2-265-no-a	265 with no $a (only $8)	loadable	loadable
+lt2-270-no-a	270 with no $a (only $8)	loadable	loadable
+lt2-300-no-a	300 with no $a (only $8)	loadable	loadable
+lt2-306-no-a	306 with no $a (only $8)	loadable	loadable
+lt2-307-no-a	307 with no $a (only $8)	loadable	loadable
+lt2-310-no-a	310 with no $a (only $8)	loadable	loadable
+lt2-321-no-a	321 with no $a (only $8)	loadable	loadable
+lt2-334-no-a	334 with no $a (only $8)	loadable	loadable
+lt2-335-no-a	335 with no $a (only $8)	loadable	loadable
+lt2-336-no-a	336 with no $a (only $8)	loadable	loadable
+lt2-337-no-a	337 with no $a (only $8)	loadable	loadable
+lt2-338-no-a	338 with no $a (only $8)	loadable	loadable
+lt2-340-no-a	340 with no $a (only $8)	loadable	loadable
+lt2-341-no-a	341 with no $a (only $8)	loadable	loadable
+lt2-342-no-a	342 with no $a (only $8)	loadable	loadable
+lt2-343-no-a	343 with no $a (only $8)	loadable	loadable
+lt2-344-no-a	344 with no $a (only $8)	loadable	loadable
+lt2-345-no-a	345 with no $a (only $8)	loadable	loadable
+lt2-346-no-a	346 with no $a (only $8)	loadable	loadable
+lt2-347-no-a	347 with no $a (only $8)	loadable	loadable
+lt2-348-no-a	348 with no $a (only $8)	loadable	loadable
+lt2-351-no-a	351 with no $a (only $8)	loadable	loadable
+lt2-352-no-a	352 with no $a (only $8)	loadable	loadable
+lt2-353-no-a	353 with no $a (only $8)	loadable	loadable
+lt2-355-no-a	355 with no $a (only $8)	loadable	loadable
+lt2-357-no-a	357 with no $a (only $8)	loadable	loadable
+lt2-358-no-a	358 with no $a (only $8)	loadable	loadable
+lt2-361-no-a	361 with no $a (only $8)	loadable	loadable
+lt2-362-no-a	362 with no $a (only $8)	loadable	loadable
+lt2-363-no-a	363 with no $a (only $8)	loadable	loadable
+lt2-365-no-a	365 with no $a (only $8)	loadable	loadable
+lt2-366-no-a	366 with no $a (only $8)	loadable	loadable
+lt2-370-no-a	370 with no $a (only $8)	loadable	loadable
+lt2-371-no-a	371 with no $a (only $8)	loadable	loadable
+lt2-372-no-a	372 with no $a (only $8)	loadable	loadable
+lt2-373-no-a	373 with no $a (only $8)	loadable	loadable
+lt2-374-no-a	374 with no $a (only $8)	loadable	loadable
+lt2-375-no-a	375 with no $a (only $8)	loadable	loadable
+lt2-376-no-a	376 with no $a (only $8)	loadable	loadable
+lt2-377-no-a	377 with no $a (only $8)	loadable	loadable
+lt2-378-no-a	378 with no $a (only $8)	loadable	loadable
+lt2-380-no-a	380 with no $a (only $8)	loadable	loadable
+lt2-381-no-a	381 with no $a (only $8)	loadable	loadable
+lt2-382-no-a	382 with no $a (only $8)	loadable	loadable
+lt2-383-no-a	383 with no $a (only $8)	loadable	loadable
+lt2-384-no-a	384 with no $a (only $8)	loadable	loadable
+lt2-385-no-a	385 with no $a (only $8)	loadable	loadable
+lt2-386-no-a	386 with no $a (only $8)	loadable	loadable
+lt2-387-no-a	387 with no $a (only $8)	loadable	loadable
+lt2-388-no-a	388 with no $a (only $8)	loadable	loadable
+lt2-400-no-a	400 with no $a (only $8)	loadable	loadable
+lt2-410-no-a	410 with no $a (only $8)	loadable	loadable
+lt2-411-no-a	411 with no $a (only $8)	loadable	loadable
+lt2-440-no-a	440 with no $a (only $8)	loadable	loadable
+lt2-490-no-a	490 with no $a (only $8)	loadable	loadable
+lt2-500-no-a	500 with no $a (only $8)	loadable	loadable
+lt2-501-no-a	501 with no $a (only $8)	loadable	loadable
+lt2-502-no-a	502 with no $a (only $8)	loadable	loadable
+lt2-504-no-a	504 with no $a (only $8)	loadable	loadable
+lt2-505-no-a	505 with no $a (only $8)	loadable	loadable
+lt2-506-no-a	506 with no $a (only $8)	loadable	loadable
+lt2-507-no-a	507 with no $a (only $8)	loadable	loadable
+lt2-508-no-a	508 with no $a (only $8)	loadable	loadable
+lt2-510-no-a	510 with no $a (only $8)	loadable	loadable
+lt2-511-no-a	511 with no $a (only $8)	loadable	loadable
+lt2-513-no-a	513 with no $a (only $8)	loadable	loadable
+lt2-514-no-a	514 with no $a (only $8)	loadable	loadable
+lt2-515-no-a	515 with no $a (only $8)	loadable	loadable
+lt2-516-no-a	516 with no $a (only $8)	loadable	loadable
+lt2-518-no-a	518 with no $a (only $8)	loadable	loadable
+lt2-520-no-a	520 with no $a (only $8)	loadable	loadable
+lt2-521-no-a	521 with no $a (only $8)	loadable	loadable
+lt2-522-no-a	522 with no $a (only $8)	loadable	loadable
+lt2-524-no-a	524 with no $a (only $8)	loadable	loadable
+lt2-525-no-a	525 with no $a (only $8)	loadable	loadable
+lt2-526-no-a	526 with no $a (only $8)	loadable	loadable
+lt2-530-no-a	530 with no $a (only $8)	loadable	loadable
+lt2-532-no-a	532 with no $a (only $8)	loadable	loadable
+lt2-533-no-a	533 with no $a (only $8)	loadable	loadable
+lt2-534-no-a	534 with no $a (only $8)	loadable	loadable
+lt2-535-no-a	535 with no $a (only $8)	loadable	loadable
+lt2-536-no-a	536 with no $a (only $8)	loadable	loadable
+lt2-538-no-a	538 with no $a (only $8)	loadable	loadable
+lt2-540-no-a	540 with no $a (only $8)	loadable	loadable
+lt2-541-no-a	541 with no $a (only $8)	loadable	loadable
+lt2-542-no-a	542 with no $a (only $8)	loadable	loadable
+lt2-544-no-a	544 with no $a (only $8)	loadable	loadable
+lt2-545-no-a	545 with no $a (only $8)	loadable	loadable
+lt2-546-no-a	546 with no $a (only $8)	loadable	loadable
+lt2-547-no-a	547 with no $a (only $8)	loadable	loadable
+lt2-550-no-a	550 with no $a (only $8)	loadable	loadable
+lt2-552-no-a	552 with no $a (only $8)	loadable	loadable
+lt2-555-no-a	555 with no $a (only $8)	loadable	loadable
+lt2-556-no-a	556 with no $a (only $8)	loadable	loadable
+lt2-561-no-a	561 with no $a (only $8)	loadable	loadable
+lt2-562-no-a	562 with no $a (only $8)	loadable	loadable
+lt2-563-no-a	563 with no $a (only $8)	loadable	loadable
+lt2-565-no-a	565 with no $a (only $8)	loadable	loadable
+lt2-567-no-a	567 with no $a (only $8)	loadable	loadable
+lt2-580-no-a	580 with no $a (only $8)	loadable	loadable
+lt2-581-no-a	581 with no $a (only $8)	loadable	loadable
+lt2-583-no-a	583 with no $a (only $8)	loadable	loadable
+lt2-584-no-a	584 with no $a (only $8)	loadable	loadable
+lt2-585-no-a	585 with no $a (only $8)	loadable	loadable
+lt2-586-no-a	586 with no $a (only $8)	loadable	loadable
+lt2-588-no-a	588 with no $a (only $8)	loadable	loadable
+lt2-590-no-a	590 with no $a (only $8)	loadable	loadable
+lt2-599-no-a	599 with no $a (only $8)	loadable	loadable
+lt3-240-a-absent-plus-d	240 $a absent plus only $d	loadable	loadable
+lt3-240-a-absent-plus-f	240 $a absent plus only $f	loadable	loadable
+lt3-240-a-absent-plus-g	240 $a absent plus only $g	loadable	loadable
+lt3-240-a-absent-plus-h	240 $a absent plus only $h	loadable	loadable
+lt3-240-a-absent-plus-k	240 $a absent plus only $k	loadable	loadable
+lt3-240-a-absent-plus-l	240 $a absent plus only $l	loadable	loadable
+lt3-240-a-absent-plus-m	240 $a absent plus only $m	loadable	loadable
+lt3-240-a-absent-plus-n	240 $a absent plus only $n	loadable	loadable
+lt3-240-a-absent-plus-o	240 $a absent plus only $o	loadable	loadable
+lt3-240-a-absent-plus-p	240 $a absent plus only $p	loadable	loadable
+lt3-240-a-absent-plus-r	240 $a absent plus only $r	loadable	loadable
+lt3-240-a-absent-plus-s	240 $a absent plus only $s	loadable	loadable
+lt3-240-a-absent-plus-0	240 $a absent plus only $0	loadable	loadable
+lt3-240-a-ws-plus-d	240 $a ws plus only $d	loadable	loadable
+lt3-240-a-ws-plus-f	240 $a ws plus only $f	loadable	loadable
+lt3-240-a-ws-plus-g	240 $a ws plus only $g	loadable	loadable
+lt3-240-a-ws-plus-h	240 $a ws plus only $h	loadable	loadable
+lt3-240-a-ws-plus-k	240 $a ws plus only $k	loadable	loadable
+lt3-240-a-ws-plus-l	240 $a ws plus only $l	loadable	loadable
+lt3-240-a-ws-plus-m	240 $a ws plus only $m	loadable	loadable
+lt3-240-a-ws-plus-n	240 $a ws plus only $n	loadable	loadable
+lt3-240-a-ws-plus-o	240 $a ws plus only $o	loadable	loadable
+lt3-240-a-ws-plus-p	240 $a ws plus only $p	loadable	loadable
+lt3-240-a-ws-plus-r	240 $a ws plus only $r	loadable	loadable
+lt3-240-a-ws-plus-s	240 $a ws plus only $s	loadable	loadable
+lt3-240-a-ws-plus-0	240 $a ws plus only $0	loadable	loadable
+lt3-240-a-punct-plus-d	240 $a punct plus only $d	loadable	loadable
+lt3-240-a-punct-plus-f	240 $a punct plus only $f	loadable	loadable
+lt3-240-a-punct-plus-g	240 $a punct plus only $g	loadable	loadable
+lt3-240-a-punct-plus-h	240 $a punct plus only $h	loadable	loadable
+lt3-240-a-punct-plus-k	240 $a punct plus only $k	loadable	loadable
+lt3-240-a-punct-plus-l	240 $a punct plus only $l	loadable	loadable
+lt3-240-a-punct-plus-m	240 $a punct plus only $m	loadable	loadable
+lt3-240-a-punct-plus-n	240 $a punct plus only $n	loadable	loadable
+lt3-240-a-punct-plus-o	240 $a punct plus only $o	loadable	loadable
+lt3-240-a-punct-plus-p	240 $a punct plus only $p	loadable	loadable
+lt3-240-a-punct-plus-r	240 $a punct plus only $r	loadable	loadable
+lt3-240-a-punct-plus-s	240 $a punct plus only $s	loadable	loadable
+lt3-240-a-punct-plus-0	240 $a punct plus only $0	loadable	loadable
+lt3-242-a-absent-plus-b	242 $a absent plus only $b	loadable	loadable
+lt3-242-a-absent-plus-c	242 $a absent plus only $c	loadable	loadable
+lt3-242-a-absent-plus-h	242 $a absent plus only $h	loadable	loadable
+lt3-242-a-absent-plus-n	242 $a absent plus only $n	loadable	loadable
+lt3-242-a-absent-plus-p	242 $a absent plus only $p	loadable	loadable
+lt3-242-a-absent-plus-y	242 $a absent plus only $y	loadable	loadable
+lt3-242-a-ws-plus-b	242 $a ws plus only $b	loadable	loadable
+lt3-242-a-ws-plus-c	242 $a ws plus only $c	loadable	loadable
+lt3-242-a-ws-plus-h	242 $a ws plus only $h	loadable	loadable
+lt3-242-a-ws-plus-n	242 $a ws plus only $n	loadable	loadable
+lt3-242-a-ws-plus-p	242 $a ws plus only $p	loadable	loadable
+lt3-242-a-ws-plus-y	242 $a ws plus only $y	loadable	loadable
+lt3-242-a-punct-plus-b	242 $a punct plus only $b	loadable	loadable
+lt3-242-a-punct-plus-c	242 $a punct plus only $c	loadable	loadable
+lt3-242-a-punct-plus-h	242 $a punct plus only $h	loadable	loadable
+lt3-242-a-punct-plus-n	242 $a punct plus only $n	loadable	loadable
+lt3-242-a-punct-plus-p	242 $a punct plus only $p	loadable	loadable
+lt3-242-a-punct-plus-y	242 $a punct plus only $y	loadable	loadable
+lt3-245-a-absent-plus-b	245 $a absent plus only $b	loadable	loadable
+lt3-245-a-absent-plus-c	245 $a absent plus only $c	loadable	loadable
+lt3-245-a-absent-plus-f	245 $a absent plus only $f	loadable	loadable
+lt3-245-a-absent-plus-g	245 $a absent plus only $g	loadable	loadable
+lt3-245-a-absent-plus-h	245 $a absent plus only $h	loadable	loadable
+lt3-245-a-absent-plus-k	245 $a absent plus only $k	loadable	loadable
+lt3-245-a-absent-plus-n	245 $a absent plus only $n	loadable	loadable
+lt3-245-a-absent-plus-p	245 $a absent plus only $p	loadable	loadable
+lt3-245-a-absent-plus-s	245 $a absent plus only $s	loadable	loadable
+lt3-245-a-ws-plus-b	245 $a ws plus only $b	loadable	loadable
+lt3-245-a-ws-plus-c	245 $a ws plus only $c	loadable	loadable
+lt3-245-a-ws-plus-f	245 $a ws plus only $f	loadable	loadable
+lt3-245-a-ws-plus-g	245 $a ws plus only $g	loadable	loadable
+lt3-245-a-ws-plus-h	245 $a ws plus only $h	loadable	loadable
+lt3-245-a-ws-plus-k	245 $a ws plus only $k	loadable	loadable
+lt3-245-a-ws-plus-n	245 $a ws plus only $n	loadable	loadable
+lt3-245-a-ws-plus-p	245 $a ws plus only $p	loadable	loadable
+lt3-245-a-ws-plus-s	245 $a ws plus only $s	loadable	loadable
+lt3-245-a-punct-plus-b	245 $a punct plus only $b	loadable	loadable
+lt3-245-a-punct-plus-c	245 $a punct plus only $c	loadable	loadable
+lt3-245-a-punct-plus-f	245 $a punct plus only $f	loadable	loadable
+lt3-245-a-punct-plus-g	245 $a punct plus only $g	loadable	loadable
+lt3-245-a-punct-plus-h	245 $a punct plus only $h	loadable	loadable
+lt3-245-a-punct-plus-k	245 $a punct plus only $k	loadable	loadable
+lt3-245-a-punct-plus-n	245 $a punct plus only $n	loadable	loadable
+lt3-245-a-punct-plus-p	245 $a punct plus only $p	loadable	loadable
+lt3-245-a-punct-plus-s	245 $a punct plus only $s	loadable	loadable
+lt3-246-a-absent-plus-b	246 $a absent plus only $b	loadable	loadable
+lt3-246-a-absent-plus-f	246 $a absent plus only $f	loadable	loadable
+lt3-246-a-absent-plus-g	246 $a absent plus only $g	loadable	loadable
+lt3-246-a-absent-plus-h	246 $a absent plus only $h	loadable	loadable
+lt3-246-a-absent-plus-i	246 $a absent plus only $i	loadable	loadable
+lt3-246-a-absent-plus-n	246 $a absent plus only $n	loadable	loadable
+lt3-246-a-absent-plus-p	246 $a absent plus only $p	loadable	loadable
+lt3-246-a-ws-plus-b	246 $a ws plus only $b	loadable	loadable
+lt3-246-a-ws-plus-f	246 $a ws plus only $f	loadable	loadable
+lt3-246-a-ws-plus-g	246 $a ws plus only $g	loadable	loadable
+lt3-246-a-ws-plus-h	246 $a ws plus only $h	loadable	loadable
+lt3-246-a-ws-plus-i	246 $a ws plus only $i	loadable	loadable
+lt3-246-a-ws-plus-n	246 $a ws plus only $n	loadable	loadable
+lt3-246-a-ws-plus-p	246 $a ws plus only $p	loadable	loadable
+lt3-246-a-punct-plus-b	246 $a punct plus only $b	loadable	loadable
+lt3-246-a-punct-plus-f	246 $a punct plus only $f	loadable	loadable
+lt3-246-a-punct-plus-g	246 $a punct plus only $g	loadable	loadable
+lt3-246-a-punct-plus-h	246 $a punct plus only $h	loadable	loadable
+lt3-246-a-punct-plus-i	246 $a punct plus only $i	loadable	loadable
+lt3-246-a-punct-plus-n	246 $a punct plus only $n	loadable	loadable
+lt3-246-a-punct-plus-p	246 $a punct plus only $p	loadable	loadable
+lt3-210-a-absent-plus-b	210 $a absent plus only $b	loadable	loadable
+lt3-210-a-ws-plus-b	210 $a ws plus only $b	loadable	loadable
+lt3-210-a-punct-plus-b	210 $a punct plus only $b	loadable	loadable
+lt3-222-a-absent-plus-b	222 $a absent plus only $b	loadable	loadable
+lt3-222-a-ws-plus-b	222 $a ws plus only $b	loadable	loadable
+lt3-222-a-punct-plus-b	222 $a punct plus only $b	loadable	loadable
+lt3-247-a-absent-plus-b	247 $a absent plus only $b	loadable	loadable
+lt3-247-a-absent-plus-f	247 $a absent plus only $f	loadable	loadable
+lt3-247-a-absent-plus-g	247 $a absent plus only $g	loadable	loadable
+lt3-247-a-absent-plus-h	247 $a absent plus only $h	loadable	loadable
+lt3-247-a-absent-plus-n	247 $a absent plus only $n	loadable	loadable
+lt3-247-a-absent-plus-p	247 $a absent plus only $p	loadable	loadable
+lt3-247-a-absent-plus-x	247 $a absent plus only $x	loadable	loadable
+lt3-247-a-ws-plus-b	247 $a ws plus only $b	loadable	loadable
+lt3-247-a-ws-plus-f	247 $a ws plus only $f	loadable	loadable
+lt3-247-a-ws-plus-g	247 $a ws plus only $g	loadable	loadable
+lt3-247-a-ws-plus-h	247 $a ws plus only $h	loadable	loadable
+lt3-247-a-ws-plus-n	247 $a ws plus only $n	loadable	loadable
+lt3-247-a-ws-plus-p	247 $a ws plus only $p	loadable	loadable
+lt3-247-a-ws-plus-x	247 $a ws plus only $x	loadable	loadable
+lt3-247-a-punct-plus-b	247 $a punct plus only $b	loadable	loadable
+lt3-247-a-punct-plus-f	247 $a punct plus only $f	loadable	loadable
+lt3-247-a-punct-plus-g	247 $a punct plus only $g	loadable	loadable
+lt3-247-a-punct-plus-h	247 $a punct plus only $h	loadable	loadable
+lt3-247-a-punct-plus-n	247 $a punct plus only $n	loadable	loadable
+lt3-247-a-punct-plus-p	247 $a punct plus only $p	loadable	loadable
+lt3-247-a-punct-plus-x	247 $a punct plus only $x	loadable	loadable

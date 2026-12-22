@@ -1,271 +1,271 @@
-record_001	defect
-lt-100-no-a	100 with no $a
-lt-110-no-a	110 with no $a
-lt-111-no-a	111 with no $a (sweep)
-lt-130-no-a	130 with no $a (sweep)
-lt2-100-empty-a-plus-b	100 empty $a plus only $b
-lt2-100-empty-a-plus-c	100 empty $a plus only $c
-lt2-100-empty-a-plus-d	100 empty $a plus only $d
-lt2-100-empty-a-plus-e	100 empty $a plus only $e
-lt2-100-empty-a-plus-f	100 empty $a plus only $f
-lt2-100-empty-a-plus-g	100 empty $a plus only $g
-lt2-100-empty-a-plus-j	100 empty $a plus only $j
-lt2-100-empty-a-plus-k	100 empty $a plus only $k
-lt2-100-empty-a-plus-l	100 empty $a plus only $l
-lt2-100-empty-a-plus-n	100 empty $a plus only $n
-lt2-100-empty-a-plus-p	100 empty $a plus only $p
-lt2-100-empty-a-plus-q	100 empty $a plus only $q
-lt2-100-empty-a-plus-t	100 empty $a plus only $t
-lt2-100-empty-a-plus-u	100 empty $a plus only $u
-lt2-100-empty-a-plus-0	100 empty $a plus only $0
-lt2-100-empty-a-plus-4	100 empty $a plus only $4
-lt2-110-empty-a-plus-b	110 empty $a plus only $b
-lt2-110-empty-a-plus-c	110 empty $a plus only $c
-lt2-110-empty-a-plus-d	110 empty $a plus only $d
-lt2-110-empty-a-plus-e	110 empty $a plus only $e
-lt2-110-empty-a-plus-f	110 empty $a plus only $f
-lt2-110-empty-a-plus-g	110 empty $a plus only $g
-lt2-110-empty-a-plus-k	110 empty $a plus only $k
-lt2-110-empty-a-plus-l	110 empty $a plus only $l
-lt2-110-empty-a-plus-n	110 empty $a plus only $n
-lt2-110-empty-a-plus-p	110 empty $a plus only $p
-lt2-110-empty-a-plus-t	110 empty $a plus only $t
-lt2-110-empty-a-plus-u	110 empty $a plus only $u
-lt2-110-empty-a-plus-0	110 empty $a plus only $0
-lt2-110-empty-a-plus-4	110 empty $a plus only $4
-lt2-111-empty-a-plus-c	111 empty $a plus only $c
-lt2-111-empty-a-plus-d	111 empty $a plus only $d
-lt2-111-empty-a-plus-e	111 empty $a plus only $e
-lt2-111-empty-a-plus-f	111 empty $a plus only $f
-lt2-111-empty-a-plus-g	111 empty $a plus only $g
-lt2-111-empty-a-plus-j	111 empty $a plus only $j
-lt2-111-empty-a-plus-k	111 empty $a plus only $k
-lt2-111-empty-a-plus-l	111 empty $a plus only $l
-lt2-111-empty-a-plus-n	111 empty $a plus only $n
-lt2-111-empty-a-plus-p	111 empty $a plus only $p
-lt2-111-empty-a-plus-q	111 empty $a plus only $q
-lt2-111-empty-a-plus-t	111 empty $a plus only $t
-lt2-111-empty-a-plus-u	111 empty $a plus only $u
-lt2-111-empty-a-plus-0	111 empty $a plus only $0
-lt2-111-empty-a-plus-4	111 empty $a plus only $4
-lt2-130-empty-a-plus-d	130 empty $a plus only $d
-lt2-130-empty-a-plus-f	130 empty $a plus only $f
-lt2-130-empty-a-plus-g	130 empty $a plus only $g
-lt2-130-empty-a-plus-h	130 empty $a plus only $h
-lt2-130-empty-a-plus-k	130 empty $a plus only $k
-lt2-130-empty-a-plus-l	130 empty $a plus only $l
-lt2-130-empty-a-plus-m	130 empty $a plus only $m
-lt2-130-empty-a-plus-n	130 empty $a plus only $n
-lt2-130-empty-a-plus-o	130 empty $a plus only $o
-lt2-130-empty-a-plus-p	130 empty $a plus only $p
-lt2-130-empty-a-plus-r	130 empty $a plus only $r
-lt2-130-empty-a-plus-s	130 empty $a plus only $s
-lt2-130-empty-a-plus-t	130 empty $a plus only $t
-lt2-130-empty-a-plus-0	130 empty $a plus only $0
-lt3-100-a-absent-plus-b	100 $a absent plus only $b
-lt3-100-a-absent-plus-c	100 $a absent plus only $c
-lt3-100-a-absent-plus-d	100 $a absent plus only $d
-lt3-100-a-absent-plus-e	100 $a absent plus only $e
-lt3-100-a-absent-plus-f	100 $a absent plus only $f
-lt3-100-a-absent-plus-g	100 $a absent plus only $g
-lt3-100-a-absent-plus-j	100 $a absent plus only $j
-lt3-100-a-absent-plus-k	100 $a absent plus only $k
-lt3-100-a-absent-plus-l	100 $a absent plus only $l
-lt3-100-a-absent-plus-n	100 $a absent plus only $n
-lt3-100-a-absent-plus-p	100 $a absent plus only $p
-lt3-100-a-absent-plus-q	100 $a absent plus only $q
-lt3-100-a-absent-plus-t	100 $a absent plus only $t
-lt3-100-a-absent-plus-u	100 $a absent plus only $u
-lt3-100-a-absent-plus-0	100 $a absent plus only $0
-lt3-100-a-absent-plus-4	100 $a absent plus only $4
-lt3-100-a-ws-plus-b	100 $a ws plus only $b
-lt3-100-a-ws-plus-c	100 $a ws plus only $c
-lt3-100-a-ws-plus-d	100 $a ws plus only $d
-lt3-100-a-ws-plus-e	100 $a ws plus only $e
-lt3-100-a-ws-plus-f	100 $a ws plus only $f
-lt3-100-a-ws-plus-g	100 $a ws plus only $g
-lt3-100-a-ws-plus-j	100 $a ws plus only $j
-lt3-100-a-ws-plus-k	100 $a ws plus only $k
-lt3-100-a-ws-plus-l	100 $a ws plus only $l
-lt3-100-a-ws-plus-n	100 $a ws plus only $n
-lt3-100-a-ws-plus-p	100 $a ws plus only $p
-lt3-100-a-ws-plus-q	100 $a ws plus only $q
-lt3-100-a-ws-plus-t	100 $a ws plus only $t
-lt3-100-a-ws-plus-u	100 $a ws plus only $u
-lt3-100-a-ws-plus-0	100 $a ws plus only $0
-lt3-100-a-ws-plus-4	100 $a ws plus only $4
-lt3-100-a-punct-plus-b	100 $a punct plus only $b
-lt3-100-a-punct-plus-c	100 $a punct plus only $c
-lt3-100-a-punct-plus-d	100 $a punct plus only $d
-lt3-100-a-punct-plus-e	100 $a punct plus only $e
-lt3-100-a-punct-plus-f	100 $a punct plus only $f
-lt3-100-a-punct-plus-g	100 $a punct plus only $g
-lt3-100-a-punct-plus-j	100 $a punct plus only $j
-lt3-100-a-punct-plus-k	100 $a punct plus only $k
-lt3-100-a-punct-plus-l	100 $a punct plus only $l
-lt3-100-a-punct-plus-n	100 $a punct plus only $n
-lt3-100-a-punct-plus-p	100 $a punct plus only $p
-lt3-100-a-punct-plus-q	100 $a punct plus only $q
-lt3-100-a-punct-plus-t	100 $a punct plus only $t
-lt3-100-a-punct-plus-u	100 $a punct plus only $u
-lt3-100-a-punct-plus-0	100 $a punct plus only $0
-lt3-100-a-punct-plus-4	100 $a punct plus only $4
-lt3-110-a-absent-plus-b	110 $a absent plus only $b
-lt3-110-a-absent-plus-c	110 $a absent plus only $c
-lt3-110-a-absent-plus-d	110 $a absent plus only $d
-lt3-110-a-absent-plus-e	110 $a absent plus only $e
-lt3-110-a-absent-plus-f	110 $a absent plus only $f
-lt3-110-a-absent-plus-g	110 $a absent plus only $g
-lt3-110-a-absent-plus-k	110 $a absent plus only $k
-lt3-110-a-absent-plus-l	110 $a absent plus only $l
-lt3-110-a-absent-plus-n	110 $a absent plus only $n
-lt3-110-a-absent-plus-p	110 $a absent plus only $p
-lt3-110-a-absent-plus-t	110 $a absent plus only $t
-lt3-110-a-absent-plus-u	110 $a absent plus only $u
-lt3-110-a-absent-plus-0	110 $a absent plus only $0
-lt3-110-a-absent-plus-4	110 $a absent plus only $4
-lt3-110-a-ws-plus-b	110 $a ws plus only $b
-lt3-110-a-ws-plus-c	110 $a ws plus only $c
-lt3-110-a-ws-plus-d	110 $a ws plus only $d
-lt3-110-a-ws-plus-e	110 $a ws plus only $e
-lt3-110-a-ws-plus-f	110 $a ws plus only $f
-lt3-110-a-ws-plus-g	110 $a ws plus only $g
-lt3-110-a-ws-plus-k	110 $a ws plus only $k
-lt3-110-a-ws-plus-l	110 $a ws plus only $l
-lt3-110-a-ws-plus-n	110 $a ws plus only $n
-lt3-110-a-ws-plus-p	110 $a ws plus only $p
-lt3-110-a-ws-plus-t	110 $a ws plus only $t
-lt3-110-a-ws-plus-u	110 $a ws plus only $u
-lt3-110-a-ws-plus-0	110 $a ws plus only $0
-lt3-110-a-ws-plus-4	110 $a ws plus only $4
-lt3-110-a-punct-plus-b	110 $a punct plus only $b
-lt3-110-a-punct-plus-c	110 $a punct plus only $c
-lt3-110-a-punct-plus-d	110 $a punct plus only $d
-lt3-110-a-punct-plus-e	110 $a punct plus only $e
-lt3-110-a-punct-plus-f	110 $a punct plus only $f
-lt3-110-a-punct-plus-g	110 $a punct plus only $g
-lt3-110-a-punct-plus-k	110 $a punct plus only $k
-lt3-110-a-punct-plus-l	110 $a punct plus only $l
-lt3-110-a-punct-plus-n	110 $a punct plus only $n
-lt3-110-a-punct-plus-p	110 $a punct plus only $p
-lt3-110-a-punct-plus-t	110 $a punct plus only $t
-lt3-110-a-punct-plus-u	110 $a punct plus only $u
-lt3-110-a-punct-plus-0	110 $a punct plus only $0
-lt3-110-a-punct-plus-4	110 $a punct plus only $4
-lt3-111-a-absent-plus-c	111 $a absent plus only $c
-lt3-111-a-absent-plus-d	111 $a absent plus only $d
-lt3-111-a-absent-plus-e	111 $a absent plus only $e
-lt3-111-a-absent-plus-f	111 $a absent plus only $f
-lt3-111-a-absent-plus-g	111 $a absent plus only $g
-lt3-111-a-absent-plus-j	111 $a absent plus only $j
-lt3-111-a-absent-plus-k	111 $a absent plus only $k
-lt3-111-a-absent-plus-l	111 $a absent plus only $l
-lt3-111-a-absent-plus-n	111 $a absent plus only $n
-lt3-111-a-absent-plus-p	111 $a absent plus only $p
-lt3-111-a-absent-plus-q	111 $a absent plus only $q
-lt3-111-a-absent-plus-t	111 $a absent plus only $t
-lt3-111-a-absent-plus-u	111 $a absent plus only $u
-lt3-111-a-absent-plus-0	111 $a absent plus only $0
-lt3-111-a-absent-plus-4	111 $a absent plus only $4
-lt3-111-a-ws-plus-c	111 $a ws plus only $c
-lt3-111-a-ws-plus-d	111 $a ws plus only $d
-lt3-111-a-ws-plus-e	111 $a ws plus only $e
-lt3-111-a-ws-plus-f	111 $a ws plus only $f
-lt3-111-a-ws-plus-g	111 $a ws plus only $g
-lt3-111-a-ws-plus-j	111 $a ws plus only $j
-lt3-111-a-ws-plus-k	111 $a ws plus only $k
-lt3-111-a-ws-plus-l	111 $a ws plus only $l
-lt3-111-a-ws-plus-n	111 $a ws plus only $n
-lt3-111-a-ws-plus-p	111 $a ws plus only $p
-lt3-111-a-ws-plus-q	111 $a ws plus only $q
-lt3-111-a-ws-plus-t	111 $a ws plus only $t
-lt3-111-a-ws-plus-u	111 $a ws plus only $u
-lt3-111-a-ws-plus-0	111 $a ws plus only $0
-lt3-111-a-ws-plus-4	111 $a ws plus only $4
-lt3-111-a-punct-plus-c	111 $a punct plus only $c
-lt3-111-a-punct-plus-d	111 $a punct plus only $d
-lt3-111-a-punct-plus-e	111 $a punct plus only $e
-lt3-111-a-punct-plus-f	111 $a punct plus only $f
-lt3-111-a-punct-plus-g	111 $a punct plus only $g
-lt3-111-a-punct-plus-j	111 $a punct plus only $j
-lt3-111-a-punct-plus-k	111 $a punct plus only $k
-lt3-111-a-punct-plus-l	111 $a punct plus only $l
-lt3-111-a-punct-plus-n	111 $a punct plus only $n
-lt3-111-a-punct-plus-p	111 $a punct plus only $p
-lt3-111-a-punct-plus-q	111 $a punct plus only $q
-lt3-111-a-punct-plus-t	111 $a punct plus only $t
-lt3-111-a-punct-plus-u	111 $a punct plus only $u
-lt3-111-a-punct-plus-0	111 $a punct plus only $0
-lt3-111-a-punct-plus-4	111 $a punct plus only $4
-lt3-130-a-absent-plus-d	130 $a absent plus only $d
-lt3-130-a-absent-plus-f	130 $a absent plus only $f
-lt3-130-a-absent-plus-g	130 $a absent plus only $g
-lt3-130-a-absent-plus-h	130 $a absent plus only $h
-lt3-130-a-absent-plus-k	130 $a absent plus only $k
-lt3-130-a-absent-plus-l	130 $a absent plus only $l
-lt3-130-a-absent-plus-m	130 $a absent plus only $m
-lt3-130-a-absent-plus-n	130 $a absent plus only $n
-lt3-130-a-absent-plus-o	130 $a absent plus only $o
-lt3-130-a-absent-plus-p	130 $a absent plus only $p
-lt3-130-a-absent-plus-r	130 $a absent plus only $r
-lt3-130-a-absent-plus-s	130 $a absent plus only $s
-lt3-130-a-absent-plus-t	130 $a absent plus only $t
-lt3-130-a-absent-plus-0	130 $a absent plus only $0
-lt3-130-a-ws-plus-d	130 $a ws plus only $d
-lt3-130-a-ws-plus-f	130 $a ws plus only $f
-lt3-130-a-ws-plus-g	130 $a ws plus only $g
-lt3-130-a-ws-plus-h	130 $a ws plus only $h
-lt3-130-a-ws-plus-k	130 $a ws plus only $k
-lt3-130-a-ws-plus-l	130 $a ws plus only $l
-lt3-130-a-ws-plus-m	130 $a ws plus only $m
-lt3-130-a-ws-plus-n	130 $a ws plus only $n
-lt3-130-a-ws-plus-o	130 $a ws plus only $o
-lt3-130-a-ws-plus-p	130 $a ws plus only $p
-lt3-130-a-ws-plus-r	130 $a ws plus only $r
-lt3-130-a-ws-plus-s	130 $a ws plus only $s
-lt3-130-a-ws-plus-t	130 $a ws plus only $t
-lt3-130-a-ws-plus-0	130 $a ws plus only $0
-lt3-130-a-punct-plus-d	130 $a punct plus only $d
-lt3-130-a-punct-plus-f	130 $a punct plus only $f
-lt3-130-a-punct-plus-g	130 $a punct plus only $g
-lt3-130-a-punct-plus-h	130 $a punct plus only $h
-lt3-130-a-punct-plus-k	130 $a punct plus only $k
-lt3-130-a-punct-plus-l	130 $a punct plus only $l
-lt3-130-a-punct-plus-m	130 $a punct plus only $m
-lt3-130-a-punct-plus-n	130 $a punct plus only $n
-lt3-130-a-punct-plus-o	130 $a punct plus only $o
-lt3-130-a-punct-plus-p	130 $a punct plus only $p
-lt3-130-a-punct-plus-r	130 $a punct plus only $r
-lt3-130-a-punct-plus-s	130 $a punct plus only $s
-lt3-130-a-punct-plus-t	130 $a punct plus only $t
-lt3-130-a-punct-plus-0	130 $a punct plus only $0
-lt4-100-a-digit	100 $a only '1'
-lt4-110-a-digit	110 $a only '1'
-lt4-111-a-digit	111 $a only '1'
-lt5-100-a-semicolon	100 $a only ';' (semicolon)
-lt5-100-a-colon	100 $a only ':' (colon)
-lt5-100-a-slash	100 $a only '/' (slash)
-lt5-100-a-equals	100 $a only '=' (equals)
-lt5-100-a-plus	100 $a only '+' (plus)
-lt5-100-a-bang	100 $a only '!' (bang)
-lt5-100-a-question	100 $a only '?' (question)
-lt5-100-a-rparen	100 $a only ')' (rparen)
-lt5-100-a-lparen	100 $a only '(' (lparen)
-lt5-100-a-rbracket	100 $a only ']' (rbracket)
-lt5-100-a-lbracket	100 $a only '[' (lbracket)
-lt5-100-a-dquote	100 $a only '"' (dquote)
-lt5-100-a-squote	100 $a only ''' (squote)
-lt5-100-a-star	100 $a only '*' (star)
-lt5-100-a-amp	100 $a only '&' (amp)
-lt5-100-a-at	100 $a only '@' (at)
-lt5-100-a-hash	100 $a only '#' (hash)
-lt5-100-a-percent	100 $a only '%' (percent)
-lt5-100-a-tilde	100 $a only '~' (tilde)
-lt5-100-a-underscore	100 $a only '_' (underscore)
-lt5-100-a-pipe	100 $a only '|' (pipe)
-lt5-100-a-backslash	100 $a only '\' (backslash)
-lt5-100-a-lt	100 $a only '<' (lt)
-lt5-100-a-gt	100 $a only '>' (gt)
-lt5-100-a-caret	100 $a only '^' (caret)
-lt5-100-a-dollar	100 $a only '$' (dollar)
-lt5-100-a-backtick	100 $a only '`' (backtick)
+record_001	defect	sunflower_loadable	trillium_loadable
+lt-100-no-a	100 with no $a	loadable	not loadable
+lt-110-no-a	110 with no $a	loadable	not loadable
+lt-111-no-a	111 with no $a (sweep)	loadable	not loadable
+lt-130-no-a	130 with no $a (sweep)	loadable	loadable
+lt2-100-empty-a-plus-b	100 empty $a plus only $b	loadable	loadable
+lt2-100-empty-a-plus-c	100 empty $a plus only $c	loadable	loadable
+lt2-100-empty-a-plus-d	100 empty $a plus only $d	loadable	loadable
+lt2-100-empty-a-plus-e	100 empty $a plus only $e	loadable	not loadable
+lt2-100-empty-a-plus-f	100 empty $a plus only $f	loadable	loadable
+lt2-100-empty-a-plus-g	100 empty $a plus only $g	loadable	loadable
+lt2-100-empty-a-plus-j	100 empty $a plus only $j	loadable	loadable
+lt2-100-empty-a-plus-k	100 empty $a plus only $k	loadable	loadable
+lt2-100-empty-a-plus-l	100 empty $a plus only $l	loadable	loadable
+lt2-100-empty-a-plus-n	100 empty $a plus only $n	loadable	loadable
+lt2-100-empty-a-plus-p	100 empty $a plus only $p	loadable	loadable
+lt2-100-empty-a-plus-q	100 empty $a plus only $q	loadable	loadable
+lt2-100-empty-a-plus-t	100 empty $a plus only $t	loadable	loadable
+lt2-100-empty-a-plus-u	100 empty $a plus only $u	loadable	loadable
+lt2-100-empty-a-plus-0	100 empty $a plus only $0	loadable	not loadable
+lt2-100-empty-a-plus-4	100 empty $a plus only $4	loadable	not loadable
+lt2-110-empty-a-plus-b	110 empty $a plus only $b	loadable	loadable
+lt2-110-empty-a-plus-c	110 empty $a plus only $c	loadable	loadable
+lt2-110-empty-a-plus-d	110 empty $a plus only $d	loadable	loadable
+lt2-110-empty-a-plus-e	110 empty $a plus only $e	loadable	not loadable
+lt2-110-empty-a-plus-f	110 empty $a plus only $f	loadable	loadable
+lt2-110-empty-a-plus-g	110 empty $a plus only $g	loadable	loadable
+lt2-110-empty-a-plus-k	110 empty $a plus only $k	loadable	loadable
+lt2-110-empty-a-plus-l	110 empty $a plus only $l	loadable	loadable
+lt2-110-empty-a-plus-n	110 empty $a plus only $n	loadable	loadable
+lt2-110-empty-a-plus-p	110 empty $a plus only $p	loadable	loadable
+lt2-110-empty-a-plus-t	110 empty $a plus only $t	loadable	loadable
+lt2-110-empty-a-plus-u	110 empty $a plus only $u	loadable	loadable
+lt2-110-empty-a-plus-0	110 empty $a plus only $0	loadable	not loadable
+lt2-110-empty-a-plus-4	110 empty $a plus only $4	loadable	not loadable
+lt2-111-empty-a-plus-c	111 empty $a plus only $c	loadable	loadable
+lt2-111-empty-a-plus-d	111 empty $a plus only $d	loadable	loadable
+lt2-111-empty-a-plus-e	111 empty $a plus only $e	loadable	not loadable
+lt2-111-empty-a-plus-f	111 empty $a plus only $f	loadable	loadable
+lt2-111-empty-a-plus-g	111 empty $a plus only $g	loadable	loadable
+lt2-111-empty-a-plus-j	111 empty $a plus only $j	loadable	not loadable
+lt2-111-empty-a-plus-k	111 empty $a plus only $k	loadable	loadable
+lt2-111-empty-a-plus-l	111 empty $a plus only $l	loadable	loadable
+lt2-111-empty-a-plus-n	111 empty $a plus only $n	loadable	loadable
+lt2-111-empty-a-plus-p	111 empty $a plus only $p	loadable	loadable
+lt2-111-empty-a-plus-q	111 empty $a plus only $q	loadable	not loadable
+lt2-111-empty-a-plus-t	111 empty $a plus only $t	loadable	loadable
+lt2-111-empty-a-plus-u	111 empty $a plus only $u	loadable	loadable
+lt2-111-empty-a-plus-0	111 empty $a plus only $0	loadable	not loadable
+lt2-111-empty-a-plus-4	111 empty $a plus only $4	loadable	not loadable
+lt2-130-empty-a-plus-d	130 empty $a plus only $d	loadable	loadable
+lt2-130-empty-a-plus-f	130 empty $a plus only $f	loadable	loadable
+lt2-130-empty-a-plus-g	130 empty $a plus only $g	loadable	loadable
+lt2-130-empty-a-plus-h	130 empty $a plus only $h	loadable	loadable
+lt2-130-empty-a-plus-k	130 empty $a plus only $k	loadable	loadable
+lt2-130-empty-a-plus-l	130 empty $a plus only $l	loadable	loadable
+lt2-130-empty-a-plus-m	130 empty $a plus only $m	loadable	loadable
+lt2-130-empty-a-plus-n	130 empty $a plus only $n	loadable	loadable
+lt2-130-empty-a-plus-o	130 empty $a plus only $o	loadable	loadable
+lt2-130-empty-a-plus-p	130 empty $a plus only $p	loadable	loadable
+lt2-130-empty-a-plus-r	130 empty $a plus only $r	loadable	loadable
+lt2-130-empty-a-plus-s	130 empty $a plus only $s	loadable	loadable
+lt2-130-empty-a-plus-t	130 empty $a plus only $t	loadable	loadable
+lt2-130-empty-a-plus-0	130 empty $a plus only $0	loadable	loadable
+lt3-100-a-absent-plus-b	100 $a absent plus only $b	loadable	loadable
+lt3-100-a-absent-plus-c	100 $a absent plus only $c	loadable	loadable
+lt3-100-a-absent-plus-d	100 $a absent plus only $d	loadable	loadable
+lt3-100-a-absent-plus-e	100 $a absent plus only $e	loadable	not loadable
+lt3-100-a-absent-plus-f	100 $a absent plus only $f	loadable	loadable
+lt3-100-a-absent-plus-g	100 $a absent plus only $g	loadable	loadable
+lt3-100-a-absent-plus-j	100 $a absent plus only $j	loadable	loadable
+lt3-100-a-absent-plus-k	100 $a absent plus only $k	loadable	loadable
+lt3-100-a-absent-plus-l	100 $a absent plus only $l	loadable	loadable
+lt3-100-a-absent-plus-n	100 $a absent plus only $n	loadable	loadable
+lt3-100-a-absent-plus-p	100 $a absent plus only $p	loadable	loadable
+lt3-100-a-absent-plus-q	100 $a absent plus only $q	loadable	loadable
+lt3-100-a-absent-plus-t	100 $a absent plus only $t	loadable	loadable
+lt3-100-a-absent-plus-u	100 $a absent plus only $u	loadable	loadable
+lt3-100-a-absent-plus-0	100 $a absent plus only $0	loadable	not loadable
+lt3-100-a-absent-plus-4	100 $a absent plus only $4	loadable	not loadable
+lt3-100-a-ws-plus-b	100 $a ws plus only $b	loadable	loadable
+lt3-100-a-ws-plus-c	100 $a ws plus only $c	loadable	loadable
+lt3-100-a-ws-plus-d	100 $a ws plus only $d	loadable	loadable
+lt3-100-a-ws-plus-e	100 $a ws plus only $e	not loadable	not loadable
+lt3-100-a-ws-plus-f	100 $a ws plus only $f	loadable	loadable
+lt3-100-a-ws-plus-g	100 $a ws plus only $g	loadable	loadable
+lt3-100-a-ws-plus-j	100 $a ws plus only $j	loadable	loadable
+lt3-100-a-ws-plus-k	100 $a ws plus only $k	loadable	loadable
+lt3-100-a-ws-plus-l	100 $a ws plus only $l	loadable	loadable
+lt3-100-a-ws-plus-n	100 $a ws plus only $n	loadable	loadable
+lt3-100-a-ws-plus-p	100 $a ws plus only $p	loadable	loadable
+lt3-100-a-ws-plus-q	100 $a ws plus only $q	loadable	loadable
+lt3-100-a-ws-plus-t	100 $a ws plus only $t	loadable	loadable
+lt3-100-a-ws-plus-u	100 $a ws plus only $u	loadable	loadable
+lt3-100-a-ws-plus-0	100 $a ws plus only $0	not loadable	not loadable
+lt3-100-a-ws-plus-4	100 $a ws plus only $4	not loadable	not loadable
+lt3-100-a-punct-plus-b	100 $a punct plus only $b	loadable	loadable
+lt3-100-a-punct-plus-c	100 $a punct plus only $c	loadable	loadable
+lt3-100-a-punct-plus-d	100 $a punct plus only $d	loadable	loadable
+lt3-100-a-punct-plus-e	100 $a punct plus only $e	not loadable	not loadable
+lt3-100-a-punct-plus-f	100 $a punct plus only $f	loadable	loadable
+lt3-100-a-punct-plus-g	100 $a punct plus only $g	loadable	loadable
+lt3-100-a-punct-plus-j	100 $a punct plus only $j	loadable	loadable
+lt3-100-a-punct-plus-k	100 $a punct plus only $k	loadable	loadable
+lt3-100-a-punct-plus-l	100 $a punct plus only $l	loadable	loadable
+lt3-100-a-punct-plus-n	100 $a punct plus only $n	loadable	loadable
+lt3-100-a-punct-plus-p	100 $a punct plus only $p	loadable	loadable
+lt3-100-a-punct-plus-q	100 $a punct plus only $q	loadable	loadable
+lt3-100-a-punct-plus-t	100 $a punct plus only $t	loadable	loadable
+lt3-100-a-punct-plus-u	100 $a punct plus only $u	loadable	loadable
+lt3-100-a-punct-plus-0	100 $a punct plus only $0	not loadable	not loadable
+lt3-100-a-punct-plus-4	100 $a punct plus only $4	not loadable	not loadable
+lt3-110-a-absent-plus-b	110 $a absent plus only $b	loadable	loadable
+lt3-110-a-absent-plus-c	110 $a absent plus only $c	loadable	loadable
+lt3-110-a-absent-plus-d	110 $a absent plus only $d	loadable	loadable
+lt3-110-a-absent-plus-e	110 $a absent plus only $e	loadable	not loadable
+lt3-110-a-absent-plus-f	110 $a absent plus only $f	loadable	loadable
+lt3-110-a-absent-plus-g	110 $a absent plus only $g	loadable	loadable
+lt3-110-a-absent-plus-k	110 $a absent plus only $k	loadable	loadable
+lt3-110-a-absent-plus-l	110 $a absent plus only $l	loadable	loadable
+lt3-110-a-absent-plus-n	110 $a absent plus only $n	loadable	loadable
+lt3-110-a-absent-plus-p	110 $a absent plus only $p	loadable	loadable
+lt3-110-a-absent-plus-t	110 $a absent plus only $t	loadable	loadable
+lt3-110-a-absent-plus-u	110 $a absent plus only $u	loadable	loadable
+lt3-110-a-absent-plus-0	110 $a absent plus only $0	loadable	not loadable
+lt3-110-a-absent-plus-4	110 $a absent plus only $4	loadable	not loadable
+lt3-110-a-ws-plus-b	110 $a ws plus only $b	loadable	loadable
+lt3-110-a-ws-plus-c	110 $a ws plus only $c	loadable	loadable
+lt3-110-a-ws-plus-d	110 $a ws plus only $d	loadable	loadable
+lt3-110-a-ws-plus-e	110 $a ws plus only $e	not loadable	not loadable
+lt3-110-a-ws-plus-f	110 $a ws plus only $f	loadable	loadable
+lt3-110-a-ws-plus-g	110 $a ws plus only $g	loadable	loadable
+lt3-110-a-ws-plus-k	110 $a ws plus only $k	loadable	loadable
+lt3-110-a-ws-plus-l	110 $a ws plus only $l	loadable	loadable
+lt3-110-a-ws-plus-n	110 $a ws plus only $n	loadable	loadable
+lt3-110-a-ws-plus-p	110 $a ws plus only $p	loadable	loadable
+lt3-110-a-ws-plus-t	110 $a ws plus only $t	loadable	loadable
+lt3-110-a-ws-plus-u	110 $a ws plus only $u	loadable	loadable
+lt3-110-a-ws-plus-0	110 $a ws plus only $0	not loadable	not loadable
+lt3-110-a-ws-plus-4	110 $a ws plus only $4	not loadable	not loadable
+lt3-110-a-punct-plus-b	110 $a punct plus only $b	loadable	loadable
+lt3-110-a-punct-plus-c	110 $a punct plus only $c	loadable	loadable
+lt3-110-a-punct-plus-d	110 $a punct plus only $d	loadable	loadable
+lt3-110-a-punct-plus-e	110 $a punct plus only $e	not loadable	not loadable
+lt3-110-a-punct-plus-f	110 $a punct plus only $f	loadable	loadable
+lt3-110-a-punct-plus-g	110 $a punct plus only $g	loadable	loadable
+lt3-110-a-punct-plus-k	110 $a punct plus only $k	loadable	loadable
+lt3-110-a-punct-plus-l	110 $a punct plus only $l	loadable	loadable
+lt3-110-a-punct-plus-n	110 $a punct plus only $n	loadable	loadable
+lt3-110-a-punct-plus-p	110 $a punct plus only $p	loadable	loadable
+lt3-110-a-punct-plus-t	110 $a punct plus only $t	loadable	loadable
+lt3-110-a-punct-plus-u	110 $a punct plus only $u	loadable	loadable
+lt3-110-a-punct-plus-0	110 $a punct plus only $0	not loadable	not loadable
+lt3-110-a-punct-plus-4	110 $a punct plus only $4	not loadable	not loadable
+lt3-111-a-absent-plus-c	111 $a absent plus only $c	loadable	loadable
+lt3-111-a-absent-plus-d	111 $a absent plus only $d	loadable	loadable
+lt3-111-a-absent-plus-e	111 $a absent plus only $e	loadable	not loadable
+lt3-111-a-absent-plus-f	111 $a absent plus only $f	loadable	loadable
+lt3-111-a-absent-plus-g	111 $a absent plus only $g	loadable	loadable
+lt3-111-a-absent-plus-j	111 $a absent plus only $j	loadable	not loadable
+lt3-111-a-absent-plus-k	111 $a absent plus only $k	loadable	loadable
+lt3-111-a-absent-plus-l	111 $a absent plus only $l	loadable	loadable
+lt3-111-a-absent-plus-n	111 $a absent plus only $n	loadable	loadable
+lt3-111-a-absent-plus-p	111 $a absent plus only $p	loadable	loadable
+lt3-111-a-absent-plus-q	111 $a absent plus only $q	loadable	not loadable
+lt3-111-a-absent-plus-t	111 $a absent plus only $t	loadable	loadable
+lt3-111-a-absent-plus-u	111 $a absent plus only $u	loadable	loadable
+lt3-111-a-absent-plus-0	111 $a absent plus only $0	loadable	not loadable
+lt3-111-a-absent-plus-4	111 $a absent plus only $4	loadable	not loadable
+lt3-111-a-ws-plus-c	111 $a ws plus only $c	loadable	loadable
+lt3-111-a-ws-plus-d	111 $a ws plus only $d	loadable	loadable
+lt3-111-a-ws-plus-e	111 $a ws plus only $e	not loadable	not loadable
+lt3-111-a-ws-plus-f	111 $a ws plus only $f	loadable	loadable
+lt3-111-a-ws-plus-g	111 $a ws plus only $g	loadable	loadable
+lt3-111-a-ws-plus-j	111 $a ws plus only $j	not loadable	not loadable
+lt3-111-a-ws-plus-k	111 $a ws plus only $k	loadable	loadable
+lt3-111-a-ws-plus-l	111 $a ws plus only $l	loadable	loadable
+lt3-111-a-ws-plus-n	111 $a ws plus only $n	loadable	loadable
+lt3-111-a-ws-plus-p	111 $a ws plus only $p	loadable	loadable
+lt3-111-a-ws-plus-q	111 $a ws plus only $q	not loadable	not loadable
+lt3-111-a-ws-plus-t	111 $a ws plus only $t	loadable	loadable
+lt3-111-a-ws-plus-u	111 $a ws plus only $u	loadable	loadable
+lt3-111-a-ws-plus-0	111 $a ws plus only $0	not loadable	not loadable
+lt3-111-a-ws-plus-4	111 $a ws plus only $4	not loadable	not loadable
+lt3-111-a-punct-plus-c	111 $a punct plus only $c	loadable	loadable
+lt3-111-a-punct-plus-d	111 $a punct plus only $d	loadable	loadable
+lt3-111-a-punct-plus-e	111 $a punct plus only $e	not loadable	not loadable
+lt3-111-a-punct-plus-f	111 $a punct plus only $f	loadable	loadable
+lt3-111-a-punct-plus-g	111 $a punct plus only $g	loadable	loadable
+lt3-111-a-punct-plus-j	111 $a punct plus only $j	not loadable	not loadable
+lt3-111-a-punct-plus-k	111 $a punct plus only $k	loadable	loadable
+lt3-111-a-punct-plus-l	111 $a punct plus only $l	loadable	loadable
+lt3-111-a-punct-plus-n	111 $a punct plus only $n	loadable	loadable
+lt3-111-a-punct-plus-p	111 $a punct plus only $p	loadable	loadable
+lt3-111-a-punct-plus-q	111 $a punct plus only $q	not loadable	not loadable
+lt3-111-a-punct-plus-t	111 $a punct plus only $t	loadable	loadable
+lt3-111-a-punct-plus-u	111 $a punct plus only $u	loadable	loadable
+lt3-111-a-punct-plus-0	111 $a punct plus only $0	not loadable	not loadable
+lt3-111-a-punct-plus-4	111 $a punct plus only $4	not loadable	not loadable
+lt3-130-a-absent-plus-d	130 $a absent plus only $d	loadable	loadable
+lt3-130-a-absent-plus-f	130 $a absent plus only $f	loadable	loadable
+lt3-130-a-absent-plus-g	130 $a absent plus only $g	loadable	loadable
+lt3-130-a-absent-plus-h	130 $a absent plus only $h	loadable	loadable
+lt3-130-a-absent-plus-k	130 $a absent plus only $k	loadable	loadable
+lt3-130-a-absent-plus-l	130 $a absent plus only $l	loadable	loadable
+lt3-130-a-absent-plus-m	130 $a absent plus only $m	loadable	loadable
+lt3-130-a-absent-plus-n	130 $a absent plus only $n	loadable	loadable
+lt3-130-a-absent-plus-o	130 $a absent plus only $o	loadable	loadable
+lt3-130-a-absent-plus-p	130 $a absent plus only $p	loadable	loadable
+lt3-130-a-absent-plus-r	130 $a absent plus only $r	loadable	loadable
+lt3-130-a-absent-plus-s	130 $a absent plus only $s	loadable	loadable
+lt3-130-a-absent-plus-t	130 $a absent plus only $t	loadable	loadable
+lt3-130-a-absent-plus-0	130 $a absent plus only $0	loadable	loadable
+lt3-130-a-ws-plus-d	130 $a ws plus only $d	loadable	loadable
+lt3-130-a-ws-plus-f	130 $a ws plus only $f	loadable	loadable
+lt3-130-a-ws-plus-g	130 $a ws plus only $g	loadable	loadable
+lt3-130-a-ws-plus-h	130 $a ws plus only $h	loadable	loadable
+lt3-130-a-ws-plus-k	130 $a ws plus only $k	loadable	loadable
+lt3-130-a-ws-plus-l	130 $a ws plus only $l	loadable	loadable
+lt3-130-a-ws-plus-m	130 $a ws plus only $m	loadable	loadable
+lt3-130-a-ws-plus-n	130 $a ws plus only $n	loadable	loadable
+lt3-130-a-ws-plus-o	130 $a ws plus only $o	loadable	loadable
+lt3-130-a-ws-plus-p	130 $a ws plus only $p	loadable	loadable
+lt3-130-a-ws-plus-r	130 $a ws plus only $r	loadable	loadable
+lt3-130-a-ws-plus-s	130 $a ws plus only $s	loadable	loadable
+lt3-130-a-ws-plus-t	130 $a ws plus only $t	loadable	loadable
+lt3-130-a-ws-plus-0	130 $a ws plus only $0	loadable	loadable
+lt3-130-a-punct-plus-d	130 $a punct plus only $d	loadable	loadable
+lt3-130-a-punct-plus-f	130 $a punct plus only $f	loadable	loadable
+lt3-130-a-punct-plus-g	130 $a punct plus only $g	loadable	loadable
+lt3-130-a-punct-plus-h	130 $a punct plus only $h	loadable	loadable
+lt3-130-a-punct-plus-k	130 $a punct plus only $k	loadable	loadable
+lt3-130-a-punct-plus-l	130 $a punct plus only $l	loadable	loadable
+lt3-130-a-punct-plus-m	130 $a punct plus only $m	loadable	loadable
+lt3-130-a-punct-plus-n	130 $a punct plus only $n	loadable	loadable
+lt3-130-a-punct-plus-o	130 $a punct plus only $o	loadable	loadable
+lt3-130-a-punct-plus-p	130 $a punct plus only $p	loadable	loadable
+lt3-130-a-punct-plus-r	130 $a punct plus only $r	loadable	loadable
+lt3-130-a-punct-plus-s	130 $a punct plus only $s	loadable	loadable
+lt3-130-a-punct-plus-t	130 $a punct plus only $t	loadable	loadable
+lt3-130-a-punct-plus-0	130 $a punct plus only $0	loadable	loadable
+lt4-100-a-digit	100 $a only '1'	loadable	loadable
+lt4-110-a-digit	110 $a only '1'	loadable	loadable
+lt4-111-a-digit	111 $a only '1'	loadable	loadable
+lt5-100-a-semicolon	100 $a only ';' (semicolon)	loadable	loadable
+lt5-100-a-colon	100 $a only ':' (colon)	loadable	loadable
+lt5-100-a-slash	100 $a only '/' (slash)	loadable	loadable
+lt5-100-a-equals	100 $a only '=' (equals)	loadable	loadable
+lt5-100-a-plus	100 $a only '+' (plus)	loadable	loadable
+lt5-100-a-bang	100 $a only '!' (bang)	loadable	loadable
+lt5-100-a-question	100 $a only '?' (question)	loadable	loadable
+lt5-100-a-rparen	100 $a only ')' (rparen)	loadable	loadable
+lt5-100-a-lparen	100 $a only '(' (lparen)	loadable	loadable
+lt5-100-a-rbracket	100 $a only ']' (rbracket)	loadable	loadable
+lt5-100-a-lbracket	100 $a only '[' (lbracket)	loadable	loadable
+lt5-100-a-dquote	"100 $a only '""' (dquote)"	loadable	loadable
+lt5-100-a-squote	100 $a only ''' (squote)	loadable	loadable
+lt5-100-a-star	100 $a only '*' (star)	loadable	loadable
+lt5-100-a-amp	100 $a only '&' (amp)	loadable	loadable
+lt5-100-a-at	100 $a only '@' (at)	loadable	loadable
+lt5-100-a-hash	100 $a only '#' (hash)	loadable	loadable
+lt5-100-a-percent	100 $a only '%' (percent)	loadable	loadable
+lt5-100-a-tilde	100 $a only '~' (tilde)	loadable	loadable
+lt5-100-a-underscore	100 $a only '_' (underscore)	loadable	loadable
+lt5-100-a-pipe	100 $a only '|' (pipe)	loadable	loadable
+lt5-100-a-backslash	100 $a only '\' (backslash)	not loadable	not loadable
+lt5-100-a-lt	100 $a only '<' (lt)	loadable	loadable
+lt5-100-a-gt	100 $a only '>' (gt)	loadable	loadable
+lt5-100-a-caret	100 $a only '^' (caret)	loadable	loadable
+lt5-100-a-dollar	100 $a only '$' (dollar)	loadable	loadable
+lt5-100-a-backtick	100 $a only '`' (backtick)	loadable	loadable

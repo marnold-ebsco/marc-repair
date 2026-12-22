@@ -1,2 +1,2 @@
-record_001	defect
-lt-oversized	over 99999 bytes (aborts the whole batch)
+record_001	defect	sunflower_loadable	trillium_loadable
+lt-oversized	over 99999 bytes (aborts the whole batch)	not run	not run
