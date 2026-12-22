@@ -115,6 +115,7 @@ _INFORMATIONAL = {
     "fixed_marc8_diacritic",
     "fixed_marc8_b2_umlaut",
     "restored_marc8_marker_accent",
+    "fixed_misread_marc8_accent",
     "removed_010_whitespace_a",
     "removed_identifier_whitespace_a",
     "removed_035_whitespace_a",
@@ -528,6 +529,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     'because a word list confirmed the word (e.g. "G_cke" -> "Göcke"). A '
     "lexicon-backed guess, not verified against the source record; on by "
     "default when a lexicon file is found, off with --no-b2-lexicon.",
+    "fixed_misread_marc8_accent": "A word held a Latin-1 letter that was really a MARC-8 accent byte "
+    "(e.g. \"Jos\" + a-circumflex + \"e\" for Jos\u00e9). Read back as MARC-8 it gives a word this "
+    "same file spells correctly at least twice, so it was "
+    "rewritten. Off with --no-fix-misread-marc8-accents.",
     "restored_marc8_marker_accent": "A word had a letter followed by the superscript-plus marker "
     "(ESC p + ESC s, a lost accent). The same file spells the word correctly with an accent "
     "elsewhere, every correct spelling agrees, and there are enough of them, so the accented "
@@ -761,6 +766,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "fixed_marc8_b2_umlaut": "NO DATA LOSS",
     "fixed_marc8_diacritic": "NO DATA LOSS",
     "restored_marc8_marker_accent": "NO DATA LOSS",
+    "fixed_misread_marc8_accent": "NO DATA LOSS",
     "remapped_999_to_945": "NO DATA LOSS",
     "moved_999_to_949": "NO DATA LOSS",
     "fixed_misaligned_008": "NO DATA LOSS",

@@ -5143,6 +5143,82 @@ class TestMarkerAccents:
         assert "\u207a" in titles2[2]
 
 
+class TestMisreadMarc8Accents:
+    """A MARC-8 accent byte read as a Latin-1 letter, fixed only with same-file evidence."""
+
+    @staticmethod
+    def _counts(tmp_path, text: str):
+        from marc_repair_lib.marc8 import build_misread_accent_index
+        p = tmp_path / "x.mrc"
+        p.write_bytes(text.encode("utf-8"))
+        return build_misread_accent_index(str(p), "utf-8")
+
+    @staticmethod
+    def _fix(counts, text, leader9="a"):
+        from marc_repair_lib.marc8 import fix_misread_marc8_accents
+        p = m.ParsedRecord(
+            leader="000000000" + leader9 + "0" * 14, entries=[],
+            fields=[m.Field_("245", "10", [("a", text)])],
+        )
+        details = fix_misread_marc8_accents(p, counts)
+        return p.fields[0].subfields[0][1], details
+
+    def test_rewritten_even_when_damaged_form_is_commoner(self, tmp_path):
+        counts = self._counts(tmp_path, "Jos\u00e9 Jos\u00e9 " + "Jos\u00e2e " * 9)
+        text, details = self._fix(counts, "San Jos\u00e2e, Costa")
+        assert text == "San Jos\u00e9, Costa"
+        assert details and "Jos\u00e2e -> Jos\u00e9" in details[0]
+
+    def test_decomposed_input_is_handled(self, tmp_path):
+        counts = self._counts(tmp_path, "Jos\u00e9 Jos\u00e9 Jos\u00e9")
+        assert self._fix(counts, "Josa\u0302e")[0] == "Jos\u00e9"
+
+    def test_natural_accents_are_not_touched(self, tmp_path):
+        counts = self._counts(tmp_path, "Montr\u00e9al Montr\u00e9al Montr\u00e9al Am\u00e9rica")
+        assert self._fix(counts, "Montr\u00e9al")[0] == "Montr\u00e9al"
+        assert self._fix(counts, "Am\u00e9rica")[0] == "Am\u00e9rica"
+
+    def test_no_evidence_no_change(self, tmp_path):
+        counts = self._counts(tmp_path, "Jos\u00e9 Jos\u00e2e")
+        assert self._fix(counts, "Jos\u00e2e")[0] == "Jos\u00e2e"
+
+    def test_marc8_leader_untouched_and_empty_index_for_latin1(self, tmp_path):
+        from marc_repair_lib.marc8 import build_misread_accent_index
+        counts = self._counts(tmp_path, "Jos\u00e9 " * 3)
+        assert self._fix(counts, "Jos\u00e2e", leader9=" ")[0] == "Jos\u00e2e"
+        p = tmp_path / "y.mrc"
+        p.write_bytes(b"x")
+        assert build_misread_accent_index(str(p), "latin-1") == {}
+
+    def test_end_to_end_log_and_switch(self, tmp_path):
+        def rec(rid, title):
+            parsed = m.ParsedRecord(
+                leader=_SYNTHETIC_LEADER[:9] + "a" + _SYNTHETIC_LEADER[10:], entries=[],
+                fields=[
+                    m.Field_("001", None, None, content=rid),
+                    m.Field_("008", None, None, content="x" * 40),
+                    m.Field_("245", "10", [("a", title)]),
+                ],
+            )
+            return m.assemble_marc(parsed)
+        src = tmp_path / "misread.mrc"
+        src.write_bytes(b"".join(
+            rec(f"r{i}", "Jos\u00e9 x") for i in range(3)) + rec("r9", "Jos\u00e2e y"))
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "r.log"
+        assert m.main([str(src), "-o", str(out), "--log", str(log)]) == 0
+        results = m.repair_text(m._read_text(str(out)))
+        titles = [next(f for f in r.fields if f.tag == "245").subfields[0][1] for r in results]
+        assert titles[3] == "Jos\u00e9 y"
+        assert "fixed_misread_marc8_accent" in _resolve_log(log).read_text(encoding="utf-8")
+        out2 = tmp_path / "out2.mrc"
+        assert m.main([str(src), "-o", str(out2), "--log", str(tmp_path / "r2.log"),
+                       "--no-fix-misread-marc8-accents"]) == 0
+        titles2 = [next(f for f in r.fields if f.tag == "245").subfields[0][1]
+                   for r in m.repair_text(m._read_text(str(out2)))]
+        assert titles2[3] == "Jos\u00e2e y"
+
+
 class TestMojibakeLatin1ControlChars:
     def test_four_byte_emoji_read_as_latin1_is_repaired(self):
         latin1_form = "\u00f0\u009f\u0098\u0080"  # F0 9F 98 80 as Latin-1

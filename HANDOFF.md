@@ -37,6 +37,21 @@ records still holding a U+207A 73,466 -> 53,741; occurrences 259,427 -> 148,468 
 per-field branch (single runs; no slowdown seen, differences are noise). 1486 tests pass. NEXT: step 3 (UBahamas pattern as a
 second candidate source for this engine), or a language-aware default for the remaining ~148k occurrences (French/English fragments).
 
+**STEP 3 DONE 2026-12-22 on branch `feature/misread-marc8-accents` (committed, NOT merged, not pushed; the marker-engine branch IS merged
+into local `main`, `b797531`).** `--fix-misread-marc8-accents` (default ON, group `marc8-encoding`, category `fixed_misread_marc8_accent`,
+NO DATA LOSS): UTF-8-read files only (`encoding_used == "utf-8"`; a Latin-1 read skips it). `build_misread_accent_index` counts every
+non-ASCII word of the NFC-normalised file; `fix_misread_marc8_accents` reads a word back as MARC-8 (`marc8_to_unicode`) when all its
+non-ASCII characters are U+00E0-U+00FE each followed by an ASCII letter, and rewrites it only if the converted word appears >= 2 times in
+the file. NOT "more often than the damaged form": that test was tried first and rejected because in UBahamas the damaged spelling is
+often commoner (`Josâe` 84 vs `José` 54). A subfield is NFC-normalised only when a word in it is rewritten. Shares the
+accept-only-if-the-file-spells-it-correctly rule with the marker engine but NOT its code (different evidence index).
+UBahamas `BIB_RECORDS-marc.exp.20261207.1049` (70,499 recs): 522 records changed, 1,123 word fixes, 392 distinct (`José` 52+18,
+`Brasília`, `Gusmão`, `Fundação`, `München`, `María`, `für`, `América`, `Jürgen`, `política`, `siècle`...); 40 random once-seen fixes
+all looked right except `Hãeakan -> Hêakan` (probably should be a ring-a; unresolved). Tier-A leftovers 252 -> 2 subfields. Time 26 s vs
+22 s before (single runs). 1494 tests pass. Not tested on GTU/WTS/CU (their damage is different; WTS has 60 tier-A subfields, not
+spot-checked). Known limits: the evidence counts damaged spellings too, so a converted form that is itself a damaged spelling of
+something else could pass (seen once); and `áa` -> `à` etc. depends on the file.
+
 **GTU marker measurement** (`working/measure_esc_marker.py GTU_bibs.mrc`): 586,383 marker tokens in 115,367 records. Corpus
 evidence in the same file resolves ~30% of occurrences to one accent, 7% ambiguous, 63% no evidence (by DISTINCT word only ~2% have
 evidence). By record language: ger 55% resolved, ita 30%, eng 19%, fre 16%, spa 9%. The marker is NOT always an umlaut: confirmed
