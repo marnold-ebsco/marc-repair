@@ -496,7 +496,9 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "subfield text; they are not valid in UTF-8 and can make a record fail to load.",
     "relabelled_utf8_record": "The leader said MARC-8 but every non-ASCII byte in the record is valid "
     "UTF-8, so it was read as UTF-8 (converting it as MARC-8 would have turned e.g. an e-acute into "
-    "other characters) and the leader was set to UTF-8.",
+    "other characters) and the leader was set to UTF-8. Also used when a MARC-8 record (escape "
+    "sequences in some fields) has other subfields that are valid UTF-8: those subfields were read "
+    "as UTF-8 and the rest as MARC-8.",
     "dropped_dangling_marc8_accent": "A subfield ends in an accent byte with no letter after it. MARC-8 "
     "puts accents before their letter, so the converter dropped it. If the record is really Latin-1 "
     "that byte was a letter (e.g. e-acute) that is now missing.",
