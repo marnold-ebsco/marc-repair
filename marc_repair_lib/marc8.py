@@ -1244,6 +1244,157 @@ def lookup_marc8_corpus_word(
     return None
 
 
+# --- lost accent after "ESC p + ESC s" (superscript plus), corpus-gated ---
+#
+# A legacy conversion replaced many accented letters with the letter followed
+# by the MARC-8 superscript escape wrapped around a plus sign, so
+# "Abendlandische" arrives as "Abendla" + ESC p + "+" + ESC s + "ndische" and
+# the transcode shows it as "Abendla" + U+207A + "ndische". The accent is gone
+# and which one it was cannot be told from the marker, so it is only restored
+# when THIS file already spells the same word correctly with an ANSEL accent
+# and every correct spelling agrees (`build_marker_accent_index` builds that
+# evidence once, up front; `fix_marc8_marker_accents` applies it after the
+# transcode). Short words need more correct spellings than long ones.
+_MARKER_SEQ_RE = r"\x1bp\+\x1bs"
+_MARKER_SPOT_RE = re.compile(r"[\xe0-\xfe][A-Za-z]|" + _MARKER_SEQ_RE)
+_MARKER_RUN_RE = re.compile(r"(?:[A-Za-z](?:" + _MARKER_SEQ_RE + r")?|[\xe0-\xfe][A-Za-z])+")
+_MARKER_LEFT_RE = re.compile(_MARKER_RUN_RE.pattern + "$")
+_MARKER_ELEM_RE = re.compile(r"([A-Za-z])(" + _MARKER_SEQ_RE + r")?|([\xe0-\xfe])([A-Za-z])")
+_MARKER_SUP = "\u207a"
+_MARKER_WORD_RE = re.compile("(?:[^\\W\\d_]" + _MARKER_SUP + "?)+")
+_MARKER_MIN_LETTERS = 3
+#: correct spellings needed, by word length in letters: 3 -> 10, 4 -> 3, longer -> 2
+_MARKER_SUPPORT_BY_LENGTH = {3: 10, 4: 3}
+_MARKER_SUPPORT = 2
+
+#: skeleton ("abendla\x01ndische", an accent shown as \x01 after its letter)
+#: -> {tuple of the accented characters: number of correct spellings}
+_MarkerAccentIndex = dict[str, dict[tuple[str, ...], int]]
+
+
+def build_marker_accent_index(input_path: str, encoding_used: str) -> _MarkerAccentIndex:
+    """One pass over the raw file for every word spelled correctly with ANSEL
+    accents (no marker in the word), indexed by `skeleton -> accents`.
+    Empty unless the file was read as Latin-1 (raw MARC-8 bytes) and pymarc
+    is installed."""
+    index: _MarkerAccentIndex = {}
+    if encoding_used != "latin-1":
+        return index
+    try:
+        from pymarc.marc8 import marc8_to_unicode
+    except ImportError:
+        return index
+    with open(input_path, "rb") as fh:
+        text = fh.read().decode("latin-1")
+    pair_cache: dict[str, str | None] = {}
+
+    def accented(pair: str) -> str | None:
+        if pair not in pair_cache:
+            try:
+                with redirect_stderr(io.StringIO()):
+                    out = marc8_to_unicode(pair.encode("latin-1"), hide_utf8_warnings=True)
+            except Exception:
+                out = None
+            pair_cache[pair] = out if out is not None and len(out) == 1 else None
+        return pair_cache[pair]
+
+    covered = 0
+    for spot in _MARKER_SPOT_RE.finditer(text):
+        start = spot.start() if text[spot.start()] != "\x1b" else spot.start() - 1
+        if start < covered:
+            continue
+        left = _MARKER_LEFT_RE.search(text[max(0, start - 60):start])
+        run = _MARKER_RUN_RE.match(text, start)
+        if run is None:
+            continue
+        covered = run.end()
+        token = (left.group() if left else "") + run.group()
+        token_start = start - len(left.group()) if left else start
+        if token_start > 0 and text[token_start - 1] == "\x1f":
+            token = token[1:]  # the first letter is the subfield code, not the word
+        skeleton = []
+        accents = []
+        usable = True
+        for m in _MARKER_ELEM_RE.finditer(token):
+            if m.group(2):  # a marker in the word: not clean evidence
+                usable = False
+                break
+            if m.group(3):
+                ch = accented(m.group(3) + m.group(4))
+                if ch is None:
+                    usable = False
+                    break
+                accents.append(ch.lower())
+                skeleton.append(m.group(4).lower() + "\x01")
+            else:
+                skeleton.append(m.group(1).lower())
+        if not usable or not accents or len(skeleton) < _MARKER_MIN_LETTERS:
+            continue
+        counts = index.setdefault("".join(skeleton), {})
+        key = tuple(accents)
+        counts[key] = counts.get(key, 0) + 1
+    return index
+
+
+def fix_marc8_marker_accents(parsed: ParsedRecord, index: _MarkerAccentIndex) -> list[str]:
+    """Replace "letter + U+207A" (what the transcode makes of the superscript
+    plus marker) with the accented letter the index backs: only when this
+    file has correct spellings of the word, they all agree, and there are
+    enough of them. Call AFTER `transcode_marc8_to_utf8`. Returns one detail
+    per changed subfield."""
+    if not index or parsed.leader[9:10] != UNICODE_ENCODING_BYTE:
+        return []
+    details = []
+    for f in parsed.fields:
+        if f.is_control():
+            continue
+        new_subfields = []
+        changed = []
+        for code, data in f.subfields:
+            if _MARKER_SUP in data:
+                shown = []
+
+                def fill(m: re.Match) -> str:
+                    word = m.group()
+                    if _MARKER_SUP not in word:
+                        return word
+                    elems = re.findall("([^\\W\\d_])(" + _MARKER_SUP + ")?", word)
+                    if not all(letter.isascii() for letter, _s in elems):
+                        return word
+                    if len(elems) < _MARKER_MIN_LETTERS:
+                        return word
+                    skeleton = "".join(
+                        letter.lower() + ("\x01" if sup else "") for letter, sup in elems
+                    )
+                    evidence = index.get(skeleton)
+                    if not evidence or len(evidence) != 1:
+                        return word
+                    accents, support = next(iter(evidence.items()))
+                    need = _MARKER_SUPPORT_BY_LENGTH.get(len(elems), _MARKER_SUPPORT)
+                    if support < need or len(accents) != sum(1 for _l, s in elems if s):
+                        return word
+                    accent_iter = iter(accents)
+                    out = []
+                    for letter, sup in elems:
+                        if sup:
+                            ch = next(accent_iter)
+                            out.append(ch.upper() if letter.isupper() else ch)
+                        else:
+                            out.append(letter)
+                    new_word = "".join(out)
+                    shown.append(f"{word.replace(_MARKER_SUP, '+')} -> {new_word}")
+                    return new_word
+
+                data = _MARKER_WORD_RE.sub(fill, data)
+                if shown:
+                    changed.append(f"${code}: " + "; ".join(shown))
+            new_subfields.append((code, data))
+        if changed:
+            f.subfields = new_subfields
+            details.append(f"restored lost accent in ={f.tag} " + " | ".join(changed))
+    return details
+
+
 #: Detects a different, much rarer MARC-8 corruption than
 #: `find_suspect_marc8_escapes`: a run of one or more "{xxxxxx}" groups
 #: -- 6 ASCII hex-digit characters wrapped in a literal pair of curly

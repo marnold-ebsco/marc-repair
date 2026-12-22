@@ -114,6 +114,7 @@ _INFORMATIONAL = {
     "oversized_sentinel_fixed",
     "fixed_marc8_diacritic",
     "fixed_marc8_b2_umlaut",
+    "restored_marc8_marker_accent",
     "removed_010_whitespace_a",
     "removed_identifier_whitespace_a",
     "removed_035_whitespace_a",
@@ -527,6 +528,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     'because a word list confirmed the word (e.g. "G_cke" -> "Göcke"). A '
     "lexicon-backed guess, not verified against the source record; on by "
     "default when a lexicon file is found, off with --no-b2-lexicon.",
+    "restored_marc8_marker_accent": "A word had a letter followed by the superscript-plus marker "
+    "(ESC p + ESC s, a lost accent). The same file spells the word correctly with an accent "
+    "elsewhere, every correct spelling agrees, and there are enough of them, so the accented "
+    "letter was restored. Off with --no-fix-marc8-marker-accents.",
     "fixed_marc8_diacritic": "A MARC-8 diacritic mark was lost to either a bogus script-switching escape "
     'sequence around a confirmed-by-volume payload byte (e.g. "Haure" + '
     '<escape> + "au" -> "Hauréau") or a bare, un-escaped byte standing in for '
@@ -755,6 +760,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "fixed_mojibake": "NO DATA LOSS",
     "fixed_marc8_b2_umlaut": "NO DATA LOSS",
     "fixed_marc8_diacritic": "NO DATA LOSS",
+    "restored_marc8_marker_accent": "NO DATA LOSS",
     "remapped_999_to_945": "NO DATA LOSS",
     "moved_999_to_949": "NO DATA LOSS",
     "fixed_misaligned_008": "NO DATA LOSS",

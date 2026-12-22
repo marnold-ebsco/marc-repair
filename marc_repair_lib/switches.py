@@ -111,6 +111,10 @@ SWITCHES: tuple[Switch, ...] = (
     _s("fix_marc8_diacritic_escapes", "fix-marc8-diacritic-escapes", True, "bib",
        "fixed_marc8_diacritic"),
     _s("marc8_corpus_lookup", "marc8-corpus-lookup", True, "bib"),
+    _s("fix_marc8_marker_accents", "fix-marc8-marker-accents", True, "bib",
+       "restored_marc8_marker_accent",
+       help="restore an accent lost behind the superscript-plus marker (ESC p + ESC s) only when "
+       "this same file spells the word correctly elsewhere; costs one extra read of the input"),
     _s("remap_999_to_945", "remap-999-to-945", False, "bib", "remapped_999_to_945"),
     _s("move_999_to_949", "move-999-to-949", True, "bib", "moved_999_to_949"),
     _s("add_002_from_001", "add-002-from-001", True, "bib",
@@ -251,7 +255,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     ),
     "marc8-encoding": (
         "transcode_marc8", "fix_marc8_diacritic_escapes", "marc8_corpus_lookup", "fix_mojibake",
-        "fix_record_encoding", "check_dangling_marc8_accent",
+        "fix_record_encoding", "check_dangling_marc8_accent", "fix_marc8_marker_accents",
     ),
     "normalization": (
         "normalize_smart_characters", "strip_control_chars", "normalize_subfield_9",
