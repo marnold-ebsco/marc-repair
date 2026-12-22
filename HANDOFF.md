@@ -31,6 +31,14 @@ German words are fur/Beitrage/Universitat/uber/Munchen/Gottingen/Tubingen (umlau
 (the script's accent LABELS are off by one -- do not trust them; check the LoC code table). Top unresolved: short French/English
 fragments (`re+`, `me+`, `de+`, `bibliothe+`, `universite+`) -> would need a language-aware word list or per-language defaults (guesses).
 
+**Lost-`ä` tilde pattern (GTU, found 2026-12-22 while reviewing the per-field diff; NOT built, low priority):** words like
+`Ans̃tze`, `universit̃t`, `beitr̃ge`, `verh̃ltnis` -- a combining tilde on a CONSONANT where an `ä` was lost (same in `main` and the branch,
+so unrelated to the per-field fix). Count on the branch GTU output (`/tmp/tilde.py` logic, not saved in the repo): 960 words, 657
+subfields, 318 records (0.08%); 752 of 960 in German records; top words universit~t 94, beitr~ge 39, identit~t 18, verh~ltnis 15,
+verst~ndnis 12. Corpus corroboration is weak (my check wrongly accepted plain `a`; ~24% looked unique, ~59% no evidence). Exclude real
+tildes (`nguye~` = Vietnamese). Possible German-only rule: consonant + tilde in a `ger` record = `ä` (a guess; review first).
+Not in UBahamas (1 word).
+
 **Latin-1-misread MARC-8 accents (UBahamas)** (`working/count_latin1_marc8.py FILE`): MARC-8 combining bytes read as Latin-1/cp1252
 letters, e.g. `Josâe` for `Jose`+acute, `Gollâas`, `Lèofstrèom`, `Franðcois`. The file stores some accents DECOMPOSED (letter + combining
 mark), so NFC-normalise before counting (my first count missed this and said ~220). Today's file
