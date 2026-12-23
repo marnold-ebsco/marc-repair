@@ -582,9 +582,11 @@ you need a version ahead of what `apt` offers, that's a deadsnakes-PPA
 (CPython) or a fresh download from [pypy.org](https://www.pypy.org/download.html)
 (PyPy) rather than an in-place `apt` upgrade. Either way, a venv tracks
 whichever interpreter it was created with, so after installing a new
-interpreter version, re-create the venv (`python3 -m venv venv` /
-`pypy3 -m venv pypy_venv`) rather than expecting the existing one to
-pick it up.
+interpreter version, re-create the venv rather than expecting the existing
+one to pick it up. For an `install.sh` install, run
+`./install.sh --dir <install dir> --recreate-venv` (marc_repair detects a
+stale venv and prints this command); for a git checkout, use
+`python3 -m venv venv` / `pypy3 -m venv pypy_venv`.
 
 For dependencies (currently just `pymarc`, declared in `pyproject.toml`,
 plus `pytest`/`flake8` for development), re-run the same install command
