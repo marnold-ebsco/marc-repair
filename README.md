@@ -419,6 +419,23 @@ in Installation below for setup.
 
 ## Installation
 
+> **Python upgraded? Rebuild the venv.** A venv records the Python minor
+> version it was built with, and on machines where `python3` is a floating
+> alias (mise, pyenv shims) that alias can move to a new version later. The
+> venv's packages stay under the old `lib/python3.X/`, so the new interpreter
+> cannot see them: `pymarc not installed`, or `No module named pip` during a
+> self-update. marc_repair now detects this at startup, exits with code 2 and
+> prints the exact fix:
+>
+> ```bash
+> ./install.sh --dir <install dir> --recreate-venv
+> ```
+>
+> `install.sh` also rebuilds a stale venv on its own, so a normal self-update
+> repairs it. **Already-broken installs (old code, no working pip) need the
+> manual command once -- run it twice**, because the first run only refreshes
+> `install.sh` itself ("re-run the same command to pick up the fix").
+
 Requires **Python 3.12+**. The core tool is pure Python (standard library
 only) — nothing to install for repairing structural corruption, missing
 fields, invalid subfields, or bad indicators. These steps assume a clean

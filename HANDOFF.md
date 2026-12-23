@@ -6,6 +6,19 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## DONE 2026-12-23 -- stale-venv detection (pushed `823a3ca`)
+
+Cause: install.sh builds the venv with plain `python3 -m venv`; on a mise machine `python3` is a floating alias, so after it
+moved 3.14 -> 3.15 the venv's packages (under `lib/python3.14`) were invisible (pymarc missing, "No module named pip" in
+self-update). Built: `self_update.venv_built_version / venv_mismatch_message / rebuild_command`; `cli.main()` checks before
+`self_update.handle()` (exit 2, names both versions and the rebuild command; silent outside a venv or without pyvenv.cfg);
+install.sh sets RECREATE_VENV=1 when pyvenv.cfg's version differs from `python3`; hints added to the "pymarc not installed" and
+"self-update failed" messages; tests in `tests/test_venv_version.py`. README Installation has a callout.
+EC2 (WTS box) fixed: needed `./install.sh --dir . --recreate-venv` TWICE (first run only updates install.sh). Any other EC2
+whose alias already moved needs the same manual step once; boxes that haven't moved heal themselves on the next self-update.
+Lesson: write helper scripts to the WSL path (`//wsl.localhost/ubuntu-24.04/tmp/`) and run them with `wsl.exe -d Ubuntu-24.04
+bash`; a Git Bash heredoc to `/tmp` lands on the wrong side, and a stale `/tmp/p.py` once ran by mistake (deleted).
+
 ## STATE AT END OF 2026-12-22 -- READ THIS FIRST (older sections below may still say "not merged")
 
 All three fixes below are MERGED into `main` and PUSHED (`feature/per-record-encoding`, the per-field fix, the marker engine and the
