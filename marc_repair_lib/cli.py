@@ -2222,6 +2222,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args, _ = parser.parse_known_args(argv)
+    mismatch = self_update.venv_mismatch_message()
+    if mismatch:
+        print(f"error: {mismatch}", file=sys.stderr)
+        return 2
     self_update.handle(args, argv)
     if args.list_profiles:
         return list_profiles_command(parser, args)
@@ -2567,7 +2571,9 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                 "by default so this run's output would not be all UTF-8 -- "
                 "install it (pip install -r requirements.txt) or pass "
                 "--no-transcode-marc8 if you explicitly want non-UTF-8 "
-                "records left as-is",
+                "records left as-is. If Python was recently upgraded, the "
+                "venv may need rebuilding: "
+                + self_update.rebuild_command(),
                 file=sys.stderr,
             )
             return 1

@@ -35,6 +35,52 @@ def base_dir() -> str:
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def venv_built_version(prefix: str | None = None) -> tuple[int, int] | None:
+    """major.minor the running venv was built with, from pyvenv.cfg.
+
+    None when not in a venv, or pyvenv.cfg is missing/unreadable/unparseable.
+    """
+    try:
+        if prefix is None:
+            if sys.prefix == sys.base_prefix:
+                return None
+            prefix = sys.prefix
+        text = _read(os.path.join(prefix, "pyvenv.cfg"))
+        for line in text.splitlines():
+            key, sep, val = line.partition("=")
+            if sep and key.strip() in ("version", "version_info"):
+                parts = val.strip().split(".")
+                return int(parts[0]), int(parts[1])
+    except Exception:
+        pass
+    return None
+
+
+def rebuild_command() -> str:
+    return f"{os.path.join(base_dir(), 'install.sh')} --dir {base_dir()} --recreate-venv"
+
+
+def venv_mismatch_message(
+    prefix: str | None = None, running: tuple[int, int] | None = None
+) -> str | None:
+    """Message when the venv was built for another Python minor version."""
+    try:
+        built = venv_built_version(prefix)
+        if built is None:
+            return None
+        now = running or (sys.version_info[0], sys.version_info[1])
+        if built == now:
+            return None
+        return (
+            f"this venv was built with Python {built[0]}.{built[1]} but is now "
+            f"running Python {now[0]}.{now[1]} (the python3 alias moved), so its "
+            f"installed packages are not visible. Rebuild it with: "
+            f"{rebuild_command()}"
+        )
+    except Exception:
+        return None
+
+
 def _read(path: str) -> str:
     try:
         with open(path, encoding="utf-8") as fh:
@@ -164,6 +210,11 @@ def handle(args, argv: list[str] | None) -> None:
     print(f"updating {local[:12]} -> {remote[:12]} ...", file=sys.stderr)
     if not run_installer(base, remote, ref):
         print("self-update failed; continuing with the installed version", file=sys.stderr)
+        print(
+            "if Python was recently upgraded, the venv may need rebuilding: "
+            + rebuild_command(),
+            file=sys.stderr,
+        )
         return
     rest = [a for a in (sys.argv[1:] if argv is None else argv) if a != "--self-update"]
     os.environ[GUARD_ENV] = "1"

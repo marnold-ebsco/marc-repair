@@ -213,6 +213,19 @@ if [[ "$PREV_INTERPRETER" != "$INTERPRETER" && -n "$PREV_INTERPRETER" ]]; then
   RECREATE_VENV=1
 fi
 
+if [[ "$RECREATE_VENV" -eq 0 && -f "${VENV_DIR}/pyvenv.cfg" ]]; then
+  # venv/bin/python3 can be a symlink to a floating alias (e.g. mise), so
+  # the venv may be stale after the alias moves to another minor version.
+  BUILT_VER="$(sed -n 's/^version\(_info\)\? *= *\([0-9]*\.[0-9]*\).*/\2/p' "${VENV_DIR}/pyvenv.cfg" | head -1)"
+  if [[ "$INTERPRETER" != "pypy" ]] && command -v python3 >/dev/null 2>&1; then
+    NOW_VER="$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null || true)"
+    if [[ -n "$BUILT_VER" && -n "$NOW_VER" && "$BUILT_VER" != "$NOW_VER" ]]; then
+      echo "Venv was built with Python ${BUILT_VER} but python3 is now ${NOW_VER}; rebuilding venv."
+      RECREATE_VENV=1
+    fi
+  fi
+fi
+
 if [[ "$RECREATE_VENV" -eq 1 && -d "$VENV_DIR" ]]; then
   rm -rf "$VENV_DIR"
 fi
