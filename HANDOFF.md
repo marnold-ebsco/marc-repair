@@ -6,6 +6,9 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## CHANGE 2026-12-28 (6) -- prompt order: deleted-records question first, then the split offer (committed on `main`)
+- `run()` now calls `resolve_remove_deleted_records` BEFORE `_offer_merged_checkin_split`; the sub-runs inherit the answer (no second prompt). Order on a terminal: profile, remove deleted [y/N], NOTE + split [Y/n], bib files / output folder, then (bib half) source system.
+
 ## FIX 2026-12-28 (5) -- merged-record hand-off no longer skips silently (committed on `main`)
 - First EC2 run on the Pitt file (iteration_1/source_data/holdings) showed the flag (2669 NOT FIXED) but NO note or prompt: `split_merged_checkins.py` was not installed yet (the first installer run only replaces `install.sh`; a second run fetches the new file list's files). The offer used to return silently on ImportError.
 - Now the 500-record scan uses the library (`find_merged_bib_holdings` over `iter_repair_stream`), so the NOTE always prints; with the tool missing it says to run `install.sh` again. Test added.

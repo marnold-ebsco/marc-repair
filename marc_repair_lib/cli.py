@@ -2480,14 +2480,13 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         print(f"{count_records(args.input)} record(s) in {args.input}")
         return 0
 
+    resolve_remove_deleted_records(args)  # asked up front, like the source system
     if getattr(args, "check_merged_checkin_records", True) \
             and not getattr(args, "_merged_checkin_handled", False):
         args._merged_checkin_handled = True
         handed_off = _offer_merged_checkin_split(parser, args)
         if handed_off is not None:
             return handed_off
-
-    resolve_remove_deleted_records(args)  # asked up front, like the source system
     # One folder per run holds every output (.mrc, logs, PDFs, text reports). The
     # bib half of --split-bib-holdings re-enters run() and inherits this folder.
     if not getattr(args, "run_dir", None):

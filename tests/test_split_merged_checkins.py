@@ -223,3 +223,20 @@ def test_note_even_when_the_tool_is_not_installed(tmp_path, capsys, monkeypatch)
     m.main([str(src), "--no-profile", "--repair-holdings", "--source-system", "other"])
     err = capsys.readouterr().err
     assert "MERGED into one record" in err and "run install.sh again" in err
+
+
+def test_deleted_records_question_comes_before_the_split_offer(tmp_path, monkeypatch):
+    import marc_repair as m
+    src = tmp_path / "in.mrc"
+    write(src, merged())
+    asked = []
+
+    def fake(prompt=""):
+        asked.append(prompt)
+        return "n" if "Split them" in prompt else ""
+    monkeypatch.setattr(sys, "stdin", _Tty())
+    monkeypatch.setattr(builtins, "input", fake)
+    m.main([str(src), "--no-profile", "--repair-holdings", "--source-system", "other"])
+    keys = [("deleted" if "Remove deleted" in q else "split") for q in asked
+            if "Remove deleted" in q or "Split them" in q]
+    assert keys == ["deleted", "split"]
