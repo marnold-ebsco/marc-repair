@@ -2,6 +2,9 @@
 import os
 import sys
 
+import builtins
+import glob
+
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -121,3 +124,92 @@ def test_missing_input(tmp_path):
 ])
 def test_holdings_008_layout(value, expected):
     assert sm.looks_like_holdings_008(value) is expected
+
+
+def test_scan_file_counts_merged(tmp_path):
+    src = tmp_path / "in.mrc"
+    plain = sm.build_record(LEADER, [("001", ".c1"), ("004", "1"), ("852", f"1 {SF}ax")])
+    write(src, merged(), plain)
+    assert sm.scan_file(str(src)) == (2, 1)
+
+
+def test_prompt_defaults_to_input_folder(tmp_path):
+    src = tmp_path / "in.mrc"
+    existing, out_dir = sm.prompt_for_options(str(src), [], None, ask=lambda _p: "")
+    assert existing == [] and out_dir == str(tmp_path)
+
+
+def test_prompt_reasks_for_a_missing_file(tmp_path, capsys):
+    good = tmp_path / "bibs.mrc"
+    good.write_bytes(b"")
+    answers = iter(["nope.mrc", str(good), str(tmp_path / "out")])
+    existing, out_dir = sm.prompt_for_options(
+        str(tmp_path / "in.mrc"), [], None, ask=lambda _p: next(answers))
+    assert existing == [str(good)] and out_dir == str(tmp_path / "out")
+
+
+class _Tty:
+    def isatty(self):
+        return True
+
+    def read(self, *_a):
+        return ""
+
+
+def _fake_input(answers):
+    def fake(prompt=""):
+        for key, value in answers.items():
+            if key in prompt:
+                return value
+        return ""
+    return fake
+
+
+def test_marc_repair_notes_merged_records_without_a_terminal(tmp_path, capsys):
+    import marc_repair as m
+    src = tmp_path / "in.mrc"
+    write(src, merged())
+    m.main([str(src), "--no-profile", "--repair-holdings", "--source-system", "other"])
+    err = capsys.readouterr().err
+    assert "MERGED into one record" in err and "split_merged_checkins" in err
+    assert not (tmp_path / "in_holdings.mrc").exists()
+    logs = glob.glob(str(tmp_path / "in_2*" / "*.log"))
+    assert logs and "merged_bib_holdings_record" in open(logs[0], encoding="utf-8").read()
+
+
+def test_marc_repair_hands_off_then_repairs_both(tmp_path, monkeypatch):
+    import marc_repair as m
+    src = tmp_path / "in.mrc"
+    write(src, merged("1916198", "5"))
+    existing = tmp_path / "bibs.mrc"
+    write(existing, sm.build_record("00000nam a2200000 a 4500",
+                                    [("001", "x"), ("907", f"  {SF}a1846213")]))
+    monkeypatch.setattr(sys, "stdin", _Tty())
+    monkeypatch.setattr(builtins, "input", _fake_input({
+        "Split them": "y", "Bib file": str(existing), "Output folder": "",
+    }))
+    code = m.main([str(src), "--no-profile", "--source-system", "other"])
+    assert code == 0
+    assert (tmp_path / "in_holdings.mrc").exists() and (tmp_path / "in_bibs.mrc").exists()
+    assert (tmp_path / "in_holdings_repaired.mrc").exists()
+    assert (tmp_path / "in_bibs_repaired.mrc").exists()
+
+
+def test_marc_repair_decline_carries_on(tmp_path, monkeypatch):
+    import marc_repair as m
+    src = tmp_path / "in.mrc"
+    write(src, merged())
+    monkeypatch.setattr(sys, "stdin", _Tty())
+    monkeypatch.setattr(builtins, "input", _fake_input({"Split them": "n"}))
+    m.main([str(src), "--no-profile", "--repair-holdings", "--source-system", "other"])
+    assert not (tmp_path / "in_holdings.mrc").exists()
+    assert (tmp_path / "in_repaired.mrc").exists()
+
+
+def test_switch_turns_the_check_off(tmp_path, capsys):
+    import marc_repair as m
+    src = tmp_path / "in.mrc"
+    write(src, merged())
+    m.main([str(src), "--no-profile", "--repair-holdings", "--source-system", "other",
+            "--no-check-merged-checkin-records"])
+    assert "MERGED into one record" not in capsys.readouterr().err

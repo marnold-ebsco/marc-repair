@@ -10,6 +10,10 @@ cannot handle that, so this separate tool does.
 
     split_merged_checkins.py INPUT.mrc [--existing-bibs BIBS.mrc ...] [-o DIR]
 
+From a terminal it asks for the bib file(s) already loaded and for the output folder (default:
+the folder the input is in) unless they were given; --no-prompt turns that off. marc_repair
+notices merged records itself and offers to run this tool, then repair both outputs.
+
 Writes next to the input (or into DIR):
     INPUT_holdings.mrc       every check-in as a holdings record
     INPUT_bibs.mrc           the rebuilt bib records (one per distinct bib; with
@@ -109,6 +113,29 @@ def build_record(leader: str, fields: list[tuple[str, str]]) -> bytes:
         raise ValueError(f"record would be {total} bytes, over the 99999 limit")
     new_leader = f"{total:05d}{leader[5:12]}{base:05d}{leader[17:24]}"
     return (new_leader + directory + FT + body + RT).encode("latin-1")
+
+
+def looks_merged(leader: str, tags: list[str]) -> bool:
+    """A holdings-type record (leader/06 u v x y) that also carries a bib description (245)
+    and more than one 008 -- the signature of a bib and a check-in record merged into one."""
+    return (len(leader) > 6 and leader[6] in "uvxy" and "245" in tags and "852" in tags
+            and tags.count("008") >= 2)
+
+
+def scan_file(path: str, limit: int = 500) -> tuple[int, int]:
+    """(holdings-type records looked at, how many of them look merged) in the first `limit`
+    records of `path`."""
+    looked = merged = 0
+    for n, text in enumerate(iter_raw_records(path)):
+        if n >= limit:
+            break
+        parsed = parse_record(text)
+        if not parsed or parsed[0][6:7] not in ("u", "v", "x", "y"):
+            continue
+        looked += 1
+        if looks_merged(parsed[0], [t for t, _ in parsed[1]]):
+            merged += 1
+    return looked, merged
 
 
 def is_control(tag: str) -> bool:
@@ -352,6 +379,34 @@ def run(input_path: str, existing: list[str], out_dir: str | None, log=print) ->
             "missing": len(missing), "paths": paths, "notes": notes}
 
 
+def prompt_for_options(input_path: str, existing: list[str], out_dir: str | None,
+                       ask=None) -> tuple[list[str], str]:
+    """Ask for what was not given: the bib file(s) already loaded and the output folder
+    (default: the folder the input file is in). `ask` is input() (a test can replace it)."""
+    ask = ask or input     # looked up now, so a replaced input() is honoured
+    default_dir = os.path.dirname(os.path.abspath(input_path))
+    if not existing:
+        while True:
+            answer = ask("Bib file(s) already loaded (paths separated by commas; just Enter = "
+                         "none, write every bib): ").strip()
+            paths = [p.strip().strip('"') for p in answer.split(",") if p.strip()]
+            bad = [p for p in paths if not os.path.isfile(p)]
+            if not bad:
+                existing = paths
+                break
+            print(f"not a file: {', '.join(bad)} -- try again", file=sys.stderr)
+    if out_dir is None:
+        answer = ask(f"Output folder [{default_dir}]: ").strip().strip('"')
+        out_dir = answer or default_dir
+    return existing, out_dir
+
+
+def split_interactively(input_path: str, ask=None, log=print) -> dict:
+    """Prompt for the options, then split. Used by marc_repair's hand-off."""
+    existing, out_dir = prompt_for_options(input_path, [], None, ask=ask)
+    return run(input_path, existing, out_dir, log=log)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Split merged Sierra check-in records (bib + holdings in one record) "
@@ -360,7 +415,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--existing-bibs", action="append", default=[], metavar="BIBS.mrc",
                     help="bib file(s) already loaded; only bibs whose 907 $a is NOT in them "
                     "are written to the bib output (repeatable)")
-    ap.add_argument("-o", "--out-dir", help="output directory (default: beside the input)")
+    ap.add_argument("-o", "--out-dir", help="output directory (default: the input file's folder)")
+    ap.add_argument("--no-prompt", action="store_true",
+                    help="never ask for the bib files or the output folder (the default when "
+                    "not run from a terminal)")
     args = ap.parse_args(argv)
     if not os.path.isfile(args.input):
         print(f"{args.input}: no such file", file=sys.stderr)
@@ -369,7 +427,10 @@ def main(argv: list[str] | None = None) -> int:
         if not os.path.isfile(path):
             print(f"{path}: no such file", file=sys.stderr)
             return 2
-    run(args.input, args.existing_bibs, args.out_dir)
+    existing, out_dir = args.existing_bibs, args.out_dir
+    if sys.stdin.isatty() and not args.no_prompt and (not existing or out_dir is None):
+        existing, out_dir = prompt_for_options(args.input, existing, out_dir)
+    run(args.input, existing, out_dir)
     return 0
 
 

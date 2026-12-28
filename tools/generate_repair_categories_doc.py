@@ -1153,6 +1153,14 @@ HOLDINGS_ROWS = [
         "`--no-check-holdings-escape-sequences`",
     ),
     CategoryRow(
+        "Holdings record that also holds a bib (245 plus several 008s): a bib and a check-in "
+        "record merged into one", "Flagged only, no change; a terminal run offers to run "
+        "`split_merged_checkins` and repair both outputs",
+        "**Yes** (`--no-check-merged-checkin-records` to disable)",
+        "`merged_bib_holdings_record`", "NOT FIXED", "No -- header and count only",
+        "`--no-check-merged-checkin-records`",
+    ),
+    CategoryRow(
         "Holdings record with several 008s, exactly one of holdings layout",
         "The other 008s (a bib 008 copied in) removed, quoted in full",
         "**Yes** (`--no-remove-non-holdings-008` to disable)",

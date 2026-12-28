@@ -1083,6 +1083,20 @@ def add_default_holdings_008(parsed: ParsedRecord) -> list[str]:
     return []
 
 
+def find_merged_bib_holdings(parsed: ParsedRecord) -> list[str]:
+    """A holdings-type record (leader/06 u v x y) that also holds a bib description (245) and
+    several 008s: a Sierra bib and check-in record merged into one. Detect only."""
+    tags = [f.tag for f in parsed.fields]
+    if len(parsed.leader) > 6 and parsed.leader[6] in "uvxy" and "245" in tags \
+            and "852" in tags and tags.count("008") >= 2:
+        return [
+            f"holdings record also carries a bib description (245) and {tags.count('008')} 008s "
+            "-- a bib and a holdings record merged into one; run split_merged_checkins on the "
+            "file to split them"
+        ]
+    return []
+
+
 #: 008/06 and 008/07 of a HOLDINGS 008 (receipt/acquisition status, acquisition
 #: method). A bibliographic 008 has a date type there (b c d e i k m n p q r s t
 #: u |) and a digit or blank in 07, so the two layouts rarely overlap.

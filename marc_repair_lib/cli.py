@@ -108,6 +108,7 @@ from .patching import (
     add_default_245,
     add_default_holdings_008,
     drop_non_holdings_008,
+    find_merged_bib_holdings,
     Location852cSuggester,
     add_missing_852c,
     dedupe_010_fields,
@@ -533,6 +534,7 @@ _HOLDINGS_ALWAYS_ACTIVE_CATEGORIES = {
     "transcoded_marc8",
     "removed_untranscodable_subfield",
     "removed_non_holdings_008",
+    "merged_bib_holdings_record",
     "fixed_mojibake",
     "holdings_leader_byte_defaulted",
     "normalized_subfield_9_to_0",
@@ -1010,6 +1012,9 @@ def repair_holdings_records(
                         _holdings_missing_a_detail(detail))
             if on("strip_empty_fields"):
                 strip_empty_fields(parsed)
+            if on("check_merged_checkin_records"):
+                for detail in find_merged_bib_holdings(parsed):
+                    log("merged_bib_holdings_record", False, i, rec_id, detail)
             if on("remove_non_holdings_008"):
                 for detail in drop_non_holdings_008(parsed):
                     log("removed_non_holdings_008", True, i, rec_id, detail)
@@ -2362,6 +2367,62 @@ def resolve_remove_deleted_records(args: argparse.Namespace) -> None:
         print("Deleted records (LDR/05 = 'd') will be removed and copied to a _deleted file")
 
 
+def _offer_merged_checkin_split(parser: argparse.ArgumentParser,
+                                args: argparse.Namespace) -> int | None:
+    """Look at the first records of the input; if bib and check-in records are merged into
+    one record, say so and (from a terminal) offer to split the file with
+    split_merged_checkins and repair both outputs. Returns the exit code when it did that,
+    None to carry on with the normal run."""
+    try:
+        import split_merged_checkins as smc
+    except ImportError:
+        return None     # an install without the tool: nothing to offer
+    looked, merged = smc.scan_file(args.input)
+    if not merged:
+        return None
+    print(
+        f"NOTE: {merged} of the first {looked} holdings-type record(s) in {args.input} look like "
+        "a bib and a holdings (check-in) record MERGED into one record (a 245 plus several "
+        "008s). Repairing them as plain holdings keeps the bib fields on every holdings "
+        "record.",
+        file=sys.stderr,
+    )
+    if not sys.stdin.isatty():
+        print(f"      To split them first, run: split_merged_checkins {args.input}",
+              file=sys.stderr)
+        return None
+    while True:
+        answer = input(
+            "Split them with split_merged_checkins, then repair the holdings and bib files? "
+            "[Y/n]: ").strip().lower()
+        if answer in ("", "y", "yes"):
+            break
+        if answer in ("n", "no"):
+            return None
+        print("please answer y or n", file=sys.stderr)
+    result = smc.split_interactively(args.input)
+    code = 0
+    paths = result["paths"]
+    for key, repair in (("holdings", True), ("bibs", False)):
+        count = result["holdings"] if repair else result["bibs"]
+        if not count:
+            print(f"no {key} records were written -- nothing to repair there")
+            continue
+        sub_args = argparse.Namespace(**vars(args))
+        sub_args.input = paths[key]
+        sub_args.out = None
+        sub_args.log = None
+        sub_args.run_dir = None
+        sub_args.repair_holdings = repair
+        sub_args.split_bib_holdings = False
+        sub_args.mrk = None if args.mrk is None else ""
+        sub_args.sample_problems = None if args.sample_problems is None else ""
+        sub_args._merged_checkin_handled = True
+        print(f"--- repairing the {key} file: {paths[key]}")
+        code = max(code, run(parser, sub_args))
+    return code
+
+
 def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     """Everything main() does once the arguments (command line plus any profile) are final."""
     if args.sample_log is not None:
@@ -2406,6 +2467,13 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     if args.count:
         print(f"{count_records(args.input)} record(s) in {args.input}")
         return 0
+
+    if getattr(args, "check_merged_checkin_records", True) \
+            and not getattr(args, "_merged_checkin_handled", False):
+        args._merged_checkin_handled = True
+        handed_off = _offer_merged_checkin_split(parser, args)
+        if handed_off is not None:
+            return handed_off
 
     resolve_remove_deleted_records(args)  # asked up front, like the source system
     # One folder per run holds every output (.mrc, logs, PDFs, text reports). The

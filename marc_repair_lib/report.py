@@ -457,6 +457,10 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "dangling_880_link": "An 880 (Alternate Graphic Representation) field's $6 linkage doesn't match "
     "any other field's own $6 back-reference.",
     "invalid_isbn_issn_checksum": "An 020/022 $a's check digit doesn't match the rest of the number.",
+    "merged_bib_holdings_record": "A holdings record also holds a bib description (245) and "
+    "several 008s -- a Sierra bib and its check-in (holdings) record merged into one record. "
+    "Run split_merged_checkins on the file to split them into a holdings file and a bib file; "
+    "marc_repair offers to do that, then repair both, when run from a terminal.",
     "holdings_escape_sequence": "A holdings record contains a raw ESC (0x1B) byte -- likely an "
     "un-transcoded MARC-8 escape sequence (MARC-8-to-UTF-8 conversion was not "
     "applied: switched off, failed, or the record already declares UTF-8).",
@@ -742,6 +746,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "dangling_880_link": "NO DATA LOSS",
     "invalid_isbn_issn_checksum": "NO DATA LOSS",
     "holdings_escape_sequence": "NO DATA LOSS",
+    "merged_bib_holdings_record": "NO DATA LOSS",
     "transcode_marc8_failed": "POSSIBLE DATA LOSS",
     "added_001_from_sirsi_035": "NO DATA LOSS",
     "added_002_from_001": "NO DATA LOSS",

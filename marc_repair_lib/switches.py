@@ -241,6 +241,10 @@ SWITCHES: tuple[Switch, ...] = (
        "holdings_856_missing_u", "--check-holdings-856-missing-u --no-check-holdings-856-missing-u",
        help="recode an unambiguous 856 URL (in any subfield) to $u, and flag the rest (an 856 "
        "with no $u)"),
+    _s("check_merged_checkin_records", "check-merged-checkin-records", True, "holdings",
+       "merged_bib_holdings_record",
+       help="flag a holdings record that also holds a bib description (245) and several 008s "
+       "(a bib and a check-in record merged into one), and offer to run split_merged_checkins"),
     _s("remove_non_holdings_008", "remove-non-holdings-008", True, "holdings",
        "removed_non_holdings_008",
        help="when a holdings record has several 008s and exactly one has a holdings layout, "
