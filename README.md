@@ -811,6 +811,7 @@ marc_repair --list-profiles
 |---|---|
 | `marc_repair.py` | The tool's entry point (run this); re-exports the four modules below |
 | `marc_repair_lib/` (`common.py`, `qa.py`, `core.py`, `marc8.py`, `patching.py`, `report.py`, `cli.py`) | The implementation package, layered in that order (constants and types, QA checks and identifier helpers, detection/reconstruction/streaming/assembly, MARC-8 repair and transcoding, required-field patching, log writing and progress reporting, holdings repair/profiles/CLI). Must sit beside `marc_repair.py` |
+| `split_merged_checkins.py` | Standalone tool for Sierra check-in exports where the bib and the holdings record are merged into one record: writes a holdings file and a bib file (`split_merged_checkins INPUT.mrc --existing-bibs BIBS.mrc`; the field routing is in its docstring). `install.sh` installs it as `split_merged_checkins` |
 | `marc_repair_profile.py` | Creates run profiles (`init` wizard, `save` from switches); see [Using profiles](#using-profiles) |
 | `profiles/` | Profile directory searched by `marc_repair`; `profiles/examples/` holds sample profiles (inactive until copied up) |
 | `pyproject.toml` | Packaging metadata — `pip install .` installs the `pymarc` dependency (deliberately no console-script entry point; see its comment, and `install.sh`'s wrapper, for why) |

@@ -56,6 +56,7 @@ FILES=(
   "marc_repair_lib/fonts/Unifont-SMP.ttf"
   "marc_repair_lib/fonts/Unifont-OFL-1.1.txt"
   "marc_repair_profile.py"
+  "split_merged_checkins.py"
   "profiles/mark-bib.json"
   "profiles/mark-holdings.json"
   "profiles/mark-wms.json"
@@ -263,6 +264,13 @@ exec "${ABS_VENV_DIR}/bin/python3" "${ABS_INSTALL_DIR}/marc_repair.py" "\$@"
 WRAPPER
 chmod +x "${VENV_DIR}/bin/marc_repair"
 
+# Same for the standalone tool that splits merged Sierra check-in records.
+cat > "${VENV_DIR}/bin/split_merged_checkins" <<WRAPPER
+#!/usr/bin/env bash
+exec "${ABS_VENV_DIR}/bin/python3" "${ABS_INSTALL_DIR}/split_merged_checkins.py" "\$@"
+WRAPPER
+chmod +x "${VENV_DIR}/bin/split_merged_checkins"
+
 # Symlink the wrapper onto PATH so it runs bare, without activating
 # the venv first -- only into ~/.local/bin, and only if that's already
 # on PATH, since guessing at a system-wide location (e.g.
@@ -272,6 +280,7 @@ if [[ "$NO_LINK" -eq 0 ]]; then
   if [[ ":$PATH:" == *":$HOME/.local/bin:"* ]]; then
     mkdir -p "$HOME/.local/bin"
     ln -sf "${ABS_VENV_DIR}/bin/marc_repair" "$HOME/.local/bin/marc_repair"
+    ln -sf "${ABS_VENV_DIR}/bin/split_merged_checkins" "$HOME/.local/bin/split_merged_checkins"
     LINKED_PATH="$HOME/.local/bin/marc_repair"
   fi
 fi

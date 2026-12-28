@@ -1,0 +1,123 @@
+"""split_merged_checkins.py: merged Sierra check-in records -> holdings + bib files."""
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import split_merged_checkins as sm  # noqa: E402
+
+SF = "\x1f"
+LEADER = "00000ny   22000000n 4500"
+
+
+def merged(b_num="1846213", check="3", ocn="ocm01514286", f007="ta", form=" ", extra=None):
+    bib008 = "750806c19399999nyumr1p       0   a0eng d"
+    bib008 = bib008[:23] + form + bib008[24:]
+    fields = [
+        ("001", ocn), ("001", ".c10106698"), ("001", "3015"),
+        ("003", "DLC"), ("003", " "),
+        ("004", f".b{b_num}{check}"), ("004", "89890"),
+        ("005", "20131121161453.0"), ("005", "20260522104833"),
+        ("007", f007),
+        ("008", bib008), ("008", "9404274u    6   2003uu" + " " * 18),
+        ("245", f"00{SF}aArt in America."),
+        ("650", f" 0{SF}aArt"),
+        ("852", f"1 {SF}a {SF}bape"),
+        ("856", f"40{SF}uhttp://example.org"),
+        ("863", f"  {SF}8100.1{SF}a104-107"),
+        ("907", f"  {SF}a.b{b_num}{check}{SF}b09-30-26"),
+        ("998", f"  {SF}aa"),
+    ]
+    return sm.build_record(LEADER, fields + (extra or []))
+
+
+def write(path, *records):
+    path.write_bytes(b"".join(records))
+
+
+def read(path):
+    return [sm.parse_record(t) for t in sm.iter_raw_records(str(path))]
+
+
+def by_tag(fields, tag):
+    return [v for t, v in fields if t == tag]
+
+
+def test_split_routes_fields(tmp_path):
+    src = tmp_path / "in.mrc"
+    write(src, merged())
+    sm.run(str(src), [], str(tmp_path), log=lambda *_: None)
+    (hl, hf), = read(tmp_path / "in_holdings.mrc")
+    (bl, bf), = read(tmp_path / "in_bibs.mrc")
+    assert by_tag(hf, "001") == [".c10106698"]
+    assert by_tag(hf, "004") == ["1846213"]
+    assert by_tag(hf, "005") == ["20260522104833"]
+    assert by_tag(hf, "007") == ["ta"]
+    assert by_tag(hf, "008")[0].startswith("9404274u")
+    assert not by_tag(hf, "003") and not by_tag(hf, "245") and not by_tag(hf, "907")
+    assert by_tag(hf, "852") and by_tag(hf, "863") and by_tag(hf, "856")
+    assert by_tag(bf, "001") == ["ocm01514286"]
+    assert by_tag(bf, "003") == ["DLC"]
+    assert by_tag(bf, "004") == [] and by_tag(bf, "007") == []
+    assert by_tag(bf, "005") == ["20131121161453.0"]
+    assert by_tag(bf, "245") and by_tag(bf, "650") and by_tag(bf, "856")
+    assert not by_tag(bf, "852") and not by_tag(bf, "863")
+    assert by_tag(bf, "907")[0].startswith(f"  {SF}a1846213{SF}b")
+    assert hl[6] == "y" and bl[6:8] == "as"
+
+
+def test_non_print_bib_keeps_007_too(tmp_path):
+    src = tmp_path / "in.mrc"
+    write(src, merged(f007="hd           ", form="a"))
+    sm.run(str(src), [], str(tmp_path), log=lambda *_: None)
+    (_, bf), = read(tmp_path / "in_bibs.mrc")
+    assert by_tag(bf, "007") == ["hd           "]
+
+
+def test_existing_bibs_only_missing_bibs_written(tmp_path):
+    src = tmp_path / "in.mrc"
+    write(src, merged("1846213", "3"), merged("1846213", "3", f007="tz"),
+          merged("1916198", "5", ocn="ocm08099271"))
+    existing = tmp_path / "bibs.mrc"
+    write(existing, sm.build_record("00000nam a2200000 a 4500",
+                                    [("001", "x"), ("907", f"  {SF}a1846213")]))
+    result = sm.run(str(src), [str(existing)], str(tmp_path), log=lambda *_: None)
+    assert result["holdings"] == 3 and result["distinct"] == 2 and result["missing"] == 1
+    bibs = read(tmp_path / "in_bibs.mrc")
+    assert len(bibs) == 1 and by_tag(bibs[0][1], "907")[0].startswith(f"  {SF}a1916198")
+    assert "1916198" in (tmp_path / "in_split_report.txt").read_text(encoding="utf-8")
+
+
+def test_without_existing_file_one_bib_per_distinct_number(tmp_path):
+    src = tmp_path / "in.mrc"
+    write(src, merged("1846213", "3"), merged("1846213", "3", f007="tz"))
+    result = sm.run(str(src), [], str(tmp_path), log=lambda *_: None)
+    assert result["holdings"] == 2 and result["bibs"] == 1
+
+
+def test_bytes_not_reencoded(tmp_path):
+    src = tmp_path / "in.mrc"
+    raw = merged(extra=[("500", f"  {SF}aCaf\x1b(B\xe2e")])
+    write(src, raw)
+    sm.run(str(src), [], str(tmp_path), log=lambda *_: None)
+    out = (tmp_path / "in_bibs.mrc").read_bytes()
+    assert b"Caf\x1b(B\xe2e" in out
+
+
+def test_bare_number():
+    assert sm.bare_number(".b18462133") == "1846213"
+    assert sm.bare_number(".b1913373x") == "1913373"
+    assert sm.bare_number("89890") is None
+
+
+def test_missing_input(tmp_path):
+    assert sm.main([str(tmp_path / "nope.mrc")]) == 2
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("9404274u    6   2003uu                  ", True),
+    ("750806c19399999nyumr1p       0   a0eng d", False),
+])
+def test_holdings_008_layout(value, expected):
+    assert sm.looks_like_holdings_008(value) is expected
