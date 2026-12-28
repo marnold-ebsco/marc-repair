@@ -6,6 +6,10 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## FIX 2026-12-28 (5) -- merged-record hand-off no longer skips silently (committed on `main`)
+- First EC2 run on the Pitt file (iteration_1/source_data/holdings) showed the flag (2669 NOT FIXED) but NO note or prompt: `split_merged_checkins.py` was not installed yet (the first installer run only replaces `install.sh`; a second run fetches the new file list's files). The offer used to return silently on ImportError.
+- Now the 500-record scan uses the library (`find_merged_bib_holdings` over `iter_repair_stream`), so the NOTE always prints; with the tool missing it says to run `install.sh` again. Test added.
+
 ## DONE 2026-12-28 (4) -- marc_repair detects merged check-in records and hands off to the splitter (committed on `main`, NOT pushed)
 - `--check-merged-checkin-records` (holdings, default on, category `merged_bib_holdings_record`, NOT FIXED, header + count only): a holdings-type record (leader/06 u v x y) with a 245, an 852 and 2+ 008s. `find_merged_bib_holdings` in `patching.py`.
 - Hand-off in `cli.run()` (`_offer_merged_checkin_split`), before the deleted-records prompt: scans the first 500 records with `split_merged_checkins.scan_file`. If any look merged it prints a NOTE; from a terminal it asks "Split ... then repair the holdings and bib files? [Y/n]", runs the splitter (which asks for the bib file(s) already loaded and the output folder, default = the input's folder), then re-enters `run()` once for `X_holdings.mrc` (as `--repair-holdings`) and once for `X_bibs.mrc` (bib pipeline), with this run's switches. "n" carries on with the normal holdings repair. Without a terminal it only prints the NOTE and the command to run. The switch off = no scan, no prompt. An install without `split_merged_checkins.py` skips it silently.

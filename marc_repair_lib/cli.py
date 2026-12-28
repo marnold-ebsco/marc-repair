@@ -4,6 +4,7 @@ top of the import stack: imports the other marc_repair modules."""
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import os
 import re
@@ -2373,13 +2374,19 @@ def _offer_merged_checkin_split(parser: argparse.ArgumentParser,
     one record, say so and (from a terminal) offer to split the file with
     split_merged_checkins and repair both outputs. Returns the exit code when it did that,
     None to carry on with the normal run."""
+    looked = merged = 0
+    for parsed, _text in itertools.islice(iter_repair_stream(args.input), 500):
+        if parsed.unresolved or len(parsed.leader) < 7 or parsed.leader[6] not in "uvxy":
+            continue
+        looked += 1
+        if find_merged_bib_holdings(parsed):
+            merged += 1
+    if not merged:
+        return None
     try:
         import split_merged_checkins as smc
     except ImportError:
-        return None     # an install without the tool: nothing to offer
-    looked, merged = smc.scan_file(args.input)
-    if not merged:
-        return None
+        smc = None
     print(
         f"NOTE: {merged} of the first {looked} holdings-type record(s) in {args.input} look like "
         "a bib and a holdings (check-in) record MERGED into one record (a 245 plus several "
@@ -2387,6 +2394,11 @@ def _offer_merged_checkin_split(parser: argparse.ArgumentParser,
         "record.",
         file=sys.stderr,
     )
+    if smc is None:
+        print("      split_merged_checkins.py is not installed next to marc_repair.py -- run "
+              "install.sh again (a second time if it just updated itself) to get it.",
+              file=sys.stderr)
+        return None
     if not sys.stdin.isatty():
         print(f"      To split them first, run: split_merged_checkins {args.input}",
               file=sys.stderr)

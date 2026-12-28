@@ -213,3 +213,13 @@ def test_switch_turns_the_check_off(tmp_path, capsys):
     m.main([str(src), "--no-profile", "--repair-holdings", "--source-system", "other",
             "--no-check-merged-checkin-records"])
     assert "MERGED into one record" not in capsys.readouterr().err
+
+
+def test_note_even_when_the_tool_is_not_installed(tmp_path, capsys, monkeypatch):
+    import marc_repair as m
+    src = tmp_path / "in.mrc"
+    write(src, merged())
+    monkeypatch.setitem(sys.modules, "split_merged_checkins", None)   # import fails
+    m.main([str(src), "--no-profile", "--repair-holdings", "--source-system", "other"])
+    err = capsys.readouterr().err
+    assert "MERGED into one record" in err and "run install.sh again" in err
