@@ -113,6 +113,25 @@ def latest_commit(ref: str) -> str | None:
         return None
 
 
+def commit_date(sha: str) -> str:
+    """YYYY-MM-DD the commit was made, or "" when it can't be looked up."""
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/repos/{REPO}/commits/{sha}",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "marc_repair"},
+        )
+        with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
+            return json.load(resp)["commit"]["committer"]["date"][:10]
+    except Exception:  # noqa: BLE001 - the date is decoration; never fail on it
+        return ""
+
+
+def _label(sha: str) -> str:
+    """Short sha, plus ", committed <date>" when the date is known."""
+    date = commit_date(sha)
+    return f"{sha[:12]}, committed {date}" if date else sha[:12]
+
+
 def check(base: str | None = None) -> tuple[str, str, str] | None:
     """(installed sha, latest sha, ref) when a newer commit exists, else None."""
     base = base or base_dir()
@@ -190,7 +209,7 @@ def handle(args, argv: list[str] | None) -> None:
         print("update check skipped (GitHub unreachable)", file=sys.stderr)
         return
     if remote == local:
-        print(f"marc_repair is up to date ({local[:12]})", file=sys.stderr)
+        print(f"marc_repair is up to date ({_label(local)})", file=sys.stderr)
         return
     if not want_update:
         if _interactive():

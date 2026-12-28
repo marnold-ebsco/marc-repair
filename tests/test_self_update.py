@@ -126,6 +126,15 @@ def test_git_checkout_never_updates(tmp_path, monkeypatch, capsys):
 
 def test_up_to_date_says_so(tmp_path, monkeypatch, capsys):
     _setup(tmp_path, monkeypatch, remote="aaa111aaa111")
+    monkeypatch.setattr(su, "commit_date", lambda sha: "2026-12-18")
+    su.handle(_args(), [])
+    assert ("marc_repair is up to date (aaa111aaa111, committed 2026-12-18)"
+            in capsys.readouterr().err)
+
+
+def test_up_to_date_without_date(tmp_path, monkeypatch, capsys):
+    _setup(tmp_path, monkeypatch, remote="aaa111aaa111")
+    monkeypatch.setattr(su, "commit_date", lambda sha: "")
     su.handle(_args(), [])
     assert "marc_repair is up to date (aaa111aaa111)" in capsys.readouterr().err
 
