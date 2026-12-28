@@ -998,8 +998,9 @@ HOLDINGS_ROWS = [
         "-- (unlogged)", "--", "--", "-- (no switch -- always runs)",
     ),
     CategoryRow(
-        "863/864/865/866/867/868 (Enumeration and Chronology / Textual "
-        "Holdings) missing required $a", "Removed field", "Yes, always",
+        "866/867/868 (Textual Holdings) and 863/864/865 (Enumeration and "
+        "Chronology) missing required $a (863/864/865 are kept if $i has "
+        "content)", "Removed field", "Yes, always",
         "`field_removed_because_missing_a`", "FIXED/REQUIRES ATTENTION",
         "**Yes**",
         "-- (no switch -- always runs and always logged); see "

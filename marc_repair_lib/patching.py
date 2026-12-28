@@ -1322,6 +1322,17 @@ HOLDINGS_CAPTION_PATTERN_TAGS = {"853", "854", "855"}
 HOLDINGS_CAPTION_PATTERN_VALID_CODES = frozenset({"a", "g", "i"})
 
 
+#: Holdings 863/864/865 (Enumeration and Chronology) with no usable $a are
+#: kept when they still carry chronology in $i (e.g. `$i1886-1889$j07-04`):
+#: real holdings data, same reasoning as 853/854/855 above. Only a field
+#: with neither $a nor $i (just $8/$w/$z, or empty) is removed.
+#: (Not yet confirmed by a live FOLIO import -- see HANDOFF.)
+HOLDINGS_ENUM_CHRON_TAGS = {"863", "864", "865"}
+
+
+HOLDINGS_ENUM_CHRON_VALID_CODES = frozenset({"a", "i"})
+
+
 DEFAULT_STANDARD_MARC_FIELDS_FILE = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "standard_marc_fields.txt"
 )

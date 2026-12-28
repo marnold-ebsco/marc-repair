@@ -6,6 +6,13 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## DONE 2026-12-28 -- holdings 863/864/865 without `$a` kept when `$i` has content (committed on `main`)
+- Trigger: `pitt_checkin-records.mrc` (2,669 holdings records) logged `removed =863/864/865 ... (missing required $a; content discarded)`. Most of the ~250 discarded fields carried real chronology (`$i1886-1889$j07-04$k5-20`) with only an empty `$a`.
+- Change: 863/864/865 are now checked against {`$a`, `$i`} (`HOLDINGS_ENUM_CHRON_TAGS` / `HOLDINGS_ENUM_CHRON_VALID_CODES` in `patching.py`, called from `cli.py`), the same idea as 853/854/855's {a,g,i}. 866/867/868 unchanged (`$a` only).
+- Still removed and logged: fields with neither `$a` nor `$i` content (link-only `$8`, `$8$w`, empty `$i`). Pitt file: removals 863-868 fell ~250 -> 63.
+- NOT VERIFIED: no live FOLIO import of an 863 with `$i` but no `$a`. The assumption rests on the 853-855 precedent. Test it on a tenant, as was done for bib 7xx (see "FOLIO load results depend on the tenant's stored mapping rules").
+- Test: `test_863_without_a_kept_when_chronology_present`; docs regenerated (`docs/REPAIR_CATEGORIES.md`).
+
 ## DONE 2026-12-23 -- stale-venv detection (pushed `823a3ca`)
 
 Cause: install.sh builds the venv with plain `python3 -m venv`; on a mise machine `python3` is a floating alias, so after it

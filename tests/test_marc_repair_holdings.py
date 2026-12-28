@@ -488,6 +488,21 @@ class TestRepairHoldingsRecords:
         assert not any(f.tag == "85Z" for f in results[1].fields)
         assert sum(1 for f in results[0].fields if f.tag.startswith("9")) == 100
 
+    def test_863_without_a_kept_when_chronology_present(self, tmp_path):
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+            m.Field_("863", "  ", [("8", "1.1"), ("a", ""), ("i", "2016"), ("j", "04")]),
+            m.Field_("864", "  ", [("8", "1.1"), ("w", "g")]),
+        ]
+        result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        parsed_out = m.read_intact_record(out.read_bytes().decode("utf-8"))
+        assert any(f.tag == "863" and ("i", "2016") in f.subfields for f in parsed_out.fields)
+        assert not any(f.tag == "864" for f in parsed_out.fields)
+        assert content.count("content discarded") == 1
+
     def test_missing_004_flagged_not_fixed(self, tmp_path):
         fields = [
             m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),

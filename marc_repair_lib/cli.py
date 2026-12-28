@@ -92,6 +92,8 @@ from .patching import (
     HOLDINGS_008_LENGTH,
     HOLDINGS_CAPTION_PATTERN_TAGS,
     HOLDINGS_CAPTION_PATTERN_VALID_CODES,
+    HOLDINGS_ENUM_CHRON_TAGS,
+    HOLDINGS_ENUM_CHRON_VALID_CODES,
     NON_STANDARD_FIELD_CATEGORY,
     NonStandardFieldTally,
     UNMAPPED_FIELD_CATEGORY,
@@ -942,7 +944,14 @@ def repair_holdings_records(
             for detail in strip_invalid_subfield_codes(parsed):
                 log("removed_invalid_subfield", True, i, rec_id, detail)
             if on("strip_missing_required_a"):
-                for detail in strip_missing_required_a(parsed, holdings_required_a_tags):
+                for detail in strip_missing_required_a(
+                    parsed, holdings_required_a_tags - HOLDINGS_ENUM_CHRON_TAGS,
+                ):
+                    log("field_removed_because_missing_a", True, i, rec_id, detail)
+                for detail in strip_missing_required_a(
+                    parsed, HOLDINGS_ENUM_CHRON_TAGS,
+                    valid_codes=HOLDINGS_ENUM_CHRON_VALID_CODES,
+                ):
                     log("field_removed_because_missing_a", True, i, rec_id, detail)
                 for detail in strip_missing_required_a(
                     parsed, HOLDINGS_CAPTION_PATTERN_TAGS,
