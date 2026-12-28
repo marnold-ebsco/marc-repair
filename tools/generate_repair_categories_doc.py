@@ -1140,11 +1140,24 @@ HOLDINGS_ROWS = [
         "already taken elsewhere in the file)",
     ),
     CategoryRow(
-        "MARC-8 escape sequence present", "Flagged only, no change",
-        "detect-only (transcoding skipped)", "`holdings_escape_sequence`",
+        "MARC-8 escape sequence present, record converted", "MARC-8 -> UTF-8 conversion",
+        "**Yes** (`--no-transcode-holdings-marc8` to disable)",
+        "`transcoded_marc8`, `removed_untranscodable_subfield`, `transcode_marc8_failed`",
+        "NO DATA LOSS (a subfield that cannot be converted is DATA LOSS)", "**Yes**",
+        "`--no-transcode-holdings-marc8`",
+    ),
+    CategoryRow(
+        "MARC-8 escape sequence still present after conversion", "Flagged only, no change",
+        "detect-only", "`holdings_escape_sequence`",
         "NOT FIXED", "**Yes**",
-        "-- (detect-only, no switch -- holdings records are never MARC-8 "
-        "transcoded)",
+        "`--no-check-holdings-escape-sequences`",
+    ),
+    CategoryRow(
+        "Holdings record with several 008s, exactly one of holdings layout",
+        "The other 008s (a bib 008 copied in) removed, quoted in full",
+        "**Yes** (`--no-remove-non-holdings-008` to disable)",
+        "`removed_non_holdings_008`", "FIXED/REQUIRES ATTENTION", "**Yes**",
+        "`--no-remove-non-holdings-008`",
     ),
     CategoryRow(
         "Null identifier (a subfield with no data at all), on any "

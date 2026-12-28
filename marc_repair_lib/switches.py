@@ -241,6 +241,13 @@ SWITCHES: tuple[Switch, ...] = (
        "holdings_856_missing_u", "--check-holdings-856-missing-u --no-check-holdings-856-missing-u",
        help="recode an unambiguous 856 URL (in any subfield) to $u, and flag the rest (an 856 "
        "with no $u)"),
+    _s("remove_non_holdings_008", "remove-non-holdings-008", True, "holdings",
+       "removed_non_holdings_008",
+       help="when a holdings record has several 008s and exactly one has a holdings layout, "
+       "remove the others (a bib 008 copied in)"),
+    _s("transcode_holdings_marc8", "transcode-holdings-marc8", True, "holdings",
+       "transcoded_marc8 transcode_marc8_failed removed_untranscodable_subfield",
+       help="convert MARC-8 to UTF-8 in a holdings record that contains an ESC (0x1B) byte"),
     _s("check_holdings_escape_sequences", "check-holdings-escape-sequences", True, "holdings",
        "holdings_escape_sequence", help="flag a record containing an ESC (0x1B) byte"),
     _s("check_holdings_missing_004", "check-holdings-missing-004", True, "holdings",
@@ -257,11 +264,12 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "merge_duplicate_040", "move_duplicate_100_to_700", "move_duplicate_240_to_730",
         "move_duplicate_245_to_246", "recode_misfiled_duplicate_245",
         "strip_duplicate_non_repeatable_fields", "merge_duplicate_010",
+        "remove_non_holdings_008",
     ),
     "marc8-encoding": (
         "transcode_marc8", "fix_marc8_diacritic_escapes", "marc8_corpus_lookup", "fix_mojibake",
         "fix_record_encoding", "check_dangling_marc8_accent", "fix_marc8_marker_accents",
-        "fix_misread_marc8_accents",
+        "fix_misread_marc8_accents", "transcode_holdings_marc8",
     ),
     "normalization": (
         "normalize_smart_characters", "strip_control_chars", "normalize_subfield_9",

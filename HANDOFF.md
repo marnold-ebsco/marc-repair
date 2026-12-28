@@ -6,6 +6,14 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## DONE 2026-12-28 (2) -- holdings: bib-side fixes ported after the Pitt check-in log review (committed on `main`, NOT pushed)
+- Source: re-ran `pitt_checkin-records.mrc` (`--profile mark-holdings`); every record had TWO 008s (a copied-in 40-byte bib serial 008 plus the holdings 008), all leaders have byte 9 blank (MARC-8), 001 = 004 = bib number on every record.
+- `--remove-non-holdings-008` (group duplicate-fields, default on, `removed_non_holdings_008`, POSSIBLE DATA LOSS, original quoted): with several 008s and exactly ONE holdings-layout (008/06 in `012345u|`, 008/07 in `cdefghmnpquz|`) drop the others. Ambiguous records are left alone. Pitt: 2,669 removals.
+- `--transcode-holdings-marc8` (group marc8-encoding, default ON as requested): runs `transcode_marc8_to_utf8` on a holdings record containing ESC. Failure -> `transcode_marc8_failed` + the old `holdings_escape_sequence` flag; a record that already declares UTF-8 (leader/09 `a`) is a no-op and is still flagged. Pitt: 1 record (`May 2013\x1b(N[\x1b(BD`) converted; NOT checked against a FOLIO load. Other records are not transcoded (no ESC), and the output leaders are unchanged for them.
+- Log: link-only (only `$8`) 863-868 removals counted, not listed (57 of 64 on Pitt); `duplicate_identifier` adds a note when 001 equals the 004; a 008 truncation whose cut-off tail is all blanks is now `fixed_008_length` (no data loss), not `truncated_008` (bib too).
+- OPEN: Pitt holdings share the bib number as 001 (508 ids on 1,188 records) -- check what FOLIO does with duplicate holdings HRIDs before loading. Not changed.
+- Tests: 5 new in `test_marc_repair_holdings.py`, one updated in `test_marc_repair_core.py`; 1526 pass; docs regenerated.
+
 ## DONE 2026-12-28 -- holdings 863/864/865 without `$a` kept when `$i` has content (committed on `main`)
 - Trigger: `pitt_checkin-records.mrc` (2,669 holdings records) logged `removed =863/864/865 ... (missing required $a; content discarded)`. Most of the ~250 discarded fields carried real chronology (`$i1886-1889$j07-04$k5-20`) with only an empty `$a`.
 - Change: 863/864/865 are now checked against {`$a`, `$i`} (`HOLDINGS_ENUM_CHRON_TAGS` / `HOLDINGS_ENUM_CHRON_VALID_CODES` in `patching.py`, called from `cli.py`), the same idea as 853/854/855's {a,g,i}. 866/867/868 unchanged (`$a` only).

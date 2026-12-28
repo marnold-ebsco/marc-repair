@@ -196,7 +196,9 @@ infer it from a category's DATA LOSS/POSSIBLE DATA LOSS label alone.
 | 852 subfield present but with no data at all (e.g. a bare $2), other than $h -- already handled specifically above | Subfield removed; rest of the field left as-is | Yes, always | `removed_empty_852_subfield` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
 | Invalid (non-numeric) tag -> 9XX rename | Renamed field tag | Yes, always | `invalid_tag` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
 | Invalid tag, no 9XX slot free | Field removed entirely (full-file rewrite) | (fallback) | `unfixed_non_numeric_tag` | FIXED/REQUIRES ATTENTION | **Yes** | -- (no switch -- depends only on whether every 900-999 tag is already taken elsewhere in the file) |
-| MARC-8 escape sequence present | Flagged only, no change | detect-only (transcoding skipped) | `holdings_escape_sequence` | NOT FIXED | **Yes** | -- (detect-only, no switch -- holdings records are never MARC-8 transcoded) |
+| MARC-8 escape sequence present, record converted | MARC-8 -> UTF-8 conversion | **Yes** (`--no-transcode-holdings-marc8` to disable) | `transcoded_marc8`, `removed_untranscodable_subfield`, `transcode_marc8_failed` | NO DATA LOSS (a subfield that cannot be converted is DATA LOSS) | **Yes** | `--no-transcode-holdings-marc8` |
+| MARC-8 escape sequence still present after conversion | Flagged only, no change | detect-only | `holdings_escape_sequence` | NOT FIXED | **Yes** | `--no-check-holdings-escape-sequences` |
+| Holdings record with several 008s, exactly one of holdings layout | The other 008s (a bib 008 copied in) removed, quoted in full | **Yes** (`--no-remove-non-holdings-008` to disable) | `removed_non_holdings_008` | FIXED/REQUIRES ATTENTION | **Yes** | `--no-remove-non-holdings-008` |
 | Null identifier (a subfield with no data at all), on any field OTHER than 852 -- which has its own specific fixes for the same problem (see the $h and $b/$c rows above) | Subfield removed | Yes, always | `removed_null_identifier` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- |
 | Missing 004 (link to bib record) | Flagged only, no change | detect-only | `holdings_missing_004` | NOT FIXED | **Yes** | -- (detect-only, no switch) |
 | Multiple 004 fields (link to bib record) | First 004 kept on this record; every additional 004 becomes its own duplicate holdings record (every other field duplicated verbatim), written to a separate `_additional004s` file rather than the main output -- "-2", "-3", etc. appended to field 001 so they no longer share one identifier (see `split_holdings_multiple_004`) | Yes, always | `holdings_multiple_004` | INFORMATIONAL | No -- INFORMATIONAL categories are never listed in full, not even via --log-full | -- (no switch -- always runs and always logged) |
@@ -308,6 +310,8 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 | `--split-multiple-004` | holdings | on | `split_multiple_004` | `holdings_multiple_004` |  |
 | `--check-853-missing-8` | holdings | on | `check_853_missing_8` | `holdings_853_missing_8` |  |
 | `--fix-holdings-856-missing-u` | holdings | on | `fix_holdings_856_missing_u` | `holdings_856_missing_u` | `--check-holdings-856-missing-u`, `--no-check-holdings-856-missing-u` |
+| `--remove-non-holdings-008` | holdings | on | `remove_non_holdings_008` | `removed_non_holdings_008` |  |
+| `--transcode-holdings-marc8` | holdings | on | `transcode_holdings_marc8` | `transcoded_marc8`, `transcode_marc8_failed`, `removed_untranscodable_subfield` |  |
 | `--check-holdings-escape-sequences` | holdings | on | `check_holdings_escape_sequences` | `holdings_escape_sequence` |  |
 | `--check-holdings-missing-004` | holdings | on | `check_holdings_missing_004` | `holdings_missing_004` |  |
 
@@ -318,8 +322,8 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 
 | Group | Members |
 |---|---|
-| `--group-duplicate-fields` | `--merge-duplicate-040`, `--move-duplicate-100-to-700`, `--move-duplicate-240-to-730`, `--move-duplicate-245-to-246`, `--recode-misfiled-duplicate-245`, `--remove-duplicate-non-repeatable-fields`, `--merge-duplicate-010` |
-| `--group-marc8-encoding` | `--transcode-marc8`, `--fix-marc8-diacritic-escapes`, `--marc8-corpus-lookup`, `--fix-mojibake`, `--fix-record-encoding`, `--check-dangling-marc8-accent`, `--fix-marc8-marker-accents`, `--fix-misread-marc8-accents` |
+| `--group-duplicate-fields` | `--merge-duplicate-040`, `--move-duplicate-100-to-700`, `--move-duplicate-240-to-730`, `--move-duplicate-245-to-246`, `--recode-misfiled-duplicate-245`, `--remove-duplicate-non-repeatable-fields`, `--merge-duplicate-010`, `--remove-non-holdings-008` |
+| `--group-marc8-encoding` | `--transcode-marc8`, `--fix-marc8-diacritic-escapes`, `--marc8-corpus-lookup`, `--fix-mojibake`, `--fix-record-encoding`, `--check-dangling-marc8-accent`, `--fix-marc8-marker-accents`, `--fix-misread-marc8-accents`, `--transcode-holdings-marc8` |
 | `--group-normalization` | `--normalize-smart-characters`, `--remove-control-chars`, `--normalize-subfield-9`, `--fix-bad-indicators`, `--fix-008-length`, `--fix-invalid-leader-bytes`, `--fix-misaligned-008`, `--fix-language-code-case`, `--split-041-language-codes` |
 | `--group-structural-salvage` | `--reattach-orphaned-fields`, `--fix-invalid-tags`, `--fix-misplaced-subfield-codes`, `--remove-empty-fields`, `--remove-null-identifiers`, `--remove-whitespace-only-subfields` |
 | `--group-placeholders` | `--add-default-245`, `--add-default-008`, `--add-missing-852-location`, `--add-missing-852c` |

@@ -1560,9 +1560,13 @@ class TestLossSplitCategories:
     def test_008_padded_vs_truncated(self):
         from marc_repair_lib import cli
         padded = "008 was 10 bytes (must be exactly 40); padded to 40; original content: 'x'"
-        cut = "008 was 50 bytes (must be exactly 40); truncated to 40; original content: 'x'"
+        cut = (f"008 was 50 bytes (must be exactly 40); truncated to 40; original "
+               f"content: '{'x' * 40}{'y' * 10}'")
+        blank_tail = (f"008 was 50 bytes (must be exactly 40); truncated to 40; original "
+                      f"content: '{'x' * 40}{' ' * 10}'")
         assert cli._008_length_category(padded) == "fixed_008_length"
         assert cli._008_length_category(cut) == "truncated_008"
+        assert cli._008_length_category(blank_tail) == "fixed_008_length"
 
     def test_duplicate_recode_dropped_vs_kept(self):
         from marc_repair_lib import cli

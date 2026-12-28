@@ -1,0 +1,2 @@
+record	001	245
+1	ks-deleted	Deleted record.

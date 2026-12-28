@@ -1083,6 +1083,42 @@ def add_default_holdings_008(parsed: ParsedRecord) -> list[str]:
     return []
 
 
+#: 008/06 and 008/07 of a HOLDINGS 008 (receipt/acquisition status, acquisition
+#: method). A bibliographic 008 has a date type there (b c d e i k m n p q r s t
+#: u |) and a digit or blank in 07, so the two layouts rarely overlap.
+_HOLDINGS_008_STATUS = frozenset("012345u|")
+_HOLDINGS_008_METHOD = frozenset("cdefghmnpquz|")
+
+
+def _looks_like_holdings_008(content: str) -> bool:
+    return len(content) >= 8 and content[6] in _HOLDINGS_008_STATUS \
+        and content[7] in _HOLDINGS_008_METHOD
+
+
+def drop_non_holdings_008(parsed: ParsedRecord) -> list[str]:
+    """A holdings record with several 008s, exactly one of which has a
+    holdings layout (see `_looks_like_holdings_008`): drop the others (a
+    bibliographic 008 copied in by the source system). Does nothing when
+    there is not exactly one holdings-style 008, so an ambiguous record is
+    left for the length fix as before. The removed 008 is quoted in full
+    (category "removed_non_holdings_008")."""
+    f008 = [f for f in parsed.fields if f.tag == "008" and f.is_control()]
+    if len(f008) < 2:
+        return []
+    keep = [f for f in f008 if _looks_like_holdings_008(f.content or "")]
+    if len(keep) != 1:
+        return []
+    details = []
+    for f in f008:
+        if f is not keep[0]:
+            details.append(
+                f"removed 008 {f.content!r} (not holdings layout); kept the "
+                f"holdings 008 {keep[0].content!r}"
+            )
+    parsed.fields = [f for f in parsed.fields if f is keep[0] or f not in f008]
+    return details
+
+
 #: Placeholder 245 (title statement) for records missing one entirely --
 #: a real ILS import will often outright reject a record with no title at
 #: all, so a placeholder that flags itself as such ("No title") is safer

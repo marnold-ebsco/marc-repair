@@ -107,6 +107,7 @@ from .patching import (
     add_default_008,
     add_default_245,
     add_default_holdings_008,
+    drop_non_holdings_008,
     Location852cSuggester,
     add_missing_852c,
     dedupe_010_fields,
@@ -231,9 +232,35 @@ def _untranscodable_category(detail: str) -> str:
     return "recovered_untranscodable_subfield"
 
 
+def _parsed_has_escape(parsed: ParsedRecord) -> bool:
+    """Does any field of this record still hold a raw ESC (0x1B) byte?"""
+    return any(
+        ESCAPE in (f.content or "") or any(ESCAPE in data for _, data in (f.subfields or []))
+        for f in parsed.fields
+    )
+
+
+_LINK_ONLY_BODY_RE = re.compile(r"\$(.)([^$]*)")
+
+
+def _holdings_missing_a_detail(detail: str) -> str:
+    """Mark a removed 863-868 field that held nothing but $8 link numbers
+    (every other subfield empty) so the report counts it instead of listing it."""
+    head = detail.split("\t", 1)[0]
+    body = head[len("removed =000  XX"):] if head.startswith("removed =") else ""
+    tokens = _LINK_ONLY_BODY_RE.findall(body)
+    if tokens and all(code == "8" or not data.strip() for code, data in tokens):
+        return "link-only " + detail
+    return detail
+
+
 def _008_length_category(detail: str) -> str:
-    """A truncated 008 lost its trailing bytes; a padded one lost nothing."""
+    """A truncated 008 lost its trailing bytes; a padded one lost nothing, and
+    neither did one whose cut-off tail was all blanks."""
     if "; truncated to " in detail:
+        m_len = re.search(r"truncated to (\d+); original content: '(.*)'", detail)
+        if m_len and not m_len.group(2)[int(m_len.group(1)):].strip():
+            return "fixed_008_length"
         return "truncated_008"
     return "fixed_008_length"
 
@@ -503,6 +530,9 @@ _HOLDINGS_ALWAYS_ACTIVE_CATEGORIES = {
     "unfixable",
     "padded_indicators",
     "holdings_escape_sequence",
+    "transcoded_marc8",
+    "removed_untranscodable_subfield",
+    "removed_non_holdings_008",
     "fixed_mojibake",
     "holdings_leader_byte_defaulted",
     "normalized_subfield_9_to_0",
@@ -906,13 +936,30 @@ def repair_holdings_records(
                     f"directory length limit -- truncated to {after} bytes "
                     f"(dropped tail starts: {tail!r})",
                 )
-            if ESCAPE in rec_text and on("check_holdings_escape_sequences"):
+            has_escape = ESCAPE in rec_text
+            if has_escape and on("transcode_holdings_marc8"):
+                try:
+                    transcoded, removed_untranscodable = transcode_marc8_to_utf8(parsed)
+                except (UnicodeDecodeError, RuntimeError) as exc:
+                    # parsed is left untouched on failure; the ESC is flagged below
+                    log(
+                        "transcode_marc8_failed", False, i, record_identifier(parsed),
+                        f"could not transcode MARC-8 -> UTF-8: {exc}",
+                    )
+                else:
+                    rec_id = record_identifier(parsed)
+                    for detail in removed_untranscodable:
+                        log("removed_untranscodable_subfield", True, i, rec_id, detail)
+                    if transcoded:
+                        log("transcoded_marc8", True, i, rec_id, "transcoded MARC-8 -> UTF-8")
+                    has_escape = _parsed_has_escape(parsed)
+            if has_escape and on("check_holdings_escape_sequences"):
                 rec_id = record_identifier(parsed)
                 log(
                     "holdings_escape_sequence", False, i, rec_id,
                     "contains an ESC (0x1B) byte -- possible unconverted MARC-8 "
-                    "escape sequence (not transcoded -- MARC-8-to-UTF-8 conversion "
-                    "is skipped for holdings records for now)",
+                    "escape sequence (MARC-8-to-UTF-8 conversion was not applied: "
+                    "switched off, failed, or the record already declares UTF-8)",
                 )
             rec_id = record_identifier(parsed)
             if on("check_deleted_records"):
@@ -947,19 +994,25 @@ def repair_holdings_records(
                 for detail in strip_missing_required_a(
                     parsed, holdings_required_a_tags - HOLDINGS_ENUM_CHRON_TAGS,
                 ):
-                    log("field_removed_because_missing_a", True, i, rec_id, detail)
+                    log("field_removed_because_missing_a", True, i, rec_id,
+                        _holdings_missing_a_detail(detail))
                 for detail in strip_missing_required_a(
                     parsed, HOLDINGS_ENUM_CHRON_TAGS,
                     valid_codes=HOLDINGS_ENUM_CHRON_VALID_CODES,
                 ):
-                    log("field_removed_because_missing_a", True, i, rec_id, detail)
+                    log("field_removed_because_missing_a", True, i, rec_id,
+                        _holdings_missing_a_detail(detail))
                 for detail in strip_missing_required_a(
                     parsed, HOLDINGS_CAPTION_PATTERN_TAGS,
                     valid_codes=HOLDINGS_CAPTION_PATTERN_VALID_CODES,
                 ):
-                    log("field_removed_because_missing_a", True, i, rec_id, detail)
+                    log("field_removed_because_missing_a", True, i, rec_id,
+                        _holdings_missing_a_detail(detail))
             if on("strip_empty_fields"):
                 strip_empty_fields(parsed)
+            if on("remove_non_holdings_008"):
+                for detail in drop_non_holdings_008(parsed):
+                    log("removed_non_holdings_008", True, i, rec_id, detail)
             if on("add_default_008"):
                 for detail in add_default_holdings_008(parsed):
                     log("added_default_008", True, i, rec_id, detail)

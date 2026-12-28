@@ -53,6 +53,7 @@ _FIXED_REQUIRES_ATTENTION = {
     "trimmed_oversized_record",
     "removed_existing_002",
     "field_removed_because_missing_a",
+    "removed_non_holdings_008",
     "removed_7xx_missing_a",
     "removed_1xx_without_name",
     "removed_bad_call_number",
@@ -310,6 +311,9 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "field_removed_because_missing_a": "A holdings heading or caption field lacked a non-empty, "
     "non-punctuation-only $a -- the whole field removed. (Bib 1xx/6xx are only flagged, see "
     "missing_required_a_flagged; a bib 700/710/711/720 is logged as removed_7xx_missing_a.)",
+    "removed_non_holdings_008": "A holdings record had more than one 008 and exactly one had a holdings "
+    "layout (008/06 receipt status, 008/07 acquisition method) -- the others (a bibliographic 008 "
+    "copied in) were removed. Each removed 008 is quoted in full.",
     "removed_unusable_1xx_a": "A 100, 110 or 111 had a $a that FOLIO cannot build a name from (only blank characters, "
     "tab/newline included, or just one . , or \\ left after trimming) and no other name "
     "subfield, which FOLIO rejects the record over. A $a of - or () or a no-break space "
@@ -454,8 +458,8 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "any other field's own $6 back-reference.",
     "invalid_isbn_issn_checksum": "An 020/022 $a's check digit doesn't match the rest of the number.",
     "holdings_escape_sequence": "A holdings record contains a raw ESC (0x1B) byte -- likely an "
-    "un-transcoded MARC-8 escape sequence (MARC-8-to-UTF-8 conversion is "
-    "currently skipped for holdings).",
+    "un-transcoded MARC-8 escape sequence (MARC-8-to-UTF-8 conversion was not "
+    "applied: switched off, failed, or the record already declares UTF-8).",
     "transcode_marc8_failed": "MARC-8-to-UTF-8 transcoding failed for this record's content -- left as "
     "MARC-8, error recorded.",
     "added_001_from_sirsi_035": "--source-system sirsi: the record had no 001, so one was built from, in "
@@ -708,6 +712,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "duplicate_identifier": "POSSIBLE DATA LOSS",
     "removed_non_repeatable_duplicate": "POSSIBLE DATA LOSS",
     "field_removed_because_missing_a": "POSSIBLE DATA LOSS",
+    "removed_non_holdings_008": "POSSIBLE DATA LOSS",
     "removed_7xx_missing_a": "POSSIBLE DATA LOSS",
     "removed_1xx_without_name": "POSSIBLE DATA LOSS",
     "missing_required_a_flagged": "NO DATA LOSS",
@@ -847,6 +852,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "merged_duplicate_040",
     "removed_non_repeatable_duplicate",
     "field_removed_because_missing_a",
+    "removed_non_holdings_008",
     "removed_7xx_missing_a",
     "removed_1xx_without_name",
     "flagged_880_missing_6",
@@ -902,6 +908,8 @@ _SUMMARIZE_FIXED_ENTRIES = {
 #: text, which are only counted (category -> (listed prefix, what the count line says)).
 _COUNT_UNLESS_DETAIL_STARTS = {
     "fixed_misaligned_008": ("008 had 4 extra blanks", "realigned at 008/11"),
+    "field_removed_because_missing_a": (
+        "removed =", "had a field removed that held only an $8 link and no content"),
 }
 
 _SUMMARIZE_NO_DATA_LOSS_ENTRIES = {

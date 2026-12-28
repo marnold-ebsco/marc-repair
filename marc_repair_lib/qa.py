@@ -575,9 +575,18 @@ def find_duplicate_identifiers(
         # "positions" are the record order in the file (the
         # number the log prefixes each line with), NOT a record number.
         lines = []
+        same_as_004 = 0
         for idx, length in occurrences:
             more = f", 004 {extra[idx]}" if extra and extra.get(idx) else ""
+            if extra and ident in (extra.get(idx) or "").split(", "):
+                same_as_004 += 1
             lines.append(f"\t\tposition {idx} (length {length}{more})")
+        if same_as_004:
+            lines.append(
+                f"\t\tnote: the 001 equals the 004 (the bib record's number) on "
+                f"{same_as_004} of {len(occurrences)} record(s) -- the bib number was "
+                "used as the holdings 001, so each bib's holdings share one 001"
+            )
         entries.append(LogEntry(
             "duplicate_identifier", False, ts, occurrences[0][0], ident,
             f"identifier used on {len(occurrences)} records\n" + "\n".join(lines),

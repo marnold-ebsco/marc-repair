@@ -503,6 +503,71 @@ class TestRepairHoldingsRecords:
         assert not any(f.tag == "864" for f in parsed_out.fields)
         assert content.count("content discarded") == 1
 
+    def test_bib_style_008_dropped_holdings_008_kept(self, tmp_path):
+        bib008 = "750806c19399999nyumr1p       0   a0eng d"
+        hold008 = "9404274u    6   2003uu                  "
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content=bib008),
+            m.Field_("008", None, None, content=hold008),
+            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+        ]
+        result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
+        parsed_out = m.read_intact_record(out.read_bytes().decode("utf-8"))
+        f008 = [f.content for f in parsed_out.fields if f.tag == "008"]
+        assert f008 == [hold008[:m.HOLDINGS_008_LENGTH]]
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "removed_non_holdings_008" in content and bib008 in content
+
+    def test_blank_008_tail_truncation_is_not_data_loss(self, tmp_path):
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content="9404274u    6   2003uu" + " " * 18),
+            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+        ]
+        result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "truncated_008" not in content
+
+    def test_two_holdings_style_008_left_alone(self, tmp_path):
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content="9404274u    6   2003uu                  "),
+            m.Field_("008", None, None, content="9404275u    6   2003uu                  "),
+            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+        ]
+        result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
+        parsed_out = m.read_intact_record(out.read_bytes().decode("utf-8"))
+        assert sum(1 for f in parsed_out.fields if f.tag == "008") == 2
+
+    def test_link_only_863_removal_counted_not_listed(self, tmp_path):
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+            m.Field_("863", "  ", [("8", "100.1")]),
+            m.Field_("864", "  ", [("8", "1.1"), ("w", "g")]),
+        ]
+        result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "$8100.1" not in content
+        assert "had a field removed that held only an $8 link and no content -- NO DATA LOSS (not listed)" in content
+        assert "removed =864" in content
+
+    def test_marc8_escape_in_holdings_transcoded(self, tmp_path):
+        fields = [
+            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123"),
+                                   ("z", "Caf\x1b(B\xe2e")]),
+        ]
+        marc8_leader = _HOLDINGS_LEADER[:9] + " " + _HOLDINGS_LEADER[10:]
+        result, out, log = self._run(
+            tmp_path, [self._holdings_record(fields=fields, leader=marc8_leader)])
+        assert b"\x1b" not in out.read_bytes()
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "transcoded_marc8" in content
+
     def test_missing_004_flagged_not_fixed(self, tmp_path):
         fields = [
             m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
