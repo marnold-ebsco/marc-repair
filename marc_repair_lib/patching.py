@@ -413,13 +413,24 @@ def fix_missing_852_location(parsed: ParsedRecord) -> list[str]:
     """
     target_code = "c" if _is_wms_holdings_record(parsed) else "b"
     details = []
-    for f in parsed.fields:
-        if f.tag != "852" or f.is_control():
-            continue
+    f852s = [f for f in parsed.fields if f.tag == "852" and not f.is_control()]
+    for f in f852s:
         if any(
             code in ("a", "b", "c") and data and not _is_punctuation_only(data)
             for code, data in f.subfields
         ):
+            continue
+        if any(
+            g is not f and any(
+                code in ("a", "b", "c") and data and not _is_punctuation_only(data)
+                for code, data in g.subfields
+            )
+            for g in f852s
+        ):
+            # another 852 on this record carries the real location --
+            # never invent a placeholder for this one (it is a note-only
+            # 852; `split_holdings_multiple_852` folds its notes into the
+            # real one).
             continue
         if any(code == target_code for code, _ in f.subfields):
             f.subfields = [
@@ -674,6 +685,7 @@ def split_holdings_multiple_852(parsed: ParsedRecord) -> tuple[list[ParsedRecord
     if len(indices_852) <= 1:
         return [parsed], []
     incomplete_details = []
+    dropped_notes: list[tuple[str, str]] = []
     valid_indices = []
     for i in indices_852:
         f = parsed.fields[i]
@@ -684,6 +696,9 @@ def split_holdings_multiple_852(parsed: ParsedRecord) -> tuple[list[ParsedRecord
             valid_indices.append(i)
             continue
         body = "".join(f"${code}{data}" for code, data in f.subfields)
+        dropped_notes.extend(
+            ("z", data) for code, data in f.subfields if code == "z" and data.strip()
+        )
         incomplete_details.append(
             f"removed 852 with no $b (Sublocation) or $c (Shelving location): "
             f"={f.tag}  {f.indicators}{body}"
@@ -693,6 +708,15 @@ def split_holdings_multiple_852(parsed: ParsedRecord) -> tuple[list[ParsedRecord
         fields = [f for _, f in other_fields]
         if valid_indices:
             keep_idx = valid_indices[0]
+            if dropped_notes:
+                # keep the dropped 852s' $z notes on the one real 852
+                parsed.fields[keep_idx].subfields = (
+                    list(parsed.fields[keep_idx].subfields) + dropped_notes
+                )
+                incomplete_details = [
+                    d + " -- its $z note(s) were moved to the remaining 852"
+                    for d in incomplete_details
+                ]
             insert_at = sum(1 for i, _ in other_fields if i < keep_idx)
             fields.insert(insert_at, parsed.fields[keep_idx])
         record = ParsedRecord(leader=parsed.leader, entries=list(parsed.entries), fields=fields)
