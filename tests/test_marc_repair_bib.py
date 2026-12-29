@@ -5175,6 +5175,18 @@ class TestChunkedWholeFileScans:
         assert small == full
         assert full[2]  # the UTF-8 scan found words, so the comparison means something
 
+    def test_progress_shown_only_for_slow_scans(self, tmp_path, monkeypatch, capsys):
+        from marc_repair_lib import marc8
+        p = self._file(tmp_path, "utf-8")
+        monkeypatch.setattr(marc8, "_SCAN_CHUNK_BYTES", 200)
+        marc8.build_misread_accent_index(p, "utf-8")
+        assert "%" not in capsys.readouterr().err  # fast scan: silent
+        clock = iter(x * 20.0 for x in range(10_000))
+        monkeypatch.setattr(marc8.time, "perf_counter", lambda: next(clock))
+        marc8.build_misread_accent_index(p, "utf-8")
+        err = capsys.readouterr().err
+        assert "100%" in err and "MB)" in err
+
     def test_missing_final_terminator_still_scanned(self, tmp_path, monkeypatch):
         from marc_repair_lib import marc8
         monkeypatch.setattr(marc8, "_SCAN_CHUNK_BYTES", 5)

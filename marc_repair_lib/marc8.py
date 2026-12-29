@@ -8,6 +8,8 @@ import io
 import json
 import os
 import re
+import sys
+import time
 import unicodedata
 from contextlib import redirect_stderr
 
@@ -1155,6 +1157,9 @@ _MARC8_DIACRITIC_BYTE_RE = re.compile("[\xe0-\xfe][A-Za-z]")
 #: Bytes read per chunk by `_iter_record_chunks` (tests shrink this).
 _SCAN_CHUNK_BYTES = 16 * 1024 * 1024
 
+#: A whole-file scan shows a progress bar only once it has run this long.
+_SCAN_PROGRESS_AFTER_SECS = 15.0
+
 
 def _iter_record_chunks(input_path: str, encoding: str, errors: str = "strict"):
     """Yield the file as decoded text, a chunk at a time, each cut just after
@@ -1163,11 +1168,30 @@ def _iter_record_chunks(input_path: str, encoding: str, errors: str = "strict"):
     field spans a record, so scanning chunk by chunk finds the same things
     as scanning the whole text."""
     carry = b""
+    total = os.path.getsize(input_path)
+    is_tty = sys.stderr.isatty()
+    interval = 0.5 if is_tty else 10.0
+    started = last_shown = time.perf_counter()
+    shown = False
+    done = 0
     with open(input_path, "rb") as fh:
         while True:
             block = fh.read(_SCAN_CHUNK_BYTES)
             if not block:
                 break
+            done += len(block)
+            now = time.perf_counter()
+            # silent until the scan has run for 15 seconds
+            if total and now - started >= _SCAN_PROGRESS_AFTER_SECS and now - last_shown >= interval:
+                last_shown = now
+                pct = 100 * done / total
+                fill = int(pct / 5)
+                print(
+                    f"  [{'#' * fill}{'.' * (20 - fill)}] {pct:3.0f}% "
+                    f"({done / 1_000_000:,.0f} of {total / 1_000_000:,.0f} MB)",
+                    end="\r" if is_tty else "\n", file=sys.stderr, flush=True,
+                )
+                shown = True
             block = carry + block
             cut = block.rfind(b"\x1d")
             if cut < 0:
@@ -1175,6 +1199,8 @@ def _iter_record_chunks(input_path: str, encoding: str, errors: str = "strict"):
                 continue
             carry = block[cut + 1:]
             yield block[:cut + 1].decode(encoding, errors)
+    if shown and is_tty:
+        print(file=sys.stderr)  # move off the in-place progress line
     if carry:
         yield carry.decode(encoding, errors)
 
