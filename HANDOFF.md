@@ -9,6 +9,7 @@ current state and open items.
 ## FIX 2026-12-29 (2) -- whole-file accent scans stream instead of reading the file whole (pushed with this note)
 - Bug: on EC2 (15 GiB RAM, no swap) `marc_repair` on a 1.4 GB `a_2026-11-13.mrc` printed "Scanning input file for misread-accent evidence..." then `Killed` (OOM, no traceback). `build_misread_accent_index` read the whole file, decoded it, NFC-copied it, `re.sub`-copied it and built a list of every word.
 - Fix: new `_iter_record_chunks` in `marc_repair_lib/marc8.py` (16 MB chunks cut at 0x1D; `_SCAN_CHUNK_BYTES` is monkeypatchable). `build_misread_accent_index`, `build_marker_accent_index`, `build_marc8_corpus_index` all use it. Tests: `TestChunkedWholeFileScans` (tiny chunks == unchunked; no trailing terminator).
+- Progress bar added to the same helper (`a97d979`): `[####....] 40% (560 of 1,400 MB)`, in place on a tty, a line every 10s when redirected. Silent until a scan has run `_SCAN_PROGRESS_AFTER_SECS` (15s). Byte-based, so no record count needed. Test: `test_progress_shown_only_for_slow_scans`.
 - NOT yet verified on the real 1.4 GB file: update EC2 with the installer and rerun. If still killed, get `sudo dmesg | grep -i 'killed process'`. Other full-file reads elsewhere (e.g. other `fh.read()` on the input) were not audited.
 
 ## FIX 2026-12-29 -- note-only 852s no longer get a `Migration` location (pushed `02e44a9`)
