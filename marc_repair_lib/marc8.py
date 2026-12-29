@@ -1152,6 +1152,33 @@ _MIN_CORPUS_MATCH_FRAGMENT_LEN = 3
 _MARC8_DIACRITIC_BYTE_RE = re.compile("[\xe0-\xfe][A-Za-z]")
 
 
+#: Bytes read per chunk by `_iter_record_chunks` (tests shrink this).
+_SCAN_CHUNK_BYTES = 16 * 1024 * 1024
+
+
+def _iter_record_chunks(input_path: str, encoding: str, errors: str = "strict"):
+    """Yield the file as decoded text, a chunk at a time, each cut just after
+    a record terminator (0x1D, which never occurs inside a record), so the
+    whole-file scans below keep flat memory on huge files. No word or
+    field spans a record, so scanning chunk by chunk finds the same things
+    as scanning the whole text."""
+    carry = b""
+    with open(input_path, "rb") as fh:
+        while True:
+            block = fh.read(_SCAN_CHUNK_BYTES)
+            if not block:
+                break
+            block = carry + block
+            cut = block.rfind(b"\x1d")
+            if cut < 0:
+                carry = block
+                continue
+            carry = block[cut + 1:]
+            yield block[:cut + 1].decode(encoding, errors)
+    if carry:
+        yield carry.decode(encoding, errors)
+
+
 def build_marc8_corpus_index(input_path: str, encoding_used: str) -> _Marc8CorpusIndex:
     """Scan the raw bytes of `input_path` once, up front, for every
     correctly-encoded ANSEL diacritic+letter pair (plain MARC-8, no
@@ -1179,9 +1206,6 @@ def build_marc8_corpus_index(input_path: str, encoding_used: str) -> _Marc8Corpu
     except ImportError:
         return index_exact, index_minus_one
 
-    with open(input_path, "rb") as fh:
-        text = fh.read().decode("latin-1")
-
     # Bound the before/after slices to a short window -- a real word
     # fragment is never more than a few dozen letters long, but
     # `text[:pos]`/`text[pos + 2:]` would otherwise copy an ever-growing
@@ -1192,28 +1216,29 @@ def build_marc8_corpus_index(input_path: str, encoding_used: str) -> _Marc8Corpu
     _MAX_WORD_FRAGMENT_WINDOW = 100
 
     captured_stderr = io.StringIO()
-    for match in _MARC8_DIACRITIC_BYTE_RE.finditer(text):
-        pos = match.start()
-        before_match = re.search(
-            r"[A-Za-z]+$", text[max(0, pos - _MAX_WORD_FRAGMENT_WINDOW):pos]
-        )
-        after_match = re.match(
-            r"[A-Za-z]+", text[pos + 2:pos + 2 + _MAX_WORD_FRAGMENT_WINDOW]
-        )
-        before = before_match.group() if before_match else ""
-        after = after_match.group() if after_match else ""
-        try:
-            with redirect_stderr(captured_stderr):
-                accented = marc8_to_unicode(
-                    text[pos:pos + 2].encode("latin-1"), hide_utf8_warnings=True,
-                )
-        except Exception:
-            continue
-        if len(accented) != 1:
-            continue  # not a clean single accented character -- skip
-        word = before + accented + after
-        index_exact.setdefault((before, after), set()).add(word)
-        index_minus_one.setdefault((before, after[1:]), set()).add(word)
+    for text in _iter_record_chunks(input_path, "latin-1"):
+        for match in _MARC8_DIACRITIC_BYTE_RE.finditer(text):
+            pos = match.start()
+            before_match = re.search(
+                r"[A-Za-z]+$", text[max(0, pos - _MAX_WORD_FRAGMENT_WINDOW):pos]
+            )
+            after_match = re.match(
+                r"[A-Za-z]+", text[pos + 2:pos + 2 + _MAX_WORD_FRAGMENT_WINDOW]
+            )
+            before = before_match.group() if before_match else ""
+            after = after_match.group() if after_match else ""
+            try:
+                with redirect_stderr(captured_stderr):
+                    accented = marc8_to_unicode(
+                        text[pos:pos + 2].encode("latin-1"), hide_utf8_warnings=True,
+                    )
+            except Exception:
+                continue
+            if len(accented) != 1:
+                continue  # not a clean single accented character -- skip
+            word = before + accented + after
+            index_exact.setdefault((before, after), set()).add(word)
+            index_minus_one.setdefault((before, after[1:]), set()).add(word)
     return index_exact, index_minus_one
 
 
@@ -1284,8 +1309,6 @@ def build_marker_accent_index(input_path: str, encoding_used: str) -> _MarkerAcc
         from pymarc.marc8 import marc8_to_unicode
     except ImportError:
         return index
-    with open(input_path, "rb") as fh:
-        text = fh.read().decode("latin-1")
     pair_cache: dict[str, str | None] = {}
 
     def accented(pair: str) -> str | None:
@@ -1298,41 +1321,42 @@ def build_marker_accent_index(input_path: str, encoding_used: str) -> _MarkerAcc
             pair_cache[pair] = out if out is not None and len(out) == 1 else None
         return pair_cache[pair]
 
-    covered = 0
-    for spot in _MARKER_SPOT_RE.finditer(text):
-        start = spot.start() if text[spot.start()] != "\x1b" else spot.start() - 1
-        if start < covered:
-            continue
-        left = _MARKER_LEFT_RE.search(text[max(0, start - 60):start])
-        run = _MARKER_RUN_RE.match(text, start)
-        if run is None:
-            continue
-        covered = run.end()
-        token = (left.group() if left else "") + run.group()
-        token_start = start - len(left.group()) if left else start
-        if token_start > 0 and text[token_start - 1] == "\x1f":
-            token = token[1:]  # the first letter is the subfield code, not the word
-        skeleton = []
-        accents = []
-        usable = True
-        for m in _MARKER_ELEM_RE.finditer(token):
-            if m.group(2):  # a marker in the word: not clean evidence
-                usable = False
-                break
-            if m.group(3):
-                ch = accented(m.group(3) + m.group(4))
-                if ch is None:
+    for text in _iter_record_chunks(input_path, "latin-1"):
+        covered = 0
+        for spot in _MARKER_SPOT_RE.finditer(text):
+            start = spot.start() if text[spot.start()] != "\x1b" else spot.start() - 1
+            if start < covered:
+                continue
+            left = _MARKER_LEFT_RE.search(text[max(0, start - 60):start])
+            run = _MARKER_RUN_RE.match(text, start)
+            if run is None:
+                continue
+            covered = run.end()
+            token = (left.group() if left else "") + run.group()
+            token_start = start - len(left.group()) if left else start
+            if token_start > 0 and text[token_start - 1] == "\x1f":
+                token = token[1:]  # the first letter is the subfield code, not the word
+            skeleton = []
+            accents = []
+            usable = True
+            for m in _MARKER_ELEM_RE.finditer(token):
+                if m.group(2):  # a marker in the word: not clean evidence
                     usable = False
                     break
-                accents.append(ch.lower())
-                skeleton.append(m.group(4).lower() + "\x01")
-            else:
-                skeleton.append(m.group(1).lower())
-        if not usable or not accents or len(skeleton) < _MARKER_MIN_LETTERS:
-            continue
-        counts = index.setdefault("".join(skeleton), {})
-        key = tuple(accents)
-        counts[key] = counts.get(key, 0) + 1
+                if m.group(3):
+                    ch = accented(m.group(3) + m.group(4))
+                    if ch is None:
+                        usable = False
+                        break
+                    accents.append(ch.lower())
+                    skeleton.append(m.group(4).lower() + "\x01")
+                else:
+                    skeleton.append(m.group(1).lower())
+            if not usable or not accents or len(skeleton) < _MARKER_MIN_LETTERS:
+                continue
+            counts = index.setdefault("".join(skeleton), {})
+            key = tuple(accents)
+            counts[key] = counts.get(key, 0) + 1
     return index
 
 
@@ -1419,14 +1443,15 @@ def build_misread_accent_index(input_path: str, encoding_used: str) -> dict[str,
     letter. Empty unless the file was read as UTF-8."""
     if encoding_used != "utf-8":
         return {}
-    with open(input_path, "rb") as fh:
-        text = fh.read().decode("utf-8", errors="replace")
-    text = re.sub("\x1f.", " ", unicodedata.normalize("NFC", text))
     counts: dict[str, int] = {}
-    for word in _MISREAD_WORD_RE.findall(text):
-        if not word.isascii():
-            key = word.lower()
-            counts[key] = counts.get(key, 0) + 1
+
+    for chunk in _iter_record_chunks(input_path, "utf-8", "replace"):
+        text = re.sub("\x1f.", " ", unicodedata.normalize("NFC", chunk))
+        for m in _MISREAD_WORD_RE.finditer(text):
+            word = m.group()
+            if not word.isascii():
+                key = word.lower()
+                counts[key] = counts.get(key, 0) + 1
     return counts
 
 

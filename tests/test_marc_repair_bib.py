@@ -5143,6 +5143,46 @@ class TestMarkerAccents:
         assert "\u207a" in titles2[2]
 
 
+class TestChunkedWholeFileScans:
+    """The whole-file evidence scans stream the file in record-aligned chunks,
+    so a tiny chunk size must give exactly the same index as one big read."""
+
+    @staticmethod
+    def _file(tmp_path, encoding):
+        recs = []
+        for i in range(40):
+            body = ("T\xe8ubingen Jos\u00e9 Abendla\x1bp+\x1bsndische %d" % i)
+            if encoding == "utf-8":
+                body = "Jos\u00e9 Jos\u00e2e M\u00fcnchen %d" % i
+            recs.append(("\x1f" + "a" + body + "\x1e").encode(encoding, "replace") + b"\x1d")
+        p = tmp_path / "x.mrc"
+        p.write_bytes(b"".join(recs))
+        return str(p)
+
+    @pytest.mark.parametrize("chunk", [7, 50, 1000])
+    def test_all_three_indexes_match_unchunked(self, tmp_path, monkeypatch, chunk):
+        from marc_repair_lib import marc8
+        latin = self._file(tmp_path, "latin-1")
+        utf = tmp_path / "u.mrc"
+        utf.write_bytes(open(self._file(tmp_path, "utf-8"), "rb").read())
+        full = (marc8.build_marc8_corpus_index(latin, "latin-1"),
+                marc8.build_marker_accent_index(latin, "latin-1"),
+                marc8.build_misread_accent_index(str(utf), "utf-8"))
+        monkeypatch.setattr(marc8, "_SCAN_CHUNK_BYTES", chunk)
+        small = (marc8.build_marc8_corpus_index(latin, "latin-1"),
+                 marc8.build_marker_accent_index(latin, "latin-1"),
+                 marc8.build_misread_accent_index(str(utf), "utf-8"))
+        assert small == full
+        assert full[2]  # the UTF-8 scan found words, so the comparison means something
+
+    def test_missing_final_terminator_still_scanned(self, tmp_path, monkeypatch):
+        from marc_repair_lib import marc8
+        monkeypatch.setattr(marc8, "_SCAN_CHUNK_BYTES", 5)
+        p = tmp_path / "t.mrc"
+        p.write_bytes("\x1faM\u00fcnchen\x1e".encode("utf-8"))
+        assert marc8.build_misread_accent_index(str(p), "utf-8") == {"m\u00fcnchen": 1}
+
+
 class TestMisreadMarc8Accents:
     """A MARC-8 accent byte read as a Latin-1 letter, fixed only with same-file evidence."""
 
