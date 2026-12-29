@@ -15,6 +15,7 @@ from .common import (
     RECORD_LABEL_LEGEND,
     LogEntry,
     display_record_id,
+    record_label,
 )
 from .patching import (
     DEFAULT_852_LOCATION_CONTENT,
@@ -1337,6 +1338,10 @@ def write_log(
                     for e in group:
                         if "NO DATA LOSS" not in e.detail:
                             fh.write(e.render() + "\n")
+                elif (_CHECK_DATA_LOSS.get(category) == "NO DATA LOSS"
+                        and category not in _BLANK_LINE_BETWEEN_LOSS_GROUPS):
+                    for line in collapse_identical_entries(group):
+                        fh.write(line + "\n")
                 else:
                     # DATA LOSS entries first, NO DATA LOSS last (stable)
                     prev_no_loss = None
@@ -1355,6 +1360,38 @@ def write_log(
             for label, category in skipped:
                 description = _CHECK_DESCRIPTIONS.get(category, "(no description available)")
                 fh.write(f"{label}: {category} -- {_first_sentence(description)}\n")
+
+
+#: Identical entries (same detail text) in a NO DATA LOSS category are written as
+#: one line with a count once there are this many of them.
+_COLLAPSE_MIN_IDENTICAL = 5
+
+
+def collapse_identical_entries(group: list) -> list[str]:
+    """The lines to write for `group`, where `_COLLAPSE_MIN_IDENTICAL` or more
+    entries with the same detail text become one line --
+    `\\t×676\\t<detail>` -- followed by every record label, wrapped. Nothing is
+    left out: each record still appears, just once instead of next to a
+    repeat of the same text. Fewer than that stay as ordinary lines. Lines
+    keep the order of each detail's first appearance."""
+    by_detail: dict[str, list] = {}
+    for e in group:
+        by_detail.setdefault(e.detail, []).append(e)
+    lines: list[str] = []
+    for detail, entries in by_detail.items():
+        if len(entries) < _COLLAPSE_MIN_IDENTICAL:
+            lines.extend(e.render() for e in entries)
+            continue
+        lines.append(f"\t×{len(entries):,}\t{detail}")
+        labels = ", ".join(
+            record_label(e.record_idx, display_record_id(e.record_id), e.record_id)
+            for e in entries
+        )
+        lines.extend(textwrap.wrap(
+            labels, width=110, initial_indent="\t\t", subsequent_indent="\t\t",
+            break_long_words=False, break_on_hyphens=False,
+        ))
+    return lines
 
 
 def write_category_detail_file(path: str, entries: list[LogEntry], category: str) -> bool:
