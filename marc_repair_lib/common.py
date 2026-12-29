@@ -264,6 +264,17 @@ def record_label(record_idx: int, shown_id: str = "", record_id: str = "") -> st
     return f"#{record_idx}" + (f" ({source} {shown_id})" if shown_id else "")
 
 
+def progress_bar(done: int, total: int, width: int = 20) -> str:
+    """`[########............]  40% (560 of 1,400 MB)` -- bytes done of total,
+    in MB (one decimal under 10 MB so a small file doesn't read "0 of 0")."""
+    done = max(0, min(done, total))
+    pct = 100 * done / total if total else 100
+    fill = int(width * pct / 100)
+    places = 1 if total < 10_000_000 else 0
+    return (f"[{'#' * fill}{'.' * (width - fill)}] {pct:3.0f}% "
+            f"({done / 1_000_000:,.{places}f} of {total / 1_000_000:,.{places}f} MB)")
+
+
 @dataclass
 class LogEntry:
     """One line destined for the run's combined log. `category` is a

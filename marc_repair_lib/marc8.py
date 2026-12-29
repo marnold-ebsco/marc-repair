@@ -15,6 +15,7 @@ from contextlib import redirect_stderr
 
 from .common import (
     ParsedRecord,
+    progress_bar,
 )
 from .qa import (
     _record_lccn,
@@ -1184,11 +1185,8 @@ def _iter_record_chunks(input_path: str, encoding: str, errors: str = "strict"):
             # silent until the scan has run for 15 seconds
             if total and now - started >= _SCAN_PROGRESS_AFTER_SECS and now - last_shown >= interval:
                 last_shown = now
-                pct = 100 * done / total
-                fill = int(pct / 5)
                 print(
-                    f"  [{'#' * fill}{'.' * (20 - fill)}] {pct:3.0f}% "
-                    f"({done / 1_000_000:,.0f} of {total / 1_000_000:,.0f} MB)",
+                    "  " + progress_bar(done, total),
                     end="\r" if is_tty else "\n", file=sys.stderr, flush=True,
                 )
                 shown = True

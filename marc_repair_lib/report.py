@@ -15,6 +15,7 @@ from .common import (
     RECORD_LABEL_LEGEND,
     LogEntry,
     display_record_id,
+    progress_bar,
     record_label,
 )
 from .patching import (
@@ -1456,6 +1457,7 @@ class ProgressReporter:
         # whole chunk at a time and runs ahead of the work.
         self.bytes_consumed = 0
         self.printed_anything = False
+        self._last_line_len = 0
         self.estimate_shown = False
         # Set once `_ESTIMATE_WARMUP_RECORDS` records have gone by -- the
         # estimate's own sample window is measured from here, not from
@@ -1542,21 +1544,27 @@ class ProgressReporter:
             return
         self.last_print_time = now
         elapsed = now - self.start_time
-        rate = n_records / elapsed if elapsed > 0 else 0
-        parts = [
-            f"{n_records:,} records",
-            f"{rate:,.0f} rec/s",
-            f"elapsed {_format_duration(elapsed)}",
-        ]
         if self.total_bytes:
+            # a size bar like "[####......]  40% (560 of 1,400 MB)", then ETA
             done = min(self.bytes_consumed or self.bytes_read, self.total_bytes)
-            pct = 100 * done / self.total_bytes
-            parts.insert(1, f"{pct:4.1f}% of input")
-            if done > 0 and pct < 100:
+            parts = [progress_bar(done, self.total_bytes)]
+            if done > 0 and done < self.total_bytes:
                 eta = elapsed * (self.total_bytes - done) / done
                 parts.append(f"ETA {_format_duration(eta)}")
+            parts.append(f"elapsed {_format_duration(elapsed)}")
+        else:
+            rate = n_records / elapsed if elapsed > 0 else 0
+            parts = [
+                f"{n_records:,} records",
+                f"{rate:,.0f} rec/s",
+                f"elapsed {_format_duration(elapsed)}",
+            ]
         line = " | ".join(parts)
         end = "\r" if self.is_tty else "\n"
+        if self.is_tty:
+            # an in-place line must overwrite the longer one before it
+            line = line.ljust(self._last_line_len)
+            self._last_line_len = len(line)
         print(line, end=end, file=sys.stderr)
         self.printed_anything = True
 
