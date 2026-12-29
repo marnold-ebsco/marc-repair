@@ -6,6 +6,11 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## FIX 2026-12-29 (2) -- whole-file accent scans stream instead of reading the file whole (pushed with this note)
+- Bug: on EC2 (15 GiB RAM, no swap) `marc_repair` on a 1.4 GB `a_2026-11-13.mrc` printed "Scanning input file for misread-accent evidence..." then `Killed` (OOM, no traceback). `build_misread_accent_index` read the whole file, decoded it, NFC-copied it, `re.sub`-copied it and built a list of every word.
+- Fix: new `_iter_record_chunks` in `marc_repair_lib/marc8.py` (16 MB chunks cut at 0x1D; `_SCAN_CHUNK_BYTES` is monkeypatchable). `build_misread_accent_index`, `build_marker_accent_index`, `build_marc8_corpus_index` all use it. Tests: `TestChunkedWholeFileScans` (tiny chunks == unchunked; no trailing terminator).
+- NOT yet verified on the real 1.4 GB file: update EC2 with the installer and rerun. If still killed, get `sudo dmesg | grep -i 'killed process'`. Other full-file reads elsewhere (e.g. other `fh.read()` on the input) were not audited.
+
 ## FIX 2026-12-29 -- note-only 852s no longer get a `Migration` location (pushed `02e44a9`)
 - Bug (Pitt MFHD check-ins, 217 of 2,882 records got FOLIO location `Migration`): a source record with `$z`-only 852s plus one real 852 (`$b` code). `fix_missing_852_location` ran BEFORE `split_holdings_multiple_852`, gave each note-only 852 `$bMigration`, so the split made one holding per 852 and only one sibling kept the real code (`.cID`, `.cID-2`, `-3`).
 - Fix (patching.py): `fix_missing_852_location` skips an 852 when another 852 on the record has a usable $a/$b/$c. `split_holdings_multiple_852` drops such location-less 852s as `incomplete_852` and moves their `$z` notes onto the one remaining 852 (log detail says so). No new switch/category: both ride existing switches (`add_missing_852_location`, `split_multiple_852`). Tests: `tests/test_note_only_852.py`.
