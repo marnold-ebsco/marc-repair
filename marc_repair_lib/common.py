@@ -249,15 +249,19 @@ def display_record_id(record_id: str) -> str:
 
 
 RECORD_LABEL_LEGEND = (
-    "Record labels: #N = position in the file; (001 X) = the system's record number"
+    "Record labels: #N = position in the file; (001 X) or (907a X) = the system's record "
+    "number, from the field named (907 $a on a Sierra run)"
 )
 
 
-def record_label(record_idx: int, shown_id: str = "") -> str:
+def record_label(record_idx: int, shown_id: str = "", record_id: str = "") -> str:
     """How a record is named on a log line: "#15293 (001 17652)" -- position in
-    the file, then (when it has one) the system record number. `shown_id` is
-    already in its display form."""
-    return f"#{record_idx}" + (f" (001 {shown_id})" if shown_id else "")
+    the file, then (when it has one) the system record number, tagged with the
+    field it came from: "907a" for a `RecordId` (taken from 907 $a), else "001".
+    `shown_id` is already in its display form; `record_id` is the stored id,
+    only used to tell where it came from."""
+    source = "907a" if isinstance(record_id, RecordId) else "001"
+    return f"#{record_idx}" + (f" ({source} {shown_id})" if shown_id else "")
 
 
 @dataclass
@@ -281,7 +285,7 @@ class LogEntry:
         # "=== SECTION: category ===" header directly above every
         # group of its rows (see `write_log`), so repeating either on
         # every single row is pure noise for a human reading the log.
-        rec = record_label(self.record_idx, display_record_id(self.record_id))
+        rec = record_label(self.record_idx, display_record_id(self.record_id), self.record_id)
         return f"\t{rec}\t{self.detail}"
 
 

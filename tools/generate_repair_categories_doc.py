@@ -375,7 +375,9 @@ BIB_ROWS = [
         "would otherwise discard",
         "Recovered by guess, first rule that fits: uppercase code lowercased "
         "(`$B.L44` -> `$b.L44`); doubled `$$c` -> `$c`; a 999/949 `$V...` "
-        "joined onto the call number `$a`; a lost code guessed from the tag "
+        "joined onto the call number `$a`; a literal `|` in the source that became a "
+        "delimiter (`$bDe` + `$G Press,`) put back as `|` (`De|G Press,`; only where the field's structure predicts no "
+        "missing subfield); a lost code guessed from the tag "
         "and position (245 after `/` -> `$c`, 245 `[medium]` -> `$h`, 6XX -> "
         "`$v` for Fiction/Poetry/Textbooks/Study guides/Readers else `$x`, "
         "050/090 `.xx` -> `$b`, 260/264 -> `$c`/`$b`, 700/710/711 -> `$t`, a "

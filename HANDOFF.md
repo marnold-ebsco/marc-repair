@@ -6,6 +6,13 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## FIX 2026-12-29 (3) -- psu_a: literal "|" turned into a delimiter, first-subfield uppercase codes, 907a label (committed, NOT pushed)
+- Real psu_a data (`working/psu_a_2026-11-13.mrc`): 720 `recovered_miscoded_subfield` entries, 676 of them the SAME defect (`=092 $Electronic Book -> $aElectronic Book`, ebook feed); the rest are a handful of lost codes and a literal `|` (imprints "De|G Press", "Brill|Sense", "Ambra|V", German titles "Ent|grenz|ungen") that the source turned into subfield delimiters.
+- New rule 2b in `recover_invalid_subfield_codes`: an uppercase-led bad subfield cutting a word of the previous text subfield (prev ends on a letter; the bad part starts lowercase/space/`,;:`) is joined back with `|` (context "pipe restored in text"), BUT only where `_guess_lost_code` has no answer for that tag/position. No tag or client list: a structural lost-code slot (650 after `$z`, 700 with no `$t`) wins, which keeps the Nashville cases. Known limit: a real pipe where a slot exists is indistinguishable from a lost code. Not detectable: a pipe followed by a lowercase letter that is itself a valid code (`Ent|grenz|ungen` -> `$g`, `$u`).
+- Old rule 3 was wrongly lowercasing the code of a field's first subfield when the field has no `$a` (`$DLC` -> `$dLC`, `$PE1628` -> `$pE1628`, `$DHHS publication` -> `$d...`); now those fall to rule 4 (lost `$a`). Also stopped it turning `De$G Press,` into `$g Press,`.
+- Log labels: `(001 X)` is now `(907a X)` when the id came from 907 $a (a `RecordId`, i.e. Sierra); the legend line says so. Sirsi 002 ids still show `001`.
+- Possible follow-up (not built): collapse identical entries in a category like the 676 `092` ones (e.g. "x676").
+
 ## FIX 2026-12-29 (2) -- whole-file accent scans stream instead of reading the file whole (pushed with this note)
 - Bug: on EC2 (15 GiB RAM, no swap) `marc_repair` on a 1.4 GB `a_2026-11-13.mrc` printed "Scanning input file for misread-accent evidence..." then `Killed` (OOM, no traceback). `build_misread_accent_index` read the whole file, decoded it, NFC-copied it, `re.sub`-copied it and built a list of every word.
 - Fix: new `_iter_record_chunks` in `marc_repair_lib/marc8.py` (16 MB chunks cut at 0x1D; `_SCAN_CHUNK_BYTES` is monkeypatchable). `build_misread_accent_index`, `build_marker_accent_index`, `build_marc8_corpus_index` all use it. Tests: `TestChunkedWholeFileScans` (tiny chunks == unchunked; no trailing terminator).

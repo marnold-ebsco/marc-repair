@@ -1569,7 +1569,7 @@ class NonStandardFieldTally:
                 tags_seen.add(tag)
                 self.records[tag] = self.records.get(tag, 0) + 1
             detail = f"={tag} {field_preview(f)}"
-            rec = record_label(record_idx, rec_id or "")
+            rec = record_label(record_idx, rec_id or "", rec_id or "")
             self._spool.seek(0, os.SEEK_END)
             self._offsets.setdefault(tag, array("Q")).append(self._spool.tell())
             label = content_hint(f)
@@ -3388,6 +3388,10 @@ _CTX_DOUBLED = "doubled $ removed"
 _CTX_VOLUME = "volume joined to $a"
 _CTX_T_TO_A = "$t miscoded; now $a"
 _CTX_SOLE_TEXT = "sole text; now $a"
+_CTX_PIPE = "pipe restored in text"
+
+#: Subfields that hold a control number or link, never running text.
+_NON_TEXT_CODES = frozenset("012345678w")
 
 _HEADING_6XX_TAGS = frozenset(
     {"600", "610", "611", "630", "647", "648", "650", "651", "655"}
@@ -3445,6 +3449,25 @@ def _guess_lost_code(
     return None
 
 
+def _is_pipe_split(
+    code: str, data: str, out: list[tuple[str, str]]
+) -> bool:
+    """True when a subfield with a bad `code` looks like text that was cut by
+    a literal "|" turned into a delimiter ("De" + "G Press," from "De|G
+    Press,"). The text before ends on a letter (no closing punctuation or
+    space), and what follows the bad code continues a word or phrase: it
+    starts lowercase ("ense,"), with a space (" Press,") or with "," / ";" /
+    ":". A capital-led word after the code (`$XRace relations`) or a digit
+    before it (`$aPE1628` + `$B.L44`) is a real uppercase code instead."""
+    if not out or not data or len(code) != 1 or not (code.isalpha() and code.isupper()):
+        return False
+    prev_code, prev_data = out[-1]
+    if (prev_code in _NON_TEXT_CODES or not prev_code.isalpha()
+            or not prev_data or not prev_data[-1].isalpha()):
+        return False
+    return data[0].islower() or data[0] in " ,;:"
+
+
 def recover_invalid_subfield_codes(parsed: ParsedRecord) -> list[str]:
     """Recover a subfield whose code isn't a lowercase letter or digit
     instead of letting `strip_invalid_subfield_codes` discard its content.
@@ -3453,6 +3476,14 @@ def recover_invalid_subfield_codes(parsed: ParsedRecord) -> list[str]:
     1. A doubled delimiter (`$$c2.95`): the real code follows -- `$c`.
     2. A 999 (or 949) `$V...` right after its `$a`: the volume of the call number
        ("PE1112 .E364 2016 " + "V.2") -- joined onto that `$a`.
+    2b. An uppercase-led text cutting a word of the previous subfield
+       (`$bDe` + `$G Press,`, `$bBrill` + `$Sense,`) where the field's
+       structure predicts no missing subfield (`_guess_lost_code` has no
+       answer): a literal "|" in the source was turned into a delimiter, so
+       the two are joined back with "|" ("De|G Press,"). Where the structure
+       does predict one (a 650 after `$z`, a 700 with no `$t`) it is taken as
+       a lost code instead -- a real pipe there is indistinguishable. Runs
+       before rule 3 so these are not mistaken for an uppercase code.
     3. An uppercase letter whose data does not start with a lowercase
        letter (`$B.L44 G4 2015`, `$XRace relations`): lowercased.
     4. Anything else with real text (`$Drama.`, `$[videorecording] /`): the
@@ -3481,8 +3512,15 @@ def recover_invalid_subfield_codes(parsed: ParsedRecord) -> list[str]:
             elif f.tag in _ITEM_TAGS and code == "V" and out and out[-1][0] == "a":
                 before = [out.pop(), (code, data)]
                 new, ctx = ("a", f"{before[0][1].rstrip()} {text}"), _CTX_VOLUME
+            elif (_is_pipe_split(code, data, out)
+                    and _guess_lost_code(f.tag, out, f.subfields[idx + 1:], text) is None):
+                before = [out.pop(), (code, data)]
+                new, ctx = (before[0][0], f"{before[0][1]}|{text}"), _CTX_PIPE
             elif (len(code) == 1 and "A" <= code <= "Z" and data
-                    and not data[0].islower() and not _INITIALS_RE.match(data)):
+                    and not data[0].islower() and not _INITIALS_RE.match(data)
+                    # a first subfield in a field with no $a is a lost $a, not a
+                    # lowercase code ($DLC is "DLC", not $d "LC"): rule 4
+                    and (out or any(c == "a" for c, _ in f.subfields[idx + 1:]))):
                 new, ctx = (code.lower(), data), _CTX_UPPERCASE
             elif text and not _is_punctuation_only(text):
                 guess = _guess_lost_code(f.tag, out, f.subfields[idx + 1:], text)

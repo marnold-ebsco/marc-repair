@@ -650,7 +650,8 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "removed.",
     "recovered_miscoded_subfield": "A subfield had an invalid or missing code, or a heading had no $a. Rather than "
     "discard the content, the code was corrected by the first rule that fits: an "
-    "uppercase code is lowercased; a doubled $ is collapsed; a code lost in front of the "
+    "uppercase code is lowercased; a doubled $ is collapsed; a \"|\" in the text that "
+    "became a delimiter (De + G Press) is put back (De|G Press); a code lost in front of the "
     "text is guessed from the tag and position; a 999 volume is appended to the call "
     "number ($a); a 130/240 $t, or the one text subfield of a 650/651/655, becomes $a. "
     "Each fix is a guess -- check them. What no rule fits is still removed (see "

@@ -162,3 +162,83 @@ def test_publisher_initials_are_not_a_code():
 def test_non_medium_bracket_in_245_is_not_guessed():
     parsed = _rec(_f("245", "10", ("a", "Title"), ("[", "Clarksville] :")))
     assert m.recover_invalid_subfield_codes(parsed) == []
+
+
+# --- a literal "|" in the source that became a delimiter (real psu_a records) ---
+
+def test_pipe_in_publisher_is_restored_not_made_a_code():
+    subs, details = _recover(_f("264", " 1", ("a", "Boston :"), ("b", "De"),
+                                ("G", " Press,"), ("c", "2018.")))
+    assert subs == [("a", "Boston :"), ("b", "De|G Press,"), ("c", "2018.")]
+    assert details[0].endswith("(pipe restored in text)")
+
+
+def test_pipe_cases_whose_text_starts_lowercase_are_kept_not_removed():
+    subs, _ = _recover(_f("264", " 1", ("a", "Leiden ;"), ("b", "Brill"),
+                          ("S", "ense,"), ("c", "[2020]")))
+    assert subs[1] == ("b", "Brill|Sense,")
+    subs, _ = _recover(_f("100", "1 ", ("a", "Udupa, Sahana"),
+                          ("D", "attatreyan, Ethiraj Gabriel.")))
+    assert subs == [("a", "Udupa, Sahana|Dattatreyan, Ethiraj Gabriel.")]
+
+
+def test_pipe_with_punctuation_only_data():
+    subs, _ = _recover(_f("264", " 1", ("a", "Vienna :"), ("b", "Ambra"),
+                          ("V", ","), ("c", "[2013]")))
+    assert subs[1] == ("b", "Ambra|V,")
+
+
+def test_two_pipes_in_one_subfield_are_both_restored():
+    subs, details = _recover(_f("505", "0 ", ("a", "Ent"), ("L", "os -- Grenzen"),
+                                ("L", "os. Die")))
+    assert subs == [("a", "Ent|Los -- Grenzen|Los. Die")]
+    assert len(details) == 2
+
+
+def test_real_uppercase_codes_and_lost_codes_are_not_taken_for_pipes():
+    # prev ends on a letter but the text after the code is capital-led: a real code
+    subs, _ = _recover(_f("650", " 0", ("a", "History"), ("X", "Race relations")))
+    assert subs == [("a", "History"), ("x", "Race relations")]
+    # prev ends on a digit
+    subs, _ = _recover(_f("050", " 4", ("a", "PE1628"), ("B", ".L44 G4 2015")))
+    assert subs[1] == ("b", ".L44 G4 2015")
+    # prev ends on ISBD punctuation: a lost code, guessed as before
+    subs, details = _recover(_f("264", " 1", ("a", "Berlin ;"), ("a", "New York :"),
+                                ("W", "alter de Gruyter,")))
+    assert subs[2] == ("b", "Walter de Gruyter,")
+    assert details[0].endswith("(code lost; guessed $b)")
+
+
+def test_pipe_not_joined_onto_a_control_subfield():
+    subs, _ = _recover(_f("650", " 0", ("a", "Dogs"), ("0", "sh85038780"), ("S", "ense,")))
+    assert ("0", "sh85038780") in subs and not any("|" in d for _, d in subs)
+
+
+def test_a_structural_lost_code_guess_wins_over_the_pipe_reading():
+    # where the field predicts a missing subfield (a 650 after $z, a 700 with no $t)
+    # the bad subfield is a lost code, whatever precedes it (Nashville cases)
+    subs, _ = _recover(_f("650", " 0", ("a", "Mothers"), ("z", "New Zealand"), ("D", "rama.")))
+    assert subs[2] == ("x", "Drama.")
+    subs, _ = _recover(_f("700", "1 ", ("a", "Smith, Jo"), ("T", "he double standard.")))
+    assert subs[1] == ("t", "The double standard.")
+
+
+def test_pipe_is_restored_in_any_field_with_no_structural_slot():
+    # same rule, no tag list: a 6XX/7XX with no slot for a lost code gets the pipe back
+    subs, _ = _recover(_f("710", "2 ", ("a", "Brill"), ("t", "Main"), ("S", "ense,")))
+    assert subs[1] == ("t", "Main|Sense,")
+    subs, _ = _recover(_f("490", "1 ", ("a", "Series"), ("V", " 2")))
+    assert subs == [("a", "Series|V 2")]
+
+
+def test_first_subfield_without_a_is_a_lost_a_not_a_lowercase_code():
+    subs, details = _recover(_f("040", "  ", ("D", "LC"), ("c", "DLC")))
+    assert subs == [("a", "DLC"), ("c", "DLC")]
+    assert details[0].endswith("(code lost; guessed $a)")
+    subs, _ = _recover(_f("050", " 0", ("P", "E1628"), ("b", ".A6227 1993")))
+    assert subs[0] == ("a", "PE1628")
+    subs, _ = _recover(_f("440", " 0", ("D", "HHS publication ;"), ("v", "no. 83")))
+    assert subs[0] == ("a", "DHHS publication ;")
+    # with an $a later in the field it is still an uppercase code
+    subs, _ = _recover(_f("050", "  ", ("B", ".L44 G4 2015"), ("a", "Z7164")))
+    assert subs[0] == ("b", ".L44 G4 2015")
