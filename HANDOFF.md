@@ -6,6 +6,13 @@ fix, log-formatting history, etc.), see
 [docs/HANDOFF_HISTORY.md](docs/HANDOFF_HISTORY.md). This file only carries the
 current state and open items.
 
+## FIX 2026-12-29 -- note-only 852s no longer get a `Migration` location (pushed `02e44a9`)
+- Bug (Pitt MFHD check-ins, 217 of 2,882 records got FOLIO location `Migration`): a source record with `$z`-only 852s plus one real 852 (`$b` code). `fix_missing_852_location` ran BEFORE `split_holdings_multiple_852`, gave each note-only 852 `$bMigration`, so the split made one holding per 852 and only one sibling kept the real code (`.cID`, `.cID-2`, `-3`).
+- Fix (patching.py): `fix_missing_852_location` skips an 852 when another 852 on the record has a usable $a/$b/$c. `split_holdings_multiple_852` drops such location-less 852s as `incomplete_852` and moves their `$z` notes onto the one remaining 852 (log detail says so). No new switch/category: both ride existing switches (`add_missing_852_location`, `split_multiple_852`). Tests: `tests/test_note_only_852.py`.
+- NOT changed: a record with a single location-less 852 and no other location still gets `Migration` (user's point 3, "never emit Migration", not done); a record with several REAL 852s plus a note-only one drops the note-only one's text to the log, not merged.
+- Needs a human: 3 records with `$b` = `a` (`.c10244906`, `.c10245054`, `.c10245066`; add an `a` row to `locations_mfhd.tsv` or pick a code), `.c10195737` (no `$b` anywhere), `krf` -> `crf` in `locations_mfhd.tsv` (typo?).
+- NEXT: re-run the repair on `pitt_checkin-records.mrc`, then count `Migration`/`a` in the prepped 852 `$b` (expect ~1 + the 3 `a`) and the `e5e0c3dd-...` UUID count in the transform output (expect ~1 + 3). Open idea: extract the distinct `$z` note texts and have the data owner say which are staff-only (route to `$x`) vs public.
+
 ## CHANGE 2026-12-28 (6) -- prompt order: deleted-records question first, then the split offer (committed on `main`)
 - `run()` now calls `resolve_remove_deleted_records` BEFORE `_offer_merged_checkin_split`; the sub-runs inherit the answer (no second prompt). Order on a terminal: profile, remove deleted [y/N], NOTE + split [Y/n], bib files / output folder, then (bib half) source system.
 
