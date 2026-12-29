@@ -2059,7 +2059,8 @@ def move_duplicate_100_to_700(parsed: ParsedRecord) -> list[str]:
             kept.append(f)
             continue
         subs = [(c, d) for c, d in f.subfields if c != "6" and d]
-        notes = ["dropped $6 link"] if len(subs) != len(f.subfields) else []
+        dropped_6 = len(subs) != len(f.subfields)
+        notes = ["dropped $6 link"] if dropped_6 else []
         a_val = next(d for c, d in subs if c == "a")
         role = _ROLE_IN_A_RE.match(a_val)
         if role and not any(c == "e" for c, _ in subs):
@@ -2082,7 +2083,7 @@ def move_duplicate_100_to_700(parsed: ParsedRecord) -> list[str]:
         details.append(
             f"moved duplicate {shown} to ={new.tag}  {new.indicators}"
             f"{_subfield_preview(subs)}{tail} -- "
-            f"{'POSSIBLE DATA LOSS' if notes else 'NO DATA LOSS'}"
+            f"{'DATA LOSS' if dropped_6 else 'NO DATA LOSS'}"
         )
     if details:
         parsed.fields = _insert_after_tag(kept, new_fields, "700")
@@ -2159,7 +2160,7 @@ def move_duplicate_245_to_246(parsed: ParsedRecord) -> list[str]:
         details.append(
             f"moved duplicate {shown} to ={new.tag}  {new.indicators}"
             f"{_subfield_preview(subs)}{tail} -- "
-            f"{'POSSIBLE DATA LOSS' if dropped else 'NO DATA LOSS'}"
+            f"{'DATA LOSS' if dropped else 'NO DATA LOSS'}"
         )
     if details:
         parsed.fields = _insert_after_tag(kept, new_fields, "246")
@@ -2303,7 +2304,7 @@ def merge_duplicate_040(parsed: ParsedRecord) -> list[str]:
         f"merged {joined} into {before} -> "
         f"={base.tag}  {base.indicators}{_subfield_preview(merged)}"
         f"{' (' + '; '.join(notes) + ')' if notes else ''} -- "
-        f"{'POSSIBLE DATA LOSS' if demoted or lost else 'NO DATA LOSS'}"
+        f"{'DATA LOSS' if lost else 'NO DATA LOSS'}"
     ]
 
 
@@ -2374,7 +2375,7 @@ def move_duplicate_240_to_730(parsed: ParsedRecord) -> list[str]:
             f"moved duplicate {shown} to ={new.tag}  {new.indicators}"
             f"{_subfield_preview(new.subfields)}"
             f"{' (dropped $' + ', $'.join(dropped) + ')' if dropped else ''} -- "
-            f"{'POSSIBLE DATA LOSS' if dropped else 'NO DATA LOSS'}"
+            f"{'DATA LOSS' if dropped else 'NO DATA LOSS'}"
         )
     if details:
         parsed.fields = _place([f for f in parsed.fields if not any(f is g for g in gone)],
@@ -2475,7 +2476,7 @@ def recode_misfiled_duplicate_245(parsed: ParsedRecord) -> list[str]:
     def note(src: Field_, new: Field_ | None, why: str, dropped: list[str]) -> str:
         shown = f"={src.tag}  {src.indicators}{_subfield_preview(src.subfields)}"
         tail = f" (dropped ${', $'.join(dropped)})" if dropped else ""
-        loss = "POSSIBLE DATA LOSS" if dropped else "NO DATA LOSS"
+        loss = "DATA LOSS" if dropped else "NO DATA LOSS"
         if new is None:
             return f"removed duplicate {shown} -- {why} -- {loss}"
         return (f"moved duplicate {shown} to ={new.tag}  {new.indicators}"

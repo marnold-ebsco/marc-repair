@@ -6855,7 +6855,7 @@ class TestMoveDuplicate100To700:
         )
         details = m.move_duplicate_100_to_700(parsed)
         assert parsed.fields[1].subfields == [("a", "Ye, Shan")]
-        assert "dropped $6" in details[0] and details[0].endswith("POSSIBLE DATA LOSS")
+        assert "dropped $6" in details[0] and details[0].endswith(" -- DATA LOSS")
 
     def test_exact_copy_and_no_a_are_left_for_removal(self):
         parsed = _rec(
@@ -6903,7 +6903,7 @@ class TestMoveDuplicate245To246:
         parsed = self._two([("a", "Foundations :"), ("b", "newsmagazine"), ("k", "x")])
         details = m.move_duplicate_245_to_246(parsed)
         assert parsed.fields[1].subfields == [("a", "Foundations :"), ("b", "newsmagazine")]
-        assert "dropped $k" in details[0] and details[0].endswith("POSSIBLE DATA LOSS")
+        assert "dropped $k" in details[0] and details[0].endswith(" -- DATA LOSS")
 
     def test_lands_after_existing_246(self):
         parsed = self._two([("a", "Alt title")])
@@ -7008,7 +7008,7 @@ class TestMergeDuplicate040:
         )
         details = m.merge_duplicate_040(parsed)
         assert parsed.fields[0].subfields == [("a", "KBC"), ("c", "KBC"), ("d", "GTXA")]
-        assert "demoted $aGTXA" in details[0] and details[0].endswith("POSSIBLE DATA LOSS")
+        assert "demoted $aGTXA" in details[0] and details[0].endswith(" -- NO DATA LOSS")
 
     def test_mistagged_041_is_recoded_and_its_agency_merged(self):
         parsed = _rec(
@@ -7049,7 +7049,7 @@ class TestMergeDuplicate040:
         details = m.merge_duplicate_040(parsed)
         assert [f.tag for f in parsed.fields] == ["040"]
         assert parsed.fields[0].subfields == [("a", "DLC"), ("c", "DLC")]
-        assert "non-agency" in details[0] and details[0].endswith("POSSIBLE DATA LOSS")
+        assert "non-agency" in details[0] and details[0].endswith(" -- DATA LOSS")
 
     def test_exact_copies_are_left_for_the_generic_removal(self):
         parsed = _rec(
@@ -7173,7 +7173,7 @@ class TestRecodeMisfiledDuplicate245:
         f740 = [f for f in parsed.fields if f.tag == "740"][0]
         assert ("h", "[sound recording]") in f740.subfields
         assert "(dropped $c, $k)" in details[0]
-        assert details[0].endswith("POSSIBLE DATA LOSS")
+        assert details[0].endswith(" -- DATA LOSS")
 
     def test_uniform_title_becomes_730_when_record_has_a_240(self):
         parsed = _rec(
@@ -7877,3 +7877,32 @@ class TestStripNullIdentifiersPosition:
         f500 = next(f for f in m.read_intact_record(
             out.read_bytes().decode("utf-8")).fields if f.tag == "500")
         assert f500.subfields == [("a", "x")]
+
+
+class TestEntryCallMatchesSectionHeader:
+    """Each duplicate-recode entry ends with the same data-loss call its
+    section header prints (the header is `_CHECK_DATA_LOSS[category]`)."""
+
+    @staticmethod
+    def _check(detail, categorize):
+        from marc_repair_lib.report import _CHECK_DATA_LOSS
+        assert detail.rsplit(" -- ", 1)[1] == _CHECK_DATA_LOSS[categorize(detail)]
+
+    def test_100_to_700_with_and_without_a_dropped_link(self):
+        from marc_repair_lib import cli
+        for extra in ([], [("6", "880-01")]):
+            parsed = _rec(
+                m.Field_("100", "1 ", [("a", "Wang, C. H.")]),
+                m.Field_("100", "1 ", extra + [("a", "Ye, Shan")]),
+            )
+            self._check(m.move_duplicate_100_to_700(parsed)[0], cli._moved_category)
+
+    def test_040_merge_demoted_and_dropped(self):
+        from marc_repair_lib import cli
+        pairs = (
+            ([("a", "KBC"), ("c", "KBC")], [("a", "GTXA")]),  # demoted only
+            ([("a", "DLC"), ("c", "DLC")], [("a", "BS1430.52"), ("b", ".H66 2002")]),  # dropped
+        )
+        for first, second in pairs:
+            parsed = _rec(m.Field_("040", "  ", first), m.Field_("040", "  ", second))
+            self._check(m.merge_duplicate_040(parsed)[0], cli._merged_040_category)

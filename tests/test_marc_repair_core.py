@@ -1571,14 +1571,14 @@ class TestLossSplitCategories:
     def test_duplicate_recode_dropped_vs_kept(self):
         from marc_repair_lib import cli
         kept = "moved duplicate =245 ... to =246 ... -- NO DATA LOSS"
-        lost = "moved duplicate =100 ... to =700 ... (dropped $6 link) -- POSSIBLE DATA LOSS"
+        lost = "moved duplicate =100 ... to =700 ... (dropped $6 link) -- DATA LOSS"
         assert cli._moved_category(kept) == "moved_duplicate_to_added_entry"
         assert cli._moved_category(lost) == "moved_duplicate_dropped_subfield"
 
     def test_040_merge_dropped_vs_kept(self):
         from marc_repair_lib import cli
         kept = "merged =040 ... (demoted $a to $d) -- NO DATA LOSS"
-        lost = "merged =040 ... (dropped non-agency =040 $a...) -- POSSIBLE DATA LOSS"
+        lost = "merged =040 ... (dropped non-agency =040 $a...) -- DATA LOSS"
         assert cli._merged_040_category(kept) == "merged_duplicate_040"
         assert cli._merged_040_category(lost) == "merged_duplicate_040_dropped_data"
 
