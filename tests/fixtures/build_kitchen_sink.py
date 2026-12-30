@@ -268,7 +268,18 @@ def build_bib_records() -> list[bytes]:
         m.Field_("001", None, None, content="ks-sub9"),
         m.Field_("008", None, None, content="x" * 40),
         m.Field_("245", "00", [("a", "Title.")]),
-        m.Field_("650", " 0", [("a", "Subject"), ("9", "123456")]),
+        m.Field_("500", "  ", [("a", "Note."), ("9", "123456")]),
+    ]))
+
+    # removed_nonuuid_subfield_9: a non-UUID $9 in a field FOLIO maps to authorityId is
+    # removed (a 246 would be rejected by Data Import); a UUID $9 is kept.
+    records.append(_record(_BIB_LEADER, [
+        m.Field_("001", None, None, content="ks-sub9-removed"),
+        m.Field_("008", None, None, content="x" * 40),
+        m.Field_("245", "00", [("a", "Title.")]),
+        m.Field_("246", "3 ", [("a", "Variant title."), ("9", "292259")]),
+        m.Field_("650", " 0", [("a", "Subject"), ("9", "92629")]),
+        m.Field_("650", " 0", [("a", "Linked subject"), ("9", "5f2a9c1e-3b7d-4e8a-9c41-0d6e7b2a1f33")]),
     ]))
 
     # normalized_smart_characters: curly quotes/em-dash -> plain ASCII.

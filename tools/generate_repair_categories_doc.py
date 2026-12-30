@@ -213,12 +213,13 @@ BIB_ROWS = [
         '`--no-move-999-to-949`',
     ),
     CategoryRow(
-        "$9 -> $0 normalization", "Renamed subfield code",
-        "Yes (`--no-normalize-subfield-9`)", "`normalized_subfield_9_to_0`",
+        "$9 -> $0 normalization (**DEPRECATED, off by default**; replaced by the removed-$9 row "
+        "above)", "Renamed subfield code",
+        "Yes (off by default; `--normalize-subfield-9` turns it on)", "`normalized_subfield_9_to_0`",
         "INFORMATIONAL",
         "No -- INFORMATIONAL categories are never listed in full, "
         "not even via --log-full",
-        '`--no-normalize-subfield-9`',
+        '`--no-normalize-subfield-9` (already the default)',
     ),
     CategoryRow(
         "Record encoding (leader says MARC-8, bytes are valid UTF-8)", "Read as UTF-8, leader set to `a`",
@@ -461,6 +462,20 @@ BIB_ROWS = [
         "**Yes** (`--no-remove-1xx-without-name` to disable)",
         "`removed_1xx_without_name`", "FIXED/REQUIRES ATTENTION", "**Yes**",
         "`--no-remove-1xx-without-name`",
+    ),
+    CategoryRow(
+        "a $9 that is not a UUID in a field FOLIO maps $9 to an authority id (1XX, 240, 246, 247, "
+        "6XX, 7XX, 8XX). FOLIO needs a UUID there: Data Import silently drops the value on the "
+        "authority-linkable fields and rejects the WHOLE record on the others, e.g. a 246 "
+        "(`must match ^[0-9a-f]{8}-... [alternativeTitles[].authorityId]`). Verified on bugfest "
+        "sunflower and trillium. A UUID `$9` is kept, and `$9` in any other field (245, 020, 035, "
+        "250, 260, 891, ...) is not touched by this check (**unloadable without remediation** in "
+        "246/247 and the non-linkable 6XX)",
+        "Removed subfield (the value is a local key or flag, never a FOLIO authority link)",
+        "**Yes** (`--no-remove-nonuuid-subfield-9` to disable)",
+        "`removed_nonuuid_subfield_9`", "FIXED/REQUIRES ATTENTION", "No -- counted per tag, with "
+        "every removed value in a `_removed_nonuuid_subfield_9.txt` side file",
+        "`--no-remove-nonuuid-subfield-9`",
     ),
     CategoryRow(
         "100/110/111 whose $a is only blank characters (space, tab, newline) or only trailing "
@@ -947,11 +962,12 @@ HOLDINGS_ROWS = [
         "-- (no switch -- always runs and always logged)",
     ),
     CategoryRow(
-        "$9 -> $0 normalization", "Renamed subfield code", "Yes, always",
+        "$9 -> $0 normalization (**DEPRECATED, off by default**)", "Renamed subfield code",
+        "Yes (off by default; `--normalize-subfield-9` turns it on)",
         "`normalized_subfield_9_to_0`", "INFORMATIONAL",
         "No -- INFORMATIONAL categories are never listed in full, "
         "not even via --log-full",
-        "-- (no switch -- always runs and always logged)",
+        "`--no-normalize-subfield-9` (already the default)",
     ),
     CategoryRow(
         "Record encoding (leader says MARC-8, bytes are valid UTF-8)", "Read as UTF-8, leader set to `a`",

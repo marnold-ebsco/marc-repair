@@ -55,7 +55,20 @@ SWITCHES: tuple[Switch, ...] = (
     _s("check_authority_records", "check-authority-records", True, "bib", "authority_record_not_repaired"),
     _s("strip_control_chars", "remove-control-chars", True, "both", "stripped_control_chars",
        "--strip-control-chars --no-strip-control-chars"),
-    _s("normalize_subfield_9", "normalize-subfield-9", True, "both", "normalized_subfield_9_to_0"),
+    _s("normalize_subfield_9", "normalize-subfield-9", False, "both", "normalized_subfield_9_to_0",
+       help="DEPRECATED, off by default -- replaced by --remove-nonuuid-subfield-9. Rewrite every "
+       "$9 to $0 (a legacy cleanup convention). Tested against FOLIO bugfest: it turns local "
+       "keys into meaningless $0 values (and would turn a FOLIO authority-link UUID in $9 into "
+       "a $0), and $9 loads fine as written in every field FOLIO does not map to an authority "
+       "id. Kept only so an old command line keeps working. Header + count in the log, never "
+       "listed per record"),
+    _s("remove_nonuuid_subfield_9", "remove-nonuuid-subfield-9", True, "bib",
+       "removed_nonuuid_subfield_9",
+       help="remove a $9 that is not a UUID from a field FOLIO maps $9 to an authority id "
+       "(1XX, 240, 246, 247, 6XX, 7XX, 8XX). FOLIO needs a UUID there: it drops the value on "
+       "authority-linkable fields and rejects the whole record on the others (e.g. 246). A "
+       "UUID $9 is kept; $9 in any other field is not touched by this check. Counted per tag "
+       "in the log, with every removed value in a side file"),
     _s("normalize_smart_characters", "normalize-smart-characters", True, "both",
        "normalized_smart_characters"),
     _s("fix_misplaced_subfield_codes", "fix-misplaced-subfield-codes", True, "both",
@@ -292,7 +305,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "heading-cleanup": (
         "recode_title_only_7xx", "recode_6xx_b_to_a", "recode_miscoded_subfields",
         "strip_missing_required_a", "remove_1xx_without_name",
-        "check_880_missing_6",
+        "remove_nonuuid_subfield_9", "check_880_missing_6",
     ),
     "oversized": (
         "collapse_oversized_field_escapes", "truncate_oversized_field", "trim_oversized_record",

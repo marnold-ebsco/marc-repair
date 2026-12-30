@@ -133,6 +133,8 @@ from .patching import (
     normalize_smart_characters,
     strip_control_chars,
     normalize_subfield_9_to_0,
+    remove_nonuuid_subfield_9,
+    summarize_removed_subfield_9,
     parse_ensure_field_spec,
     pick_unused_9xx_tag,
     recode_6xx_b_to_a,
@@ -2028,19 +2030,6 @@ def build_parser() -> argparse.ArgumentParser:
         "Header + count only in the log (INFORMATIONAL)",
     )
     parser.add_argument(
-        "--no-normalize-subfield-9",
-        dest="normalize_subfield_9",
-        action="store_false",
-        default=True,
-        help="do NOT rewrite $9 subfield codes to $0. By default every "
-        "$9 is unconditionally rewritten to $0 (a long-standing cleanup "
-        "convention treating $9 as a legacy/local stand-in for the "
-        "standard authority-linking subfield); pass this flag to leave "
-        "$9 subfields as-is instead. Header + count always logged (see "
-        "--log); not listed per-record by default (see --log-full) "
-        "since this can be nearly every record in a file that uses $9",
-    )
-    parser.add_argument(
         "--check-008-language",
         dest="check_008_language",
         action="store_true",
@@ -3152,6 +3141,12 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     rec_id = record_identifier(parsed)
                     for detail in move_999_to_949(parsed):
                         log("moved_999_to_949", True, i, rec_id, detail)
+                if args.remove_nonuuid_subfield_9:
+                    # before normalize_subfield_9: a non-UUID $9 in a field FOLIO maps
+                    # to authorityId is dropped, not rewritten to a meaningless $0
+                    rec_id = record_identifier(parsed)
+                    for detail in remove_nonuuid_subfield_9(parsed):
+                        log("removed_nonuuid_subfield_9", True, i, rec_id, detail)
                 if args.normalize_subfield_9:
                     rec_id = record_identifier(parsed)
                     for detail in normalize_subfield_9_to_0(parsed):
@@ -3621,6 +3616,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("remapped_999_to_945")
     if args.move_999_to_949 and args.source_system != "sirsi":
         active_categories.add("moved_999_to_949")
+    if args.remove_nonuuid_subfield_9:
+        active_categories.add("removed_nonuuid_subfield_9")
     if args.normalize_subfield_9:
         active_categories.add("normalized_subfield_9_to_0")
     if args.normalize_smart_characters:
@@ -3744,6 +3741,17 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             "is taken from the 773 $d where there is exactly one year). "
             "A complete list of impacted records is available upon request."
         )
+    removed_9 = [e.detail for e in log_entries if e.category == "removed_nonuuid_subfield_9"]
+    if removed_9:
+        removed_9_path = os.path.splitext(log_path)[0] + "_removed_nonuuid_subfield_9.txt"
+        separate_file_notes["removed_nonuuid_subfield_9"] = (
+            f"{len(removed_9):,} $9 subfield(s) holding something other than a UUID were removed: "
+            f"{summarize_removed_subfield_9(removed_9)}. FOLIO maps $9 in these fields to an "
+            "authority id, which must be a UUID: on authority-linkable fields its Data Import "
+            "drops the value anyway, and on the others (e.g. 246) it rejects the whole record. "
+            "A $9 holding a UUID is kept. Every removed value is listed in "
+            f"{os.path.basename(removed_9_path)}."
+        )
     write_log(
         log_path, log_entries, active_categories=active_categories,
         full_categories=resolved_full_categories,
@@ -3761,6 +3769,9 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         detail_path = os.path.splitext(log_path)[0] + "_added_default_008.txt"
         if write_category_detail_file(detail_path, log_entries, "added_default_008"):
             print(f"added_default_008 record list written to {detail_path}", file=sys.stderr)
+    if removed_9 and write_category_detail_file(
+            removed_9_path, log_entries, "removed_nonuuid_subfield_9"):
+        print(f"removed_nonuuid_subfield_9 list written to {removed_9_path}", file=sys.stderr)
     if args.pdf_log:
         write_pdf_log_safe(log_path)
     if non_standard_tally is not None:

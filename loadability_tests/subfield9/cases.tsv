@@ -1,0 +1,15 @@
+s9-control	control, no $9
+s9-650-9num	650 $9 bare number
+s9-650-9uuid	650 $9 UUID
+s9-650-0num	650 $0 bare number
+s9-650-0uri	650 $0 authority URI
+s9-650-9num-0uri	650 $9 bare + $0 URI
+s9-650-9uuid-0uri	650 $9 UUID + $0 URI
+s9-651-9num	651 $9 bare number
+s9-100-9num	100 $9 bare number
+s9-700-9num	700 $9 bare number
+s9-891-9tag	891 $9 853/863 captions
+s9-020-9text	020 $9 'Active Record'
+s9-035-9dlc	035 $9 (DLC) number
+s9-650-9multi	650 two $9
+s9-650-9empty	650 empty-ish $9

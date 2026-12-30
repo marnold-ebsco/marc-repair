@@ -3761,6 +3761,66 @@ def normalize_subfield_9_to_0(parsed: ParsedRecord) -> list[str]:
     return details
 
 
+#: Bib tags whose FOLIO mapping rules (GET /mapping-rules/marc-bib, identical on
+#: bugfest sunflower and trillium) send $9 to an `authorityId` -- contributors
+#: (1XX/7XX), subjects (6XX), alternative titles (130/240/246/247) and series
+#: (8XX). FOLIO requires that id to be a UUID.
+SUBFIELD_9_AUTHORITY_ID_TAGS = frozenset({
+    "100", "110", "111", "130", "240", "246", "247",
+    "600", "610", "611", "630", "647", "648", "650", "651", "653", "654", "655",
+    "656", "657", "658", "662", "688",
+    "700", "710", "711", "800", "810", "811", "830",
+})
+
+#: FOLIO's own pattern for `authorityId` (the Data Import error message quotes it).
+_FOLIO_UUID = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+)
+
+#: Category for `remove_nonuuid_subfield_9`.
+SUBFIELD_9_REMOVED_CATEGORY = "removed_nonuuid_subfield_9"
+
+_REMOVED_9_DETAIL = re.compile(r"^=(\d{3}) \$9 ")
+
+
+def remove_nonuuid_subfield_9(parsed: ParsedRecord) -> list[str]:
+    """Remove every $9 whose value is not a UUID from a field FOLIO maps $9
+    to an `authorityId` (see `SUBFIELD_9_AUTHORITY_ID_TAGS`). Such a $9 is
+    local data from the source system (an old authority key, a vendor flag),
+    never a FOLIO authority link -- FOLIO writes its own UUID there when a
+    heading is linked. On the authority-linkable tags (1XX, 240, 6XX, 7XX,
+    8XX) FOLIO Data Import silently drops it; on the others (246, 247, the
+    non-linkable 6XX) it rejects the WHOLE record ("must match ^[0-9a-f]{8}-
+    ..." on `alternativeTitles[].authorityId`). Verified by loading test
+    records on bugfest sunflower and trillium (loadability_tests/subfield9*).
+    A $9 holding a UUID is kept. Every other tag is left alone (a $9 in a
+    245, 020, 035, 891 loads as written). Returns one detail per subfield
+    removed (category "removed_nonuuid_subfield_9") -- the value is lost, so
+    the detail carries it."""
+    details = []
+    for f in parsed.fields:
+        if f.is_control() or f.tag not in SUBFIELD_9_AUTHORITY_ID_TAGS:
+            continue
+        kept = []
+        for code, data in f.subfields:
+            if code == "9" and not _FOLIO_UUID.match((data or "").strip()):
+                details.append(f"={f.tag} $9 {data!r} removed (not a UUID)")
+            else:
+                kept.append((code, data))
+        f.subfields = kept
+    return details
+
+
+def summarize_removed_subfield_9(details: list[str]) -> str:
+    """'246 x12, 650 x4,001' -- the removed-$9 details counted per tag, in tag order."""
+    counts: dict[str, int] = {}
+    for d in details:
+        m = _REMOVED_9_DETAIL.match(d)
+        if m:
+            counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+    return ", ".join(f"{tag} \u00d7{n:,}" for tag, n in sorted(counts.items()))
+
+
 def remap_999_to_945(parsed: ParsedRecord) -> list[str]:
     """Retag every 999 data field to 945, forcing its indicators to "ff".
     999 is not part of MARC21 at all -- it's Sierra's own internal

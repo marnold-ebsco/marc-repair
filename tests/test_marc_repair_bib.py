@@ -4685,7 +4685,7 @@ class TestNormalizeSubfield9To0:
             fields=[
                 m.Field_("001", None, None, content="rec8"),
                 m.Field_("008", None, None, content="x" * 40),
-                m.Field_("650", " 0", [("a", "Subject"), ("9", "123456")]),
+                m.Field_("500", "  ", [("a", "Note"), ("9", "123456")]),
             ],
         )
         src = tmp_path / "sub9.mrc"
@@ -4693,16 +4693,37 @@ class TestNormalizeSubfield9To0:
         out = tmp_path / "out.mrc"
         log = tmp_path / "run.log"
         rc = m.main([
-            str(src), "-o", str(out), "--log-full", "normalized_subfield_9_to_0",
-            "--log", str(log),
+            str(src), "-o", str(out), "--normalize-subfield-9",
+            "--log-full", "normalized_subfield_9_to_0", "--log", str(log),
         ])
         assert rc == 0
         content = _resolve_log(log).read_text(encoding="utf-8")
         assert not _detail_line_marker("normalized_subfield_9_to_0").search(content)
         assert "=== INFORMATIONAL: normalized_subfield_9_to_0 ===" in content
         results = m.repair_text(m._read_text(str(out)))
-        field = next(f for f in results[0].fields if f.tag == "650")
-        assert field.subfields == [("a", "Subject"), ("0", "123456")]
+        field = next(f for f in results[0].fields if f.tag == "500")
+        assert field.subfields == [("a", "Note"), ("0", "123456")]
+
+    def test_deprecated_rewrite_is_off_by_default(self, tmp_path):
+        parsed = m.ParsedRecord(
+            leader=_SYNTHETIC_LEADER,
+            entries=[],
+            fields=[
+                m.Field_("001", None, None, content="rec6"),
+                m.Field_("008", None, None, content="x" * 40),
+                m.Field_("500", "  ", [("a", "Note"), ("9", "123456")]),
+            ],
+        )
+        src = tmp_path / "sub9.mrc"
+        src.write_bytes(m.assemble_marc(parsed))
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "run.log"
+        assert m.main([str(src), "-o", str(out), "--log", str(log)]) == 0
+        results = m.repair_text(m._read_text(str(out)))
+        field = next(f for f in results[0].fields if f.tag == "500")
+        assert field.subfields == [("a", "Note"), ("9", "123456")]
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "=== INFORMATIONAL: normalized_subfield_9_to_0 ===" not in content
 
     def test_no_normalize_subfield_9_flag_skips_it(self, tmp_path):
         parsed = m.ParsedRecord(
@@ -4711,7 +4732,7 @@ class TestNormalizeSubfield9To0:
             fields=[
                 m.Field_("001", None, None, content="rec7"),
                 m.Field_("008", None, None, content="x" * 40),
-                m.Field_("650", " 0", [("a", "Subject"), ("9", "123456")]),
+                m.Field_("500", "  ", [("a", "Note"), ("9", "123456")]),
             ],
         )
         src = tmp_path / "sub9.mrc"
@@ -4723,8 +4744,109 @@ class TestNormalizeSubfield9To0:
         ])
         assert rc == 0
         results = m.repair_text(m._read_text(str(out)))
-        field = next(f for f in results[0].fields if f.tag == "650")
-        assert field.subfields == [("a", "Subject"), ("9", "123456")]
+        field = next(f for f in results[0].fields if f.tag == "500")
+        assert field.subfields == [("a", "Note"), ("9", "123456")]
+
+
+# ---------------------------------------------------------------------------
+# remove_nonuuid_subfield_9 -- a non-UUID $9 in a field FOLIO maps to authorityId
+# ---------------------------------------------------------------------------
+
+_UUID_9 = "5f2a9c1e-3b7d-4e8a-9c41-0d6e7b2a1f33"
+
+
+def _rec_with(*fields):
+    return m.ParsedRecord(
+        leader="0" * 24, entries=[],
+        fields=[m.Field_("245", "00", [("a", "T")]), *fields],
+    )
+
+
+class TestRemoveNonUuidSubfield9:
+    def test_removes_bare_number_from_mapped_tag(self):
+        parsed = _rec_with(m.Field_("246", "3 ", [("a", "Variant"), ("9", "292259")]))
+        details = m.remove_nonuuid_subfield_9(parsed)
+        assert details == ["=246 $9 '292259' removed (not a UUID)"]
+        assert parsed.fields[1].subfields == [("a", "Variant")]
+
+    def test_keeps_a_uuid(self):
+        parsed = _rec_with(m.Field_("650", " 0", [("a", "Cats"), ("9", _UUID_9)]))
+        assert m.remove_nonuuid_subfield_9(parsed) == []
+        assert parsed.fields[1].subfields == [("a", "Cats"), ("9", _UUID_9)]
+
+    def test_removes_each_non_uuid_when_repeated(self):
+        parsed = _rec_with(m.Field_("650", " 0", [("a", "Owls"), ("9", "92630"), ("9", "92631")]))
+        assert len(m.remove_nonuuid_subfield_9(parsed)) == 2
+        assert parsed.fields[1].subfields == [("a", "Owls")]
+
+    def test_leaves_unmapped_tags_alone(self):
+        for tag, subs in (("245", [("a", "T"), ("9", "1")]), ("260", [("a", "P"), ("9", "1")]),
+                          ("500", [("a", "N"), ("9", "1")]), ("891", [("9", "853"), ("a", "v.")]),
+                          ("020", [("a", "1"), ("9", "Active Record")])):
+            parsed = m.ParsedRecord(leader="0" * 24, entries=[], fields=[m.Field_(tag, "  ", subs)])
+            assert m.remove_nonuuid_subfield_9(parsed) == []
+            assert parsed.fields[0].subfields == subs
+
+    def test_control_fields_are_left_alone(self):
+        parsed = m.ParsedRecord(
+            leader="0" * 24, entries=[], fields=[m.Field_("008", None, None, content="x" * 40)])
+        assert m.remove_nonuuid_subfield_9(parsed) == []
+
+    def test_summary_counts_per_tag(self):
+        details = ["=246 $9 'a' removed (not a UUID)", "=650 $9 'b' removed (not a UUID)",
+                   "=650 $9 'c' removed (not a UUID)"]
+        assert m.summarize_removed_subfield_9(details) == "246 \u00d71, 650 \u00d72"
+
+    def test_log_is_one_count_plus_a_side_file_not_a_per_record_list(self, tmp_path):
+        parsed = m.ParsedRecord(
+            leader=_SYNTHETIC_LEADER, entries=[],
+            fields=[
+                m.Field_("001", None, None, content="rec9"),
+                m.Field_("008", None, None, content="x" * 40),
+                m.Field_("245", "00", [("a", "Title")]),
+                m.Field_("246", "3 ", [("a", "Variant"), ("9", "292259")]),
+                m.Field_("650", " 0", [("a", "Cats"), ("9", "92629")]),
+            ],
+        )
+        src = tmp_path / "sub9.mrc"
+        src.write_bytes(m.assemble_marc(parsed))
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "run.log"
+        rc = m.main([str(src), "-o", str(out), "--log", str(log)])
+        assert rc == 0
+        content = _resolve_log(log).read_text(encoding="utf-8")
+        assert "=== FIXED/REQUIRES ATTENTION: removed_nonuuid_subfield_9 ===" in content
+        assert "=== DATA LOSS ===" in content
+        assert "2 $9 subfield(s) holding something other than a UUID were removed: " \
+            "246 \u00d71, 650 \u00d71." in content
+        assert not _detail_line_marker("removed_nonuuid_subfield_9").search(content)
+        side = list(tmp_path.rglob("*_removed_nonuuid_subfield_9.txt"))
+        assert len(side) == 1
+        text = side[0].read_text(encoding="utf-8")
+        assert "'292259'" in text and "'92629'" in text
+        results = m.repair_text(m._read_text(str(out)))
+        assert not any(c == "9" for f in results[0].fields if not f.is_control()
+                       for c, _ in f.subfields)
+
+    def test_switch_off_leaves_them_for_the_next_check(self, tmp_path):
+        parsed = m.ParsedRecord(
+            leader=_SYNTHETIC_LEADER, entries=[],
+            fields=[
+                m.Field_("001", None, None, content="rec10"),
+                m.Field_("008", None, None, content="x" * 40),
+                m.Field_("245", "00", [("a", "Title")]),
+                m.Field_("246", "3 ", [("a", "Variant"), ("9", "292259")]),
+            ],
+        )
+        src = tmp_path / "sub9.mrc"
+        src.write_bytes(m.assemble_marc(parsed))
+        out = tmp_path / "out.mrc"
+        log = tmp_path / "run.log"
+        rc = m.main([str(src), "-o", str(out), "--no-remove-nonuuid-subfield-9", "--log", str(log)])
+        assert rc == 0
+        results = m.repair_text(m._read_text(str(out)))
+        field = next(f for f in results[0].fields if f.tag == "246")
+        assert field.subfields == [("a", "Variant"), ("9", "292259")]  # left exactly as read
 
 
 # ---------------------------------------------------------------------------
@@ -6347,13 +6469,13 @@ _NOT_LOGGED_UNLESS_FLAGGED_CASES = [
             fields=[
                 m.Field_("001", None, None, content="case13"),
                 m.Field_("008", None, None, content="x" * 40),
-                m.Field_("650", " 0", [("a", "Subject"), ("9", "123456")]),
+                m.Field_("500", "  ", [("a", "Note"), ("9", "123456")]),
             ],
         )),
         forbidden_log_substrings=[_detail_line_marker("normalized_subfield_9_to_0")],
         verify=lambda results: (
-            next(f for f in results[0].fields if f.tag == "650").subfields
-            == [("a", "Subject"), ("0", "123456")]
+            next(f for f in results[0].fields if f.tag == "500").subfields
+            == [("a", "Note"), ("9", "123456")]  # deprecated rewrite is off by default
         ),
     ),
     _CliDefaultCase(
