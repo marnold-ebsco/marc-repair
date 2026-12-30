@@ -1270,6 +1270,67 @@ def build_holdings_records() -> list[bytes]:
         m.Field_("852", "  ", [("a", "No sublocation on this one"), ("h", "GHI789")]),
     ]))
 
+    # merged_note_only_852: note-only 852s ($x/$z, no location) placed
+    # before a real location 852 -- their notes are merged into it, and
+    # the record stays ONE holdings record (NO DATA LOSS).
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ks-hol-noteonly852"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("852", "  ", [("z", "See bib for internet access")]),
+        m.Field_("852", "  ", [("x", "staff note"), ("z", "SOME VOLS ARE INCOMPLETE")]),
+        m.Field_("852", "  ", [("b", "Main Library"), ("c", "Stacks"), ("h", "ABC123")]),
+    ]))
+
+    # merged_note_only_852 + split: each note goes to the nearest PRECEDING
+    # location 852, so each split copy keeps its own note.
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ks-hol-noteonlysplit"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("852", "  ", [("b", "Main Library"), ("h", "ABC123")]),
+        m.Field_("852", "  ", [("z", "note for Main")]),
+        m.Field_("852", "  ", [("b", "Annex"), ("h", "DEF456")]),
+        m.Field_("852", "  ", [("z", "note for Annex")]),
+    ]))
+
+    # added_missing_852_location (several 852s, none with a location): ONE
+    # new 852 with $b Migration is added and the note-only 852s merge into
+    # it -- they are not given a placeholder each.
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ks-hol-allnoteonly852"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("852", "  ", [("z", "first note")]),
+        m.Field_("852", "  ", [("x", "second note"), ("z", "third note")]),
+    ]))
+
+    # added_missing_852_location (no 852 at all): one is built, $b Migration.
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ks-hol-no852at-all"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("866", "  ", [("a", "v.1-10")]),
+    ]))
+
+    # added_missing_852_location (several 852s, the only location is $a):
+    # FOLIO reads only $b/$c, so $b Migration is added to the $a 852.
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ks-hol-aonly852"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("852", "  ", [("z", "note first")]),
+        m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+    ]))
+
+    # same two cases for a WMS record (004 starts "ocn"): $c, not $b.
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ocn-ks-hol-allnoteonly852"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("852", "  ", [("z", "wms first note")]),
+        m.Field_("852", "  ", [("z", "wms second note")]),
+    ]))
+    records.append(_record(_HOLDINGS_LEADER, [
+        m.Field_("004", None, None, content="ocn-ks-hol-no852at-all"),
+        m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
+        m.Field_("866", "  ", [("a", "v.1-5")]),
+    ]))
+
     # removed_bad_call_number: $h is punctuation-only -- unusable,
     # removed; rest of the field left as-is.
     records.append(_record(_HOLDINGS_LEADER, [

@@ -1768,11 +1768,11 @@ class TestRepairHoldingsRecords:
             result = m.repair_holdings_records(base, out, log)
             assert result["total"] == n_input == 51
             assert result["unfixable"] == 2
-            assert result["written"] == 50
+            assert result["written"] == 53
             assert m.count_records(out) == result["written"]
             out2 = os.path.join(tmpdir, "out2.mrc")
             result = m.repair_holdings_records(
                 base, out2, log, trim_oversized_record_enabled=False
             )
             assert result["unfixable"] == 3
-            assert result["written"] == 49
+            assert result["written"] == 52

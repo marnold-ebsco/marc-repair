@@ -238,16 +238,19 @@ SWITCHES: tuple[Switch, ...] = (
        "missing_call_number", help="flag an 852 with no $h"),
     _s("add_missing_852_location", "add-missing-852-location", True, "holdings",
        "added_missing_852_location",
-       help="add a placeholder location to an 852 with no usable $a, $b or $c"),
+       help="add a placeholder location (Migration) to an 852 with no usable $a, $b or $c; "
+       "add a whole 852 to a record with none, or one location 852 to a record whose "
+       "several 852s have none"),
     _s("fix_missing_852c", "add-missing-852c", True, "holdings", "added_missing_852c",
        "--no-fix-missing-852c"),
     _s("remove_empty_852_subfields", "remove-empty-852-subfields", True, "holdings",
        "removed_empty_852_subfield",
        help="remove an 852 subfield with no data at all"),
     _s("split_multiple_852", "split-multiple-852", True, "holdings",
-       "split_holdings_multiple_852 incomplete_852",
-       help="split a record with several 852s into one record per usable 852 (an 852 with "
-       "no $b can't be split out and is dropped, logged as incomplete_852)"),
+       "split_holdings_multiple_852 incomplete_852 merged_note_only_852",
+       help="split a record with several 852s into one record per usable 852 (a note-only "
+       "852 is merged into a location 852, logged as merged_note_only_852; any other 852 "
+       "with no $b/$c is dropped, logged as incomplete_852)"),
     _s("split_multiple_004", "split-multiple-004", True, "holdings", "holdings_multiple_004",
        help="write each additional 004 as its own record in the _additional004s file"),
     _s("check_853_missing_8", "check-853-missing-8", True, "holdings", "holdings_853_missing_8",

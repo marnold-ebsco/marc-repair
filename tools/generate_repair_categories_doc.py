@@ -1125,6 +1125,17 @@ HOLDINGS_ROWS = [
         "$b, or $c already has usable content",
     ),
     CategoryRow(
+        "Holdings record with no 852 at all, or with several 852s of which "
+        "none has a $b/$c (all note-only, or location only in $a)",
+        'One new 852 built with $b "Migration" ($c for a WMS record); in the '
+        "several-852 case the existing note-only 852s are left untouched and "
+        "their $x/$z notes are merged into the new one at split time; if "
+        "an 852 carries $a, that 852 gets the $b instead (FOLIO reads only $b/$c)",
+        "Yes, always", "`added_missing_852_location`",
+        "NEEDS REVIEW", "**Yes**",
+        "`--no-add-missing-852-location`",
+    ),
+    CategoryRow(
         "852 (Location) with more than one non-empty $c (Shelving location) -- $c is "
         "Repeatable per the MARC 21 spec, but only the first is read as the location",
         "Each $c after the first moved to a $z (Public note) at the end of the 852, "
@@ -1229,12 +1240,20 @@ HOLDINGS_ROWS = [
         "-- (no switch -- always runs and always logged)",
     ),
     CategoryRow(
-        "852 (Location) field with no $b (Sublocation) at all, in a "
-        "record that has more than one 852",
-        "Dropped entirely -- not duplicated into any split copy, "
-        "since there is no location to split out",
+        "852 (Location) field with no $b or $c, in a record that has more "
+        "than one 852, that holds more than just $x/$z notes",
+        "Dropped -- not duplicated into any split copy, since there is no "
+        "location to split out; any $x/$z notes on it move to a location 852",
         "Yes, always", "`incomplete_852`", "FIXED/REQUIRES ATTENTION", "**Yes**",
-        "-- (no switch -- always runs and always logged)",
+        "`--no-split-multiple-852`",
+    ),
+    CategoryRow(
+        "852 (Location) field holding only $x/$z notes, in a record that "
+        "has more than one 852",
+        "Notes merged into the nearest preceding 852 that has a location "
+        "(else the first one); the note-only 852 is not split out",
+        "Yes, always", "`merged_note_only_852`", "INFORMATIONAL", "No (NO DATA LOSS)",
+        "`--no-split-multiple-852`",
     ),
     CategoryRow(
         "Unresolvable record (no consistent directory found)",

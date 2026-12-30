@@ -566,6 +566,7 @@ _HOLDINGS_ALWAYS_ACTIVE_CATEGORIES = {
     "holdings_853_missing_8",
     "holdings_856_missing_u",
     "incomplete_852",
+    "merged_note_only_852",
     "split_holdings_multiple_852",
     "oversized_sentinel_fixed",
     "truncated_oversized_field",
@@ -1081,16 +1082,20 @@ def repair_holdings_records(
                         f"{detail} -- DATA LOSS")
 
             if on("split_multiple_852"):
-                records_to_write, incomplete_852_details = split_holdings_multiple_852(parsed)
+                records_to_write, incomplete_852_details, merged_852_details = (
+                    split_holdings_multiple_852(parsed)
+                )
             else:
-                records_to_write, incomplete_852_details = [parsed], []
+                records_to_write, incomplete_852_details, merged_852_details = [parsed], [], []
             for detail in incomplete_852_details:
                 log("incomplete_852", False, i, rec_id, detail)
+            for detail in merged_852_details:
+                log("merged_note_only_852", True, i, rec_id, detail)
             if len(records_to_write) > 1:
                 n_new_holdings_records += len(records_to_write) - 1
                 log(
                     "split_holdings_multiple_852", True, i, rec_id,
-                    f"record had {len(records_to_write) + len(incomplete_852_details)} "
+                    f"record had {len(records_to_write) + len(incomplete_852_details) + len(merged_852_details)} "
                     f"852 (Location) fields; split into {len(records_to_write)} "
                     "holdings records, one per usable 852",
                 )

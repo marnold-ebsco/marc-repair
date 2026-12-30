@@ -414,6 +414,49 @@ def fix_missing_852_location(parsed: ParsedRecord) -> list[str]:
     target_code = "c" if _is_wms_holdings_record(parsed) else "b"
     details = []
     f852s = [f for f in parsed.fields if f.tag == "852" and not f.is_control()]
+    if not f852s:
+        # no 852 at all: the record would not load -- build one
+        if ensure_field(parsed, "852", "  ", [(target_code, DEFAULT_852_LOCATION_CONTENT)]):
+            details.append(
+                f"record had no 852 at all; added one with ${target_code}: "
+                f"{DEFAULT_852_LOCATION_CONTENT!r}"
+            )
+        return details
+    if len(f852s) > 1 and not any(
+        code == "b" or (code == "c" and data.strip() and not _is_punctuation_only(data))
+        for f in f852s for code, data in f.subfields
+    ):
+        # several 852s and none has a $b/$c -- the only subfields the FOLIO
+        # holdings mapping reads as the location, so $a alone would not load
+        # and the split would drop every 852.
+        a_bearing = [
+            f for f in f852s
+            if any(code == "a" and data.strip() and not _is_punctuation_only(data)
+                   for code, data in f.subfields)
+        ]
+        if a_bearing:
+            # the $a-only 852s are the real holdings: give each a $b/$c
+            # placeholder (the note-only ones fold into them at split time)
+            for f in a_bearing:
+                f.subfields = [(target_code, DEFAULT_852_LOCATION_CONTENT)] + list(f.subfields)
+                details.append(
+                    f"added missing 852 ${target_code}: {DEFAULT_852_LOCATION_CONTENT!r} "
+                    "(only $a present; FOLIO reads the location from $b/$c)"
+                )
+            return details
+        # all note-only: leave them untouched -- placeholders on each would
+        # split into N copies. Insert ONE new 852 ahead of the first; the
+        # split folds the notes in.
+        first = next(i for i, f in enumerate(parsed.fields) if f.tag == "852")
+        parsed.fields.insert(
+            first, Field_("852", "  ", [(target_code, DEFAULT_852_LOCATION_CONTENT)])
+        )
+        details.append(
+            f"record had {len(f852s)} 852s and none with a location; added one new 852 "
+            f"with ${target_code}: {DEFAULT_852_LOCATION_CONTENT!r} for the existing "
+            "852s' notes to be merged into"
+        )
+        return details
     for f in f852s:
         if any(
             code in ("a", "b", "c") and data and not _is_punctuation_only(data)
@@ -638,7 +681,9 @@ def fix_852_multiple_b(
     return recoded_details, removed_details
 
 
-def split_holdings_multiple_852(parsed: ParsedRecord) -> tuple[list[ParsedRecord], list[str]]:
+def split_holdings_multiple_852(
+    parsed: ParsedRecord,
+) -> tuple[list[ParsedRecord], list[str], list[str]]:
     """Split a holdings record with more than one 852 (Location) field
     into one record per 852 -- FOLIO (like every other holdings-
     consuming ILS) expects a single location per holdings record, so
@@ -683,10 +728,11 @@ def split_holdings_multiple_852(parsed: ParsedRecord) -> tuple[list[ParsedRecord
     """
     indices_852 = [i for i, f in enumerate(parsed.fields) if f.tag == "852"]
     if len(indices_852) <= 1:
-        return [parsed], []
-    incomplete_details = []
-    dropped_notes: list[tuple[str, str]] = []
+        return [parsed], [], []
+    incomplete_details: list[str] = []
+    merged_details: list[str] = []
     valid_indices = []
+    dropped: list[int] = []
     for i in indices_852:
         f = parsed.fields[i]
         if any(
@@ -694,33 +740,40 @@ def split_holdings_multiple_852(parsed: ParsedRecord) -> tuple[list[ParsedRecord
             for code, data in f.subfields
         ):
             valid_indices.append(i)
-            continue
+        else:
+            dropped.append(i)
+    # fold each dropped 852's $x/$z notes into the nearest preceding
+    # location 852, else the first one -- nothing is lost
+    for i in dropped:
+        f = parsed.fields[i]
         body = "".join(f"${code}{data}" for code, data in f.subfields)
-        dropped_notes.extend(
-            ("z", data) for code, data in f.subfields if code == "z" and data.strip()
-        )
-        incomplete_details.append(
-            f"removed 852 with no $b (Sublocation) or $c (Shelving location): "
-            f"={f.tag}  {f.indicators}{body}"
-        )
+        notes = [(c, d) for c, d in f.subfields if c in ("x", "z") and d.strip()]
+        note_only = bool(notes) and all(c in ("x", "z") for c, _ in f.subfields)
+        target = None
+        if valid_indices and notes:
+            preceding = [v for v in valid_indices if v < i]
+            target = preceding[-1] if preceding else valid_indices[0]
+            parsed.fields[target].subfields = list(parsed.fields[target].subfields) + notes
+        if note_only and target is not None:
+            merged_details.append(
+                f"merged note-only 852 into the 852 with location: ={f.tag}  {f.indicators}{body}"
+            )
+        else:
+            incomplete_details.append(
+                f"removed 852 with no $b (Sublocation) or $c (Shelving location): "
+                f"={f.tag}  {f.indicators}{body}"
+                + (" -- its $x/$z note(s) were moved to a location 852" if target is not None
+                   else "")
+            )
     other_fields = [(i, f) for i, f in enumerate(parsed.fields) if f.tag != "852"]
     if len(valid_indices) <= 1:
         fields = [f for _, f in other_fields]
         if valid_indices:
             keep_idx = valid_indices[0]
-            if dropped_notes:
-                # keep the dropped 852s' $z notes on the one real 852
-                parsed.fields[keep_idx].subfields = (
-                    list(parsed.fields[keep_idx].subfields) + dropped_notes
-                )
-                incomplete_details = [
-                    d + " -- its $z note(s) were moved to the remaining 852"
-                    for d in incomplete_details
-                ]
             insert_at = sum(1 for i, _ in other_fields if i < keep_idx)
             fields.insert(insert_at, parsed.fields[keep_idx])
         record = ParsedRecord(leader=parsed.leader, entries=list(parsed.entries), fields=fields)
-        return [record], incomplete_details
+        return [record], incomplete_details, merged_details
     copies = []
     for copy_num, keep_idx in enumerate(valid_indices, start=1):
         insert_at = sum(1 for i, _ in other_fields if i < keep_idx)
@@ -731,7 +784,7 @@ def split_holdings_multiple_852(parsed: ParsedRecord) -> tuple[list[ParsedRecord
         copies.append(
             ParsedRecord(leader=parsed.leader, entries=list(parsed.entries), fields=fields)
         )
-    return copies, incomplete_details
+    return copies, incomplete_details, merged_details
 
 
 def _suffix_holdings_identifier(fields: list[Field_], suffix: str) -> list[Field_]:

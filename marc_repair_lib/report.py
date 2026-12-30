@@ -84,6 +84,7 @@ _FIXED_REQUIRES_ATTENTION = {
 #: FIXED.
 _INFORMATIONAL = {
     "deleted_record",
+    "merged_note_only_852",
     "removed_subfield_9_authority_id",
     "added_002_from_001",
     "item_carrier_records",
@@ -386,8 +387,12 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "removed.",
     "removed_extra_852_b": "An 852 had more than one $b (Sublocation) after the first was already "
     "recoded to $i -- the extras removed.",
-    "incomplete_852": "One 852 (Location) among several on a holdings record had no $b at all -- "
-    "dropped entirely rather than becoming its own split record.",
+    "incomplete_852": "One 852 (Location) among several on a holdings record had no $b or $c and was "
+    "not a pure $x/$z note field -- dropped rather than becoming its own split record "
+    "(any $x/$z notes on it were moved to a location 852).",
+    "merged_note_only_852": "An 852 (Location) holding only $x/$z notes, on a record with several "
+    "852s, had its notes merged into the nearest preceding 852 that has a location (else the "
+    "first one) instead of becoming its own record.",
     "doubled_proxy_url": "A URL subfield (e.g. 856 $u) has a literally duplicated proxy prefix (e.g. "
     "an ezproxy wrapper repeated twice) -- a pre-existing error in the source "
     "record, not something this migration introduced.",
@@ -746,6 +751,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "removed_bad_call_number": "POSSIBLE DATA LOSS",
     "removed_extra_852_b": "POSSIBLE DATA LOSS",
     "incomplete_852": "POSSIBLE DATA LOSS",
+    "merged_note_only_852": "NO DATA LOSS",
     "doubled_proxy_url": "NO DATA LOSS",
     "suspect_marc8_escape": "NO DATA LOSS",
     "suspect_hex_encoded_marc8": "POSSIBLE DATA LOSS",
@@ -958,6 +964,7 @@ _BLANK_LINE_BETWEEN_LOSS_GROUPS = {"bib_856_missing_u", "holdings_856_missing_u"
 _852_CATEGORY_ORDER: dict[str, tuple[int, str]] = {
     "added_missing_852_location": (0, ""),
     "incomplete_852": (0, ""),
+    "merged_note_only_852": (0, ""),
     "split_holdings_multiple_852": (0, ""),
     "removed_empty_852_subfield": (0, ""),
     "holdings_852_duplicate_nr_subfield": (0, ""),

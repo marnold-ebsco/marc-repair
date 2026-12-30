@@ -130,8 +130,12 @@ In the holdings pipeline, a record with more than one 852 (Location) is
 split into one holdings record per 852 that has a `$b` or a usable `$c` (category
 `split_holdings_multiple_852`); all other fields are copied into each
 copy and copies after the first get `-2`, `-3`, ... appended to the 001.
-An 852 with neither in such a record (e.g. only `$a`) is dropped, not
-copied (`incomplete_852`). `$c`-only (WMS-style) 852s are kept and split. A record with a single 852 is never
+An 852 with neither in such a record that holds only `$x`/`$z` notes is merged into the nearest
+preceding location 852 (else the first), keeping its notes (`merged_note_only_852`, no data loss).
+Any other 852 with neither (e.g. only `$a`) is dropped, not copied (`incomplete_852`), its notes
+moved to a location 852. A record with no 852 at all, or several 852s none of which has a
+`$b`/`$c` gets `$b` `Migration` (`$c` for WMS; `added_missing_852_location`): one new 852 if none has `$a` either,
+otherwise added to each `$a` 852 (FOLIO reads the location only from `$b`/`$c`). `$c`-only (WMS-style) 852s are kept and split. A record with a single 852 is never
 split or dropped; a missing location is handled by
 `added_missing_852_location` instead. The split runs after the other 852
 fixes: a suspect `$b` replaced by the placeholder still counts, an empty
