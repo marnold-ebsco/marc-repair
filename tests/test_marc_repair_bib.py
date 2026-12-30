@@ -4749,7 +4749,7 @@ class TestNormalizeSubfield9To0:
 
 
 # ---------------------------------------------------------------------------
-# remove_nonuuid_subfield_9 -- a non-UUID $9 in a field FOLIO maps to authorityId
+# remove_subfield_9_authority_id -- every $9 in a field FOLIO maps to authorityId
 # ---------------------------------------------------------------------------
 
 _UUID_9 = "5f2a9c1e-3b7d-4e8a-9c41-0d6e7b2a1f33"
@@ -4762,21 +4762,23 @@ def _rec_with(*fields):
     )
 
 
-class TestRemoveNonUuidSubfield9:
+class TestRemoveSubfield9AuthorityId:
     def test_removes_bare_number_from_mapped_tag(self):
         parsed = _rec_with(m.Field_("246", "3 ", [("a", "Variant"), ("9", "292259")]))
-        details = m.remove_nonuuid_subfield_9(parsed)
-        assert details == ["=246 $9 '292259' removed (not a UUID)"]
+        details = m.remove_subfield_9_authority_id(parsed)
+        assert details == ["=246 $9 '292259' removed"]
         assert parsed.fields[1].subfields == [("a", "Variant")]
 
-    def test_keeps_a_uuid(self):
-        parsed = _rec_with(m.Field_("650", " 0", [("a", "Cats"), ("9", _UUID_9)]))
-        assert m.remove_nonuuid_subfield_9(parsed) == []
-        assert parsed.fields[1].subfields == [("a", "Cats"), ("9", _UUID_9)]
+    def test_removes_a_uuid_too(self):
+        # a UUID from another system can only be stale (FOLIO writes its own at link time)
+        for tag in ("650", "246"):
+            parsed = _rec_with(m.Field_(tag, " 0", [("a", "Cats"), ("9", _UUID_9)]))
+            assert m.remove_subfield_9_authority_id(parsed) == [f"={tag} $9 {_UUID_9!r} removed"]
+            assert parsed.fields[1].subfields == [("a", "Cats")]
 
-    def test_removes_each_non_uuid_when_repeated(self):
+    def test_removes_each_when_repeated(self):
         parsed = _rec_with(m.Field_("650", " 0", [("a", "Owls"), ("9", "92630"), ("9", "92631")]))
-        assert len(m.remove_nonuuid_subfield_9(parsed)) == 2
+        assert len(m.remove_subfield_9_authority_id(parsed)) == 2
         assert parsed.fields[1].subfields == [("a", "Owls")]
 
     def test_leaves_unmapped_tags_alone(self):
@@ -4784,17 +4786,16 @@ class TestRemoveNonUuidSubfield9:
                           ("500", [("a", "N"), ("9", "1")]), ("891", [("9", "853"), ("a", "v.")]),
                           ("020", [("a", "1"), ("9", "Active Record")])):
             parsed = m.ParsedRecord(leader="0" * 24, entries=[], fields=[m.Field_(tag, "  ", subs)])
-            assert m.remove_nonuuid_subfield_9(parsed) == []
+            assert m.remove_subfield_9_authority_id(parsed) == []
             assert parsed.fields[0].subfields == subs
 
     def test_control_fields_are_left_alone(self):
         parsed = m.ParsedRecord(
             leader="0" * 24, entries=[], fields=[m.Field_("008", None, None, content="x" * 40)])
-        assert m.remove_nonuuid_subfield_9(parsed) == []
+        assert m.remove_subfield_9_authority_id(parsed) == []
 
     def test_summary_counts_per_tag(self):
-        details = ["=246 $9 'a' removed (not a UUID)", "=650 $9 'b' removed (not a UUID)",
-                   "=650 $9 'c' removed (not a UUID)"]
+        details = ["=246 $9 'a' removed", "=650 $9 'b' removed", "=650 $9 'c' removed"]
         assert m.summarize_removed_subfield_9(details) == "246 \u00d71, 650 \u00d72"
 
     def test_log_is_one_count_plus_a_side_file_not_a_per_record_list(self, tmp_path):
@@ -4806,6 +4807,7 @@ class TestRemoveNonUuidSubfield9:
                 m.Field_("245", "00", [("a", "Title")]),
                 m.Field_("246", "3 ", [("a", "Variant"), ("9", "292259")]),
                 m.Field_("650", " 0", [("a", "Cats"), ("9", "92629")]),
+                m.Field_("650", " 0", [("a", "Dogs"), ("9", _UUID_9)]),
             ],
         )
         src = tmp_path / "sub9.mrc"
@@ -4815,17 +4817,17 @@ class TestRemoveNonUuidSubfield9:
         rc = m.main([str(src), "-o", str(out), "--log", str(log)])
         assert rc == 0
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "=== FIXED/REQUIRES ATTENTION: removed_nonuuid_subfield_9 ===" in content
+        assert "=== FIXED/REQUIRES ATTENTION: removed_subfield_9_authority_id ===" in content
         assert "=== DATA LOSS ===" in content
-        assert "2 $9 subfield(s) removed: 246 \u00d71, 650 \u00d71. " \
+        assert "3 $9 subfield(s) removed: 246 \u00d71, 650 \u00d72. " \
             "A complete list is available upon request." in content
-        assert "must be a UUID" not in content.split("removed_nonuuid_subfield_9 ===", 1)[1].split(
+        assert "must be a UUID" not in content.split("removed_subfield_9_authority_id ===", 1)[1].split(
             "=== DATA LOSS ===", 1)[1]
-        assert not _detail_line_marker("removed_nonuuid_subfield_9").search(content)
-        side = list(tmp_path.rglob("*_removed_nonuuid_subfield_9.txt"))
+        assert not _detail_line_marker("removed_subfield_9_authority_id").search(content)
+        side = list(tmp_path.rglob("*_removed_subfield_9_authority_id.txt"))
         assert len(side) == 1
         text = side[0].read_text(encoding="utf-8")
-        assert "'292259'" in text and "'92629'" in text
+        assert "'292259'" in text and "'92629'" in text and _UUID_9 in text
         results = m.repair_text(m._read_text(str(out)))
         assert not any(c == "9" for f in results[0].fields if not f.is_control()
                        for c, _ in f.subfields)
@@ -4844,7 +4846,7 @@ class TestRemoveNonUuidSubfield9:
         src.write_bytes(m.assemble_marc(parsed))
         out = tmp_path / "out.mrc"
         log = tmp_path / "run.log"
-        rc = m.main([str(src), "-o", str(out), "--no-remove-nonuuid-subfield-9", "--log", str(log)])
+        rc = m.main([str(src), "-o", str(out), "--no-remove-subfield-9-authority-id", "--log", str(log)])
         assert rc == 0
         results = m.repair_text(m._read_text(str(out)))
         field = next(f for f in results[0].fields if f.tag == "246")

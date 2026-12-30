@@ -3772,39 +3772,37 @@ SUBFIELD_9_AUTHORITY_ID_TAGS = frozenset({
     "700", "710", "711", "800", "810", "811", "830",
 })
 
-#: FOLIO's own pattern for `authorityId` (the Data Import error message quotes it).
-_FOLIO_UUID = re.compile(
-    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
-)
-
-#: Category for `remove_nonuuid_subfield_9`.
-SUBFIELD_9_REMOVED_CATEGORY = "removed_nonuuid_subfield_9"
+#: Category for `remove_subfield_9_authority_id`.
+SUBFIELD_9_REMOVED_CATEGORY = "removed_subfield_9_authority_id"
 
 _REMOVED_9_DETAIL = re.compile(r"^=(\d{3}) \$9 ")
 
 
-def remove_nonuuid_subfield_9(parsed: ParsedRecord) -> list[str]:
-    """Remove every $9 whose value is not a UUID from a field FOLIO maps $9
-    to an `authorityId` (see `SUBFIELD_9_AUTHORITY_ID_TAGS`). Such a $9 is
-    local data from the source system (an old authority key, a vendor flag),
-    never a FOLIO authority link -- FOLIO writes its own UUID there when a
-    heading is linked. On the authority-linkable tags (1XX, 240, 6XX, 7XX,
-    8XX) FOLIO Data Import silently drops it; on the others (246, 247, the
-    non-linkable 6XX) it rejects the WHOLE record ("must match ^[0-9a-f]{8}-
+def remove_subfield_9_authority_id(parsed: ParsedRecord) -> list[str]:
+    """Remove every $9 from a field FOLIO maps $9 to an `authorityId` (see
+    `SUBFIELD_9_AUTHORITY_ID_TAGS`), whatever its value. A $9 in a record
+    from another system is local data (an old authority key, a vendor flag),
+    or a UUID that can only be stale: FOLIO writes a heading's UUID into $9
+    itself, when a cataloger links it in THAT tenant, so one arriving on a
+    migrated record points at nothing (bugfest trillium: the authority app
+    opens empty). Data Import already drops every $9, UUID or not, on the
+    authority-linkable tags (1XX, 240, 6XX, 7XX, 8XX); on the others (246,
+    247, the non-linkable 6XX) it keeps a UUID as a dangling `authorityId`
+    and rejects the WHOLE record over a non-UUID ("must match ^[0-9a-f]{8}-
     ..." on `alternativeTitles[].authorityId`). Verified by loading test
     records on bugfest sunflower and trillium (loadability_tests/subfield9*).
-    A $9 holding a UUID is kept. Every other tag is left alone (a $9 in a
-    245, 020, 035, 891 loads as written). Returns one detail per subfield
-    removed (category "removed_nonuuid_subfield_9") -- the value is lost, so
-    the detail carries it."""
+    Every other tag is left alone (a $9 in a 245, 020, 035, 891 loads as
+    written). Returns one detail per subfield removed (category
+    "removed_subfield_9_authority_id") -- the value is lost, so the detail
+    carries it."""
     details = []
     for f in parsed.fields:
         if f.is_control() or f.tag not in SUBFIELD_9_AUTHORITY_ID_TAGS:
             continue
         kept = []
         for code, data in f.subfields:
-            if code == "9" and not _FOLIO_UUID.match((data or "").strip()):
-                details.append(f"={f.tag} $9 {data!r} removed (not a UUID)")
+            if code == "9":
+                details.append(f"={f.tag} $9 {data!r} removed")
             else:
                 kept.append((code, data))
         f.subfields = kept

@@ -58,7 +58,7 @@ _FIXED_REQUIRES_ATTENTION = {
     "removed_non_holdings_008",
     "removed_7xx_missing_a",
     "removed_1xx_without_name",
-    "removed_nonuuid_subfield_9",
+    "removed_subfield_9_authority_id",
     "removed_bad_call_number",
     "removed_extra_852_b",
     "holdings_852_duplicate_nr_subfield",
@@ -503,11 +503,12 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "<location>)' -- a suggestion only, never written.",
     "normalized_subfield_9_to_0": "DEPRECATED (off by default; --normalize-subfield-9 turns it on): a $9 "
     "subfield was rewritten to $0 (MARC21's standard authority-control-number code). Replaced by "
-    "removed_nonuuid_subfield_9.",
-    "removed_nonuuid_subfield_9": "A $9 that is not a UUID was removed from a field FOLIO maps $9 to an "
-    "authority id (1XX, 240, 246, 247, 6XX, 7XX, 8XX). FOLIO needs a UUID there -- it drops the "
-    "value on authority-linkable fields and rejects the whole record on the others (e.g. 246). "
-    "A UUID $9 is kept; $9 in any other field is not touched by this check.",
+    "removed_subfield_9_authority_id.",
+    "removed_subfield_9_authority_id": "A $9 was removed from a field FOLIO maps $9 to an authority id "
+    "(1XX, 240, 246, 247, 6XX, 7XX, 8XX). FOLIO needs a UUID there and writes its own when a heading "
+    "is linked, so an incoming $9 is local data from the old system (a non-UUID makes FOLIO reject "
+    "the whole record in e.g. a 246) or a stale UUID that points at no authority. $9 in any other "
+    "field is not touched by this check.",
     "normalized_smart_characters": 'Typographic ("smart") quotes/dashes were flattened to their plain-ASCII '
     "equivalents.",
     "stripped_control_chars": "Stray NUL (0x00) and ESC (0x1b) control characters were removed from "
@@ -738,7 +739,7 @@ _CHECK_DATA_LOSS: dict[str, str] = {
     "deduped_010_lccn": "NO DATA LOSS",
     "flagged_880_missing_6": "NO DATA LOSS",
     "removed_invalid_subfield": "POSSIBLE DATA LOSS",
-    "removed_nonuuid_subfield_9": "DATA LOSS",
+    "removed_subfield_9_authority_id": "DATA LOSS",
     "removed_untranscodable_subfield": "DATA LOSS",
     "recovered_untranscodable_subfield": "POSSIBLE DATA LOSS",
     "removed_bad_call_number": "POSSIBLE DATA LOSS",
@@ -872,7 +873,7 @@ _ALWAYS_FULL_CATEGORIES = {
     "removed_1xx_without_name",
     "flagged_880_missing_6",
     "removed_invalid_subfield",
-    "removed_nonuuid_subfield_9",
+    "removed_subfield_9_authority_id",
     "recovered_miscoded_subfield",
     "removed_untranscodable_subfield",
     "recovered_untranscodable_subfield",

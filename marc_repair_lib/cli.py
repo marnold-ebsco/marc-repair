@@ -133,7 +133,7 @@ from .patching import (
     normalize_smart_characters,
     strip_control_chars,
     normalize_subfield_9_to_0,
-    remove_nonuuid_subfield_9,
+    remove_subfield_9_authority_id,
     summarize_removed_subfield_9,
     parse_ensure_field_spec,
     pick_unused_9xx_tag,
@@ -3141,12 +3141,12 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
                     rec_id = record_identifier(parsed)
                     for detail in move_999_to_949(parsed):
                         log("moved_999_to_949", True, i, rec_id, detail)
-                if args.remove_nonuuid_subfield_9:
-                    # before normalize_subfield_9: a non-UUID $9 in a field FOLIO maps
-                    # to authorityId is dropped, not rewritten to a meaningless $0
+                if args.remove_subfield_9_authority_id:
+                    # before normalize_subfield_9: a $9 in a field FOLIO maps to
+                    # authorityId is dropped, not rewritten to a meaningless $0
                     rec_id = record_identifier(parsed)
-                    for detail in remove_nonuuid_subfield_9(parsed):
-                        log("removed_nonuuid_subfield_9", True, i, rec_id, detail)
+                    for detail in remove_subfield_9_authority_id(parsed):
+                        log("removed_subfield_9_authority_id", True, i, rec_id, detail)
                 if args.normalize_subfield_9:
                     rec_id = record_identifier(parsed)
                     for detail in normalize_subfield_9_to_0(parsed):
@@ -3616,8 +3616,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         active_categories.add("remapped_999_to_945")
     if args.move_999_to_949 and args.source_system != "sirsi":
         active_categories.add("moved_999_to_949")
-    if args.remove_nonuuid_subfield_9:
-        active_categories.add("removed_nonuuid_subfield_9")
+    if args.remove_subfield_9_authority_id:
+        active_categories.add("removed_subfield_9_authority_id")
     if args.normalize_subfield_9:
         active_categories.add("normalized_subfield_9_to_0")
     if args.normalize_smart_characters:
@@ -3741,10 +3741,10 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             "is taken from the 773 $d where there is exactly one year). "
             "A complete list of impacted records is available upon request."
         )
-    removed_9 = [e.detail for e in log_entries if e.category == "removed_nonuuid_subfield_9"]
+    removed_9 = [e.detail for e in log_entries if e.category == "removed_subfield_9_authority_id"]
     if removed_9:
-        removed_9_path = os.path.splitext(log_path)[0] + "_removed_nonuuid_subfield_9.txt"
-        separate_file_notes["removed_nonuuid_subfield_9"] = (
+        removed_9_path = os.path.splitext(log_path)[0] + "_removed_subfield_9_authority_id.txt"
+        separate_file_notes["removed_subfield_9_authority_id"] = (
             f"{len(removed_9):,} $9 subfield(s) removed: {summarize_removed_subfield_9(removed_9)}. "
             "A complete list is available upon request."
         )
@@ -3766,8 +3766,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
         if write_category_detail_file(detail_path, log_entries, "added_default_008"):
             print(f"added_default_008 record list written to {detail_path}", file=sys.stderr)
     if removed_9 and write_category_detail_file(
-            removed_9_path, log_entries, "removed_nonuuid_subfield_9"):
-        print(f"removed_nonuuid_subfield_9 list written to {removed_9_path}", file=sys.stderr)
+            removed_9_path, log_entries, "removed_subfield_9_authority_id"):
+        print(f"removed_subfield_9_authority_id list written to {removed_9_path}", file=sys.stderr)
     if args.pdf_log:
         write_pdf_log_safe(log_path)
     if non_standard_tally is not None:

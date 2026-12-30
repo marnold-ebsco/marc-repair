@@ -464,18 +464,21 @@ BIB_ROWS = [
         "`--no-remove-1xx-without-name`",
     ),
     CategoryRow(
-        "a $9 that is not a UUID in a field FOLIO maps $9 to an authority id (1XX, 240, 246, 247, "
-        "6XX, 7XX, 8XX). FOLIO needs a UUID there: Data Import silently drops the value on the "
-        "authority-linkable fields and rejects the WHOLE record on the others, e.g. a 246 "
-        "(`must match ^[0-9a-f]{8}-... [alternativeTitles[].authorityId]`). Verified on bugfest "
-        "sunflower and trillium. A UUID `$9` is kept, and `$9` in any other field (245, 020, 035, "
-        "250, 260, 891, ...) is not touched by this check (**unloadable without remediation** in "
-        "246/247 and the non-linkable 6XX)",
-        "Removed subfield (the value is a local key or flag, never a FOLIO authority link)",
-        "**Yes** (`--no-remove-nonuuid-subfield-9` to disable)",
-        "`removed_nonuuid_subfield_9`", "FIXED/REQUIRES ATTENTION", "No -- counted per tag, with "
-        "every removed value in a `_removed_nonuuid_subfield_9.txt` side file",
-        "`--no-remove-nonuuid-subfield-9`",
+        "a $9 in a field FOLIO maps $9 to an authority id (1XX, 240, 246, 247, 6XX, 7XX, 8XX). "
+        "FOLIO needs a UUID there and writes its own when a heading is linked. Data Import drops "
+        "every `$9` on the authority-linkable fields, keeps a UUID as a dangling `authorityId` on "
+        "the others (the authority app opens empty) and rejects the WHOLE record over a non-UUID, "
+        "e.g. a 246 (`must match ^[0-9a-f]{8}-... [alternativeTitles[].authorityId]`). Verified on "
+        "bugfest sunflower and trillium. `$9` in any other field (245, 020, 035, 250, 260, 891, "
+        "...) is not touched by this check (a non-UUID is **unloadable without remediation** in "
+        "246/247 and the non-linkable 6XX). **Switch it off (`--no-remove-subfield-9-authority-id`) "
+        "in an ETL that deliberately writes FOLIO authority UUIDs into `$9` and runs this tool as "
+        "one of its steps**",
+        "Removed subfield (local key or flag, or a stale UUID -- never a usable FOLIO authority link)",
+        "**Yes** (`--no-remove-subfield-9-authority-id` to disable)",
+        "`removed_subfield_9_authority_id`", "FIXED/REQUIRES ATTENTION", "No -- counted per tag, with "
+        "every removed value in a `_removed_subfield_9_authority_id.txt` side file",
+        "`--no-remove-subfield-9-authority-id`",
     ),
     CategoryRow(
         "100/110/111 whose $a is only blank characters (space, tab, newline) or only trailing "

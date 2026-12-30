@@ -271,8 +271,9 @@ def build_bib_records() -> list[bytes]:
         m.Field_("500", "  ", [("a", "Note."), ("9", "123456")]),
     ]))
 
-    # removed_nonuuid_subfield_9: a non-UUID $9 in a field FOLIO maps to authorityId is
-    # removed (a 246 would be rejected by Data Import); a UUID $9 is kept.
+    # removed_subfield_9_authority_id: every $9 in a field FOLIO maps to authorityId is
+    # removed (a non-UUID in a 246 would get the record rejected by Data Import; a UUID from
+    # another system can only be stale).
     records.append(_record(_BIB_LEADER, [
         m.Field_("001", None, None, content="ks-sub9-removed"),
         m.Field_("008", None, None, content="x" * 40),
