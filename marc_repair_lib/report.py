@@ -654,8 +654,8 @@ _CHECK_DESCRIPTIONS: dict[str, str] = {
     "entry).",
     "added_field": "A field required via --ensure-field was missing entirely -- inserted with "
     "the given content.",
-    "added_missing_852_location": "852 (Location) had none of $a/$b/$c -- a placeholder was inserted so the "
-    "field means something.",
+    "added_missing_852_location": "852 (Location) had no usable $b or $c (FOLIO reads the location "
+    "only from those) -- a placeholder was inserted so the field means something.",
     "reattached_orphaned_field": "A field that had drifted outside its record's own boundaries was "
     "reattached to the record it actually belongs to.",
     "removed_empty_852_subfield": "An 852 (Location) subfield (other than $h) was present but held no data -- "

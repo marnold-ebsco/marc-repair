@@ -238,7 +238,7 @@ SWITCHES: tuple[Switch, ...] = (
        "missing_call_number", help="flag an 852 with no $h"),
     _s("add_missing_852_location", "add-missing-852-location", True, "holdings",
        "added_missing_852_location",
-       help="add a placeholder location (Migration) to an 852 with no usable $a, $b or $c; "
+       help="add a placeholder location (Migration) to an 852 with no usable $b or $c; "
        "add a whole 852 to a record with none, or one location 852 to a record whose "
        "several 852s have none"),
     _s("fix_missing_852c", "add-missing-852c", True, "holdings", "added_missing_852c",

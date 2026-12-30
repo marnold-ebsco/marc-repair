@@ -1113,16 +1113,17 @@ HOLDINGS_ROWS = [
         '--',
     ),
     CategoryRow(
-        "852 $a/$b/$c all missing/empty/punctuation-only (no usable "
-        "location in any of the three -- which one a given source system "
-        "actually uses varies: Alma/Sierra primarily $b, "
-        "Koha/FOLIO/Symphony primarily $c, OCLC WMS only $c)",
+        "852 with no usable $b or $c (missing/empty/punctuation-only; $a "
+        "alone does not count, since FOLIO's holdings mapping reads the "
+        "location only from $b/$c -- which of the two a source system "
+        "uses varies: Alma/Sierra primarily $b, Koha/FOLIO/Symphony "
+        "primarily $c, OCLC WMS only $c)",
         'Placeholder ("Migration") inserted/replaced in $b specifically '
         "-- the one subfield most systems treat as location-bearing",
         "Yes, always", "`added_missing_852_location`",
         "NEEDS REVIEW", "**Yes**",
-        "-- (no switch -- always runs and always logged); no-op if $a, "
-        "$b, or $c already has usable content",
+        "`--no-add-missing-852-location`; no-op if $b or $c already has "
+        "usable content ($a is left as it is)",
     ),
     CategoryRow(
         "Holdings record with no 852 at all, or with several 852s of which "

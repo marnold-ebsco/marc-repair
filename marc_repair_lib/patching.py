@@ -379,8 +379,12 @@ def _is_wms_holdings_record(parsed: ParsedRecord) -> bool:
 
 
 def fix_missing_852_location(parsed: ParsedRecord) -> list[str]:
-    """Ensure every 852 (Location) field has a usable location in $a,
-    $b (sublocation), or $c (shelving location) -- which one actually
+    """Ensure every 852 (Location) field has a usable location in $b
+    (sublocation) or $c (shelving location) -- the only two subfields
+    FOLIO's holdings mapping reads, so an 852 with just $a (even a good
+    one) will not load and gets a placeholder too, $a left as it is
+    (user, 2026-12-30: do whatever it takes to load, change as little as
+    possible). Which of $b/$c actually
     carries the location code is source-system-dependent, not
     standardized: Alma and Sierra/Millennium primarily use $b (library/
     location code) with $c as secondary context; Koha, FOLIO, and
@@ -390,7 +394,7 @@ def fix_missing_852_location(parsed: ParsedRecord) -> list[str]:
     one entire 71.6MB export had $b carrying the location on nearly
     every record instead.
 
-    Only when NONE of $a/$b/$c has usable (non-empty, non-punctuation-
+    Only when NEITHER $b nor $c has usable (non-empty, non-punctuation-
     only -- see `_is_punctuation_only`, the same "no real content" rule
     `strip_missing_required_a` uses for bib heading fields' $a) content
     does this insert a placeholder -- never into $a, since none of the
@@ -459,13 +463,13 @@ def fix_missing_852_location(parsed: ParsedRecord) -> list[str]:
         return details
     for f in f852s:
         if any(
-            code in ("a", "b", "c") and data and not _is_punctuation_only(data)
+            code in ("b", "c") and data and not _is_punctuation_only(data)
             for code, data in f.subfields
         ):
             continue
         if any(
             g is not f and any(
-                code in ("a", "b", "c") and data and not _is_punctuation_only(data)
+                code in ("b", "c") and data and not _is_punctuation_only(data)
                 for code, data in g.subfields
             )
             for g in f852s

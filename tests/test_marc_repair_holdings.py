@@ -827,7 +827,7 @@ class TestRepairHoldingsRecords:
         fields = [
             m.Field_("004", None, None, content="ocm123"),
             m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
-            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+            m.Field_("852", "  ", [("a", "Main Library"), ("b", "MAIN"), ("h", "ABC123")]),
         ]
         result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
         content = _resolve_log(log).read_text(encoding="utf-8")
@@ -841,7 +841,7 @@ class TestRepairHoldingsRecords:
         fields = [
             m.Field_("004", None, None, content="ocm123"),
             m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
-            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+            m.Field_("852", "  ", [("a", "Main Library"), ("b", "MAIN"), ("h", "ABC123")]),
         ]
         src = self._write_holdings_file(tmp_path, [self._holdings_record(fields=fields)])
         out = tmp_path / "out.mrc"
@@ -856,7 +856,7 @@ class TestRepairHoldingsRecords:
         fields = [
             m.Field_("004", None, None, content="ocm123"),
             m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
-            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+            m.Field_("852", "  ", [("a", "Main Library"), ("b", "MAIN"), ("h", "ABC123")]),
         ]
         src = self._write_holdings_file(tmp_path, [self._holdings_record(fields=fields)])
         out = tmp_path / "out.mrc"
@@ -923,7 +923,7 @@ class TestRepairHoldingsRecords:
         fields = [
             m.Field_("004", None, None, content="local123"),
             m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
-            m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
+            m.Field_("852", "  ", [("a", "Main Library"), ("b", "MAIN"), ("h", "ABC123")]),
         ]
         src = self._write_holdings_file(tmp_path, [self._holdings_record(fields=fields)])
         out = tmp_path / "out.mrc"
@@ -1178,18 +1178,22 @@ class TestRepairHoldingsRecords:
         assert ("b", "Migration") in f852.subfields
         assert not any(code == "b" and data == "--" for code, data in f852.subfields)
 
-    def test_852_with_usable_a_is_not_given_a_placeholder(self, tmp_path):
+    def test_852_with_only_a_is_given_a_b_placeholder(self, tmp_path):
+        # FOLIO's holdings mapping reads the location only from $b/$c, so an
+        # 852 whose location sits in $a alone would not load: $b is added
+        # (and $a kept untouched).
         fields = [
-            m.Field_("004", None, None, content="ocm123"),
+            m.Field_("004", None, None, content="local123"),
             m.Field_("008", None, None, content="x" * m.HOLDINGS_008_LENGTH),
             m.Field_("852", "  ", [("a", "Main Library"), ("h", "ABC123")]),
         ]
         result, out, log = self._run(tmp_path, [self._holdings_record(fields=fields)])
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert not _detail_line_marker("added_missing_852_location").search(content)
+        assert _detail_line_marker("added_missing_852_location").search(content)
         parsed = m.read_intact_record(out.read_bytes().decode("utf-8"))
         f852 = next(f for f in parsed.fields if f.tag == "852")
-        assert not any(code == "b" for code, _ in f852.subfields)
+        assert ("b", "Migration") in f852.subfields
+        assert ("a", "Main Library") in f852.subfields
 
     def test_852_with_usable_b_is_untouched(self, tmp_path):
         # Real production convention seen at scale: $a unused throughout
