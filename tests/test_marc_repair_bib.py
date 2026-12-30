@@ -4817,12 +4817,12 @@ class TestRemoveSubfield9AuthorityId:
         rc = m.main([str(src), "-o", str(out), "--log", str(log)])
         assert rc == 0
         content = _resolve_log(log).read_text(encoding="utf-8")
-        assert "=== FIXED/REQUIRES ATTENTION: removed_subfield_9_authority_id ===" in content
-        assert "=== DATA LOSS ===" in content
+        assert "=== INFORMATIONAL: removed_subfield_9_authority_id ===" in content
+        assert "NO DATA LOSS" in content
         assert "3 $9 subfield(s) removed: 246 \u00d71, 650 \u00d72. " \
             "A complete list is available upon request." in content
         assert "must be a UUID" not in content.split("removed_subfield_9_authority_id ===", 1)[1].split(
-            "=== DATA LOSS ===", 1)[1]
+            "NO DATA LOSS", 1)[1]
         assert not _detail_line_marker("removed_subfield_9_authority_id").search(content)
         side = list(tmp_path.rglob("*_removed_subfield_9_authority_id.txt"))
         assert len(side) == 1
