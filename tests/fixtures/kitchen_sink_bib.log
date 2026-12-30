@@ -275,7 +275,7 @@ Checks switched off (no section in this log): dangling_880_link, invalid_isbn_is
 ===   year).
 === NO DATA LOSS ===
 === 1 record(s) ===
-1 records were missing the required 008. This was added: '780615s19uu    xx a                    d' (with --add-008-date-from-773, the date is taken from the 773 $d where there is exactly one year). A complete list of impacted records is available by request.
+1 records were missing the required 008. This was added: '780615s19uu    xx a                    d' (with --add-008-date-from-773, the date is taken from the 773 $d where there is exactly one year). A complete list of impacted records is available upon request.
 
 === INFORMATIONAL: collapsed_oversized_field_escapes ===
 === A field's real content was longer than 9999 bytes (see

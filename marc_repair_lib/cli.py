@@ -3742,7 +3742,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
             f"{n_default_008} records were missing the required 008. "
             f"This was added: {DEFAULT_008_CONTENT!r} (with --add-008-date-from-773, the date "
             "is taken from the 773 $d where there is exactly one year). "
-            "A complete list of impacted records is available by request."
+            "A complete list of impacted records is available upon request."
         )
     write_log(
         log_path, log_entries, active_categories=active_categories,

@@ -6472,7 +6472,7 @@ _FIXED_REQUIRES_ATTENTION_CASES = [
         required_log_substrings=[
             "=== INFORMATIONAL: added_default_008 ===",
             "records were missing the required 008. This was added:",
-            "available by request",
+            "available upon request",
         ],
         verify=lambda results: (
             next(f for f in results[0].fields if f.tag == "008").content
