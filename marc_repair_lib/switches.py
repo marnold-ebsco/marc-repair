@@ -289,7 +289,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "fix_misread_marc8_accents", "transcode_holdings_marc8",
     ),
     "normalization": (
-        "normalize_smart_characters", "strip_control_chars", "normalize_subfield_9",
+        "normalize_smart_characters", "strip_control_chars",
         "fix_bad_indicators",
         "fix_008_length", "fix_invalid_leader_bytes", "fix_misaligned_008",
         "fix_language_code_case", "split_041_language_codes",

@@ -4817,8 +4817,10 @@ class TestRemoveNonUuidSubfield9:
         content = _resolve_log(log).read_text(encoding="utf-8")
         assert "=== FIXED/REQUIRES ATTENTION: removed_nonuuid_subfield_9 ===" in content
         assert "=== DATA LOSS ===" in content
-        assert "2 $9 subfield(s) holding something other than a UUID were removed: " \
-            "246 \u00d71, 650 \u00d71." in content
+        assert "2 $9 subfield(s) removed: 246 \u00d71, 650 \u00d71. " \
+            "A complete list is available upon request." in content
+        assert "must be a UUID" not in content.split("removed_nonuuid_subfield_9 ===", 1)[1].split(
+            "=== DATA LOSS ===", 1)[1]
         assert not _detail_line_marker("removed_nonuuid_subfield_9").search(content)
         side = list(tmp_path.rglob("*_removed_nonuuid_subfield_9.txt"))
         assert len(side) == 1

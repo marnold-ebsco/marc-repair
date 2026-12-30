@@ -3745,12 +3745,8 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     if removed_9:
         removed_9_path = os.path.splitext(log_path)[0] + "_removed_nonuuid_subfield_9.txt"
         separate_file_notes["removed_nonuuid_subfield_9"] = (
-            f"{len(removed_9):,} $9 subfield(s) holding something other than a UUID were removed: "
-            f"{summarize_removed_subfield_9(removed_9)}. FOLIO maps $9 in these fields to an "
-            "authority id, which must be a UUID: on authority-linkable fields its Data Import "
-            "drops the value anyway, and on the others (e.g. 246) it rejects the whole record. "
-            "A $9 holding a UUID is kept. Every removed value is listed in "
-            f"{os.path.basename(removed_9_path)}."
+            f"{len(removed_9):,} $9 subfield(s) removed: {summarize_removed_subfield_9(removed_9)}. "
+            "A complete list is available upon request."
         )
     write_log(
         log_path, log_entries, active_categories=active_categories,

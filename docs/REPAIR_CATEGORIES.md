@@ -328,7 +328,7 @@ invalid-subfield-code removal, `unfixable` diversion and its fallbacks.
 |---|---|
 | `--group-duplicate-fields` | `--merge-duplicate-040`, `--move-duplicate-100-to-700`, `--move-duplicate-240-to-730`, `--move-duplicate-245-to-246`, `--recode-misfiled-duplicate-245`, `--remove-duplicate-non-repeatable-fields`, `--merge-duplicate-010`, `--remove-non-holdings-008` |
 | `--group-marc8-encoding` | `--transcode-marc8`, `--fix-marc8-diacritic-escapes`, `--marc8-corpus-lookup`, `--fix-mojibake`, `--fix-record-encoding`, `--check-dangling-marc8-accent`, `--fix-marc8-marker-accents`, `--fix-misread-marc8-accents`, `--transcode-holdings-marc8` |
-| `--group-normalization` | `--normalize-smart-characters`, `--remove-control-chars`, `--normalize-subfield-9`, `--fix-bad-indicators`, `--fix-008-length`, `--fix-invalid-leader-bytes`, `--fix-misaligned-008`, `--fix-language-code-case`, `--split-041-language-codes` |
+| `--group-normalization` | `--normalize-smart-characters`, `--remove-control-chars`, `--fix-bad-indicators`, `--fix-008-length`, `--fix-invalid-leader-bytes`, `--fix-misaligned-008`, `--fix-language-code-case`, `--split-041-language-codes` |
 | `--group-structural-salvage` | `--reattach-orphaned-fields`, `--fix-invalid-tags`, `--fix-misplaced-subfield-codes`, `--remove-empty-fields`, `--remove-null-identifiers`, `--remove-whitespace-only-subfields` |
 | `--group-placeholders` | `--add-default-245`, `--add-default-008`, `--add-missing-852-location`, `--add-missing-852c` |
 | `--group-heading-cleanup` | `--recode-title-only-7xx`, `--recode-6xx-b-to-a`, `--recode-miscoded-subfields`, `--remove-fields-missing-required-a`, `--remove-1xx-without-name`, `--remove-nonuuid-subfield-9`, `--check-880-missing-6` |
